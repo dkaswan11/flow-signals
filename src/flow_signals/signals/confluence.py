@@ -25,7 +25,7 @@ EVENT_SIZE_MULT = 0.5  # VIX > 30 and OPEX multiplier
 MR_SUPPORTS = ("pdl", "prior_val", "prior_poc", "orb_low")
 
 
-def _num(row: Mapping[str, Any], key: str) -> float:
+def num(row: Mapping[str, Any], key: str) -> float:
     value = row.get(key) if hasattr(row, "get") else row[key]
     try:
         out = float(value)
@@ -37,11 +37,11 @@ def _num(row: Mapping[str, Any], key: str) -> float:
 def nearest_support(row: Mapping[str, Any]) -> tuple[str | None, float]:
     """The support level closest to the close: (name, level). (None, nan) if none known."""
 
-    close = _num(row, "close")
+    close = num(row, "close")
     best: tuple[str | None, float] = (None, math.nan)
     best_dist = math.inf
     for name in MR_SUPPORTS:
-        level = _num(row, name)
+        level = num(row, name)
         if math.isfinite(level) and abs(close - level) < best_dist:
             best, best_dist = (name, level), abs(close - level)
     return best
@@ -50,15 +50,15 @@ def nearest_support(row: Mapping[str, Any]) -> tuple[str | None, float]:
 def score_mr(row: Mapping[str, Any], params: Mapping[str, Any] = CONFLUENCE) -> tuple[int, dict]:
     """PB-MR: six equal-weight confluences."""
 
-    close, atr5 = _num(row, "close"), _num(row, "atr5")
+    close, atr5 = num(row, "close"), num(row, "atr5")
     _, level = nearest_support(row)
     items = {
-        "vwap_stretch": _num(row, "vwap_z") <= float(params["mr_vwap_z"]),
+        "vwap_stretch": num(row, "vwap_z") <= float(params["mr_vwap_z"]),
         "near_support": abs(close - level) <= float(params["mr_level_atr"]) * atr5,
-        "low_rvol": _num(row, "rvol") < float(params["mr_rvol_max"]),
-        "cvd15_not_negative": _num(row, "cvd15_z") >= 0.0,
+        "low_rvol": num(row, "rvol") < float(params["mr_rvol_max"]),
+        "cvd15_not_negative": num(row, "cvd15_z") >= 0.0,
         "structure_not_down": row["structure"] in ("up", "range"),
-        "vixy_easing": _num(row, "vixy_ret") <= 0.0,
+        "vixy_easing": num(row, "vixy_ret") <= 0.0,
     }
     return sum(bool(v) for v in items.values()), items
 
@@ -67,14 +67,14 @@ def score_tr(row: Mapping[str, Any], params: Mapping[str, Any] = CONFLUENCE) -> 
     """PB-TR: six equal-weight confluences. Item 1 (ORB break) is mandatory: without it the
     score is 0 whatever the other items say; `items` still shows each one."""
 
-    close = _num(row, "close")
+    close = num(row, "close")
     items = {
-        "orb_break": close > _num(row, "orb_high"),
-        "above_rising_vwap": _num(row, "vwap_z") > 0.0 and _num(row, "vwap_slope") > 0.0,
-        "high_rvol": _num(row, "rvol") >= float(params["tr_rvol_min"]),
-        "cvd30_strong": _num(row, "cvd30_z") >= float(params["tr_cvd_z_min"]),
+        "orb_break": close > num(row, "orb_high"),
+        "above_rising_vwap": num(row, "vwap_z") > 0.0 and num(row, "vwap_slope") > 0.0,
+        "high_rvol": num(row, "rvol") >= float(params["tr_rvol_min"]),
+        "cvd30_strong": num(row, "cvd30_z") >= float(params["tr_cvd_z_min"]),
         "structure_up": row["structure"] == "up",
-        "above_pdh_or_poc": close > _num(row, "pdh") or close > _num(row, "prior_poc"),
+        "above_pdh_or_poc": close > num(row, "pdh") or close > num(row, "prior_poc"),
     }
     score = sum(bool(v) for v in items.values()) if items["orb_break"] else 0
     return score, items
@@ -83,7 +83,7 @@ def score_tr(row: Mapping[str, Any], params: Mapping[str, Any] = CONFLUENCE) -> 
 def mr_stop(entry: float, row: Mapping[str, Any]) -> float:
     """entry - max(0.5 ATR5, distance to the nearest support + 0.1 ATR5)."""
 
-    atr5 = _num(row, "atr5")
+    atr5 = num(row, "atr5")
     _, level = nearest_support(row)
     dist = abs(entry - level) + MR_STOP_BUFFER_ATR * atr5 if math.isfinite(level) else 0.0
     return entry - max(MR_STOP_MIN_ATR * atr5, dist)
@@ -92,8 +92,8 @@ def mr_stop(entry: float, row: Mapping[str, Any]) -> float:
 def tr_stop(entry: float, row: Mapping[str, Any]) -> float:
     """The nearer of the ORB midpoint and sVWAP below the entry, at least 0.5 ATR5 away."""
 
-    floor = TR_STOP_MIN_ATR * _num(row, "atr5")
-    below = [entry - lv for lv in (_num(row, "orb_mid"), _num(row, "vwap")) if lv < entry]
+    floor = TR_STOP_MIN_ATR * num(row, "atr5")
+    below = [entry - lv for lv in (num(row, "orb_mid"), num(row, "vwap")) if lv < entry]
     dist = min(below) if below else floor
     return entry - max(dist, floor)
 
@@ -108,12 +108,12 @@ def gate(name: str, ctx: Mapping[str, Any], params: Mapping[str, Any] = CONFLUEN
     if name == "nogate":
         return "both"
     if name == "gex":
-        gex = _num(ctx, "gex")
+        gex = num(ctx, "gex")
         if not math.isfinite(gex) or gex == 0.0:
             return "none"
         return "mr" if gex > 0 else "tr"
     if name == "vix":
-        vix = _num(ctx, "vix_prior_close")
+        vix = num(ctx, "vix_prior_close")
         if not math.isfinite(vix):
             return "none"
         return "mr" if vix < float(params["vix_gate_level"]) else "tr"
@@ -130,14 +130,14 @@ def size_multiplier(ctx: Mapping[str, Any]) -> float:
     A missing percentile takes the smallest bucket (0.5).
     """
 
-    pct = _num(ctx, "gex_pct")
+    pct = num(ctx, "gex_pct")
     if not math.isfinite(pct) or pct < GEX_PCT_LOW:
         mult = 0.5
     elif pct <= GEX_PCT_MID:
         mult = 0.75
     else:
         mult = 1.0
-    if _num(ctx, "vix_prior_close") > VIX_HALF_SIZE:
+    if num(ctx, "vix_prior_close") > VIX_HALF_SIZE:
         mult *= EVENT_SIZE_MULT
     if flag(ctx, "is_opex"):
         mult *= EVENT_SIZE_MULT
