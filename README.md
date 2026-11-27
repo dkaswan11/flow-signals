@@ -7,7 +7,7 @@ python3 -m pip install -e ".[dev]"
 make lint test backtest
 ```
 
-Reports land in `reports/` as JSON, `reports/runs.sqlite`, and `reports/index.html`. The synthetic fixture is labeled `research: false`. Market studies are added on later branches and read Parquet under `data/processed/`.
+Reports land in `reports/` as JSON, `reports/runs.sqlite`, and `reports/index.html`. The synthetic fixture is labeled `research: false`. Order-flow studies read the Binance panels in `data/processed/` and do not download anything. Rebuild those panels from public archives with `python3 scripts/build_crypto_panels.py /path/to/raw`.
 
 Read `docs/BRIEF.md` for the question, `docs/DATA_CONTRACTS.md` for the shapes, `docs/COSTS.md` for the fee citations, and `docs/PREREGISTER.md` for the frozen rules.
 

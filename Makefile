@@ -3,7 +3,7 @@
 PYTHON ?= python3
 
 lint:
-	$(PYTHON) -m ruff check src tests
+	$(PYTHON) -m ruff check src tests scripts
 
 test:
 	$(PYTHON) -m pytest

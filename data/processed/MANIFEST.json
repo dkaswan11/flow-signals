@@ -1,0 +1,18 @@
+{
+  "crypto_1m": {
+    "rows": 264960,
+    "start": "2026-08-01T00:00:00Z",
+    "end": "2026-10-31T23:59:00Z"
+  },
+  "crypto_1h": {
+    "rows": 40944,
+    "start": "2024-07-01T00:00:00Z",
+    "end": "2026-10-31T23:00:00Z"
+  },
+  "crypto_agg_1m": {
+    "rows": 48960,
+    "start": "2026-11-10T00:00:00Z",
+    "end": "2026-11-26T23:59:00Z"
+  },
+  "source": "https://data.binance.vision/data/spot/ public archives, no API key"
+}
