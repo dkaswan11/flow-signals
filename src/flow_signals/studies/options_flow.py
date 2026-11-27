@@ -15,7 +15,6 @@ from flow_signals.costs import us_equity
 from flow_signals.portfolio import book_from_sleeves
 from flow_signals.preregister import (
     EQUITY_PC,
-    HOLDOUT_FRACTION,
     SKEW_25D,
     STARTING_EQUITY,
     trial_count,
@@ -150,7 +149,11 @@ def _skew(bars: pd.DataFrame, skew: pd.DataFrame) -> list[dict[str, Any]]:
         "signal": "25-delta put IV minus 25-delta call IV, minus its prior 20-session median",
         "source": "https://www.dolthub.com/repositories/post-no-preference/options option_chain",
         "dropped_symbols": dropped,
-        "dropped_reason": "QQQ has no rows in that public option_chain table",
+        "dropped_reason": (
+            "no 20-30 delta put and call rows for these symbols in that public option_chain table"
+            if dropped
+            else None
+        ),
     }
     reports: list[dict[str, Any]] = []
     for slip in ("0x", "1x", "2x"):

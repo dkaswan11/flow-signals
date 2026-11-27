@@ -83,7 +83,9 @@ def summarize(payload: dict, fetched_at: str) -> dict:
         "put_volume": put_vol,
         "call_open_interest": call_oi,
         "put_open_interest": put_oi,
-        "volume_over_oi": None if (call_oi + put_oi) == 0 else (call_vol + put_vol) / (call_oi + put_oi),
+        "volume_over_oi": (
+            None if (call_oi + put_oi) == 0 else (call_vol + put_vol) / (call_oi + put_oi)
+        ),
         "source": "yahoo_options_chart_research_only",
         "note": "One chain. Not a backtest of returns.",
     }
