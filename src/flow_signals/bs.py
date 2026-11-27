@@ -30,9 +30,8 @@ def gamma(
 
     if spot <= 0 or strike <= 0 or t_years <= 0 or sigma <= 0:
         return 0.0
-    return _norm_pdf(d1(spot, strike, t_years, sigma, rate, div)) / (
-        spot * sigma * math.sqrt(t_years)
-    )
+    pdf = _norm_pdf(d1(spot, strike, t_years, sigma, rate, div))
+    return math.exp(-div * t_years) * pdf / (spot * sigma * math.sqrt(t_years))
 
 
 def dealer_dollar_gamma(
