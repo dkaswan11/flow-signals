@@ -92,8 +92,27 @@ def _run_symbol(
             **extra,
         },
     )
+    report["assumptions"]["baseline_buy_hold"] = _buy_hold(part, cost, risk)
+    report["assumptions"]["exposure"] = float(np.mean(traded > 0))
     report["assumptions"]["verdict"] = _verdict(report)
     return report, sim
+
+
+def _buy_hold(part: pd.DataFrame, cost: Any, risk: RiskLimits) -> dict[str, float | None]:
+    """Long the whole holdout at the same costs: the bar a long/flat rule must clear."""
+    ones = np.ones(len(part), dtype=float)
+    sim = simulate(
+        part["open"].to_numpy(dtype=float),
+        part["date"].to_numpy(),
+        ones,
+        cost,
+        risk,
+        long_flat=True,
+    )
+    daily = np.asarray(sim.daily_net, dtype=float)
+    sd = float(daily.std(ddof=1)) if daily.size > 1 else 0.0
+    sharpe = float(daily.mean() / sd * np.sqrt(ANN)) if sd > 0 else None
+    return {"net_pnl": float(sim.net_pnl), "sharpe": sharpe}
 
 
 def _pc(bars: pd.DataFrame, pc: pd.DataFrame) -> list[dict[str, Any]]:

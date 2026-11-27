@@ -1,0 +1,81 @@
+{
+  "assumptions": {
+    "ann_factor": 252.0,
+    "baseline_buy_hold": {
+      "net_pnl": 12391.485155511322,
+      "sharpe": 0.8315656718285958
+    },
+    "book_is_aggregate": false,
+    "bootstrap_block": 5,
+    "bootstrap_seed": 38,
+    "cost_identity": "net_pnl = gross_pnl - fees - slippage_cost - spread_cost",
+    "cost_notes": "Zero commission. Half-spread assumption is 1 bp for SPY/QQQ and 2 bp for single names, charged versus the bar open treated as mid.",
+    "daily_loss_frac": 0.02,
+    "dropped_reason": "no 20-30 delta put and call rows for these symbols in that public option_chain table",
+    "dropped_symbols": [
+      "QQQ"
+    ],
+    "exposure": 0.07339901477832513,
+    "family": "options_flow",
+    "fee_rate": 0.0,
+    "fee_role": "commission_free",
+    "half_spread_rate": 0.0001,
+    "halted_days": 2,
+    "hit_rate": 0.5,
+    "information_coefficient": 0.023815,
+    "kill_switch": false,
+    "long_flat": true,
+    "max_drawdown_sign": "positive_fraction_of_peak_equity",
+    "max_position": 1.0,
+    "n_boot": 1000,
+    "n_days": 2029,
+    "n_strategies_tried": 17,
+    "net_pnl_ci_high": 3202.989767,
+    "net_pnl_ci_low": -864.653266,
+    "no_lookahead": true,
+    "params_fit_on": "none; constants in flow_signals.preregister",
+    "pnl_units": "dollars_on_fixed_notional",
+    "price_reference": "Yahoo split-adjusted open, inflated by cash dividends on the ex-date. Half-spread is an assumption. Yahoo terms restrict automated use; this is research-only.",
+    "public_options": "BLOCKED: needs David to open a Public account",
+    "public_options_would_add": "Public's options chain and Greeks API would add an authenticated, brokerage-permissioned snapshot of chain quotes and greeks for entitled symbols, plus order routing. It does not replace a historical open-interest archive, and this run does not call it.",
+    "research": true,
+    "signal": "25-delta put IV minus 25-delta call IV, minus its prior 20-session median",
+    "slippage_multiplier": "0x",
+    "slippage_rate": 0.0,
+    "source": "https://www.dolthub.com/repositories/post-no-preference/options option_chain",
+    "spread_cost": 70.0,
+    "starting_equity": 10000.0,
+    "strategy_params": {
+      "delta_hi": 0.3,
+      "delta_lo": 0.2,
+      "horizon_bars": 1,
+      "long_flat": true,
+      "median_window": 20
+    },
+    "symbol": "SPY",
+    "verdict": "holdout net is positive but the Sharpe interval includes zero or worse"
+  },
+  "data_window": {
+    "bar": "1d",
+    "end": "2026-11-25",
+    "start": "2018-10-30"
+  },
+  "fees": 0.0,
+  "gross_pnl": 1233.551886,
+  "max_drawdown": 0.067397,
+  "n_trades": 70,
+  "net_pnl": 1163.551886,
+  "run_id": "opt-skew-25d-SPY-us_equity_retail-slip0x",
+  "sharpe": {
+    "ci_high": 1.053114,
+    "ci_level": 0.95,
+    "ci_low": -0.262628,
+    "method": "circular_block_bootstrap",
+    "value": 0.358948
+  },
+  "slippage_cost": 0.0,
+  "spread_cost": 70.0,
+  "strategy": "opt_skew_25d",
+  "turnover": 0.0345,
+  "venue": "us_equity_retail"
+}

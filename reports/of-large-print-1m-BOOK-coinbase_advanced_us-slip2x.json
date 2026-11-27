@@ -14,7 +14,7 @@
     "half_spread_rate": 0.0001,
     "halted_days": 12,
     "hit_rate": 0.482432,
-    "information_coefficient": -0.044584,
+    "information_coefficient": -0.041071,
     "kill_switch": false,
     "long_flat": true,
     "max_drawdown_sign": "positive_fraction_of_peak_equity",
