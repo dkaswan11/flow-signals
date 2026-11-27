@@ -1,0 +1,20 @@
+# Pre-registered rules
+
+Written before the market backtests in this repository were run. Code constants live in `flow_signals.preregister` and studies import them. The holdout is the last 30% of each series after an embargo of `horizon_bars`. Nothing is refit on the holdout.
+
+Position is long or flat. A short book would need margin that is not in the retail spot fee, so it is not the headline.
+
+| id | rule | horizon |
+| --- | --- | --- |
+| `of_imbalance_1m` | 15-bar taker-buy imbalance above 0.10 is long | 15 one-minute bars |
+| `of_cvd_1h` | 6-bar cumulative volume delta, z-score versus the prior 48 bars, long above 1 | 4 one-hour bars |
+| `of_absorption_1m` | volume z above 1.5 versus the prior 60 bars and absolute return z below 0.5; fade, long only | 15 one-minute bars |
+| `of_large_print_1m` | signed quantity above the prior day's 99th percentile, imbalance above 0.05 is long | 15 one-minute bars |
+| `opt_equity_pc` | Cboe equity put/call ratio above its prior 60-session median is long SPY | 1 session |
+| `opt_skew_25d` | 25-delta put IV minus 25-delta call IV above its prior 20-session median is long | 1 session |
+| `opt_gex` | Black-Scholes dealer gamma using open interest; scored only when a history of OI exists | 1 session |
+| `kronos_small_1d` | Kronos-small next-bar close above the last close is long. Labels start 2024-07-01 | 1 bar |
+
+Planned symbol cells are the 17 pairs in `PLANNED_TRIALS`. Baselines for Kronos (last-return sign, 20-bar moving-average sign, and a flat book) are comparisons, not extra rules that can be picked after the fact. Fee venue and the 0x/1x/2x slippage grid are cost sensitivities, not extra signal trials.
+
+`n_strategies_tried` in every market report is `len(PLANNED_TRIALS)`.

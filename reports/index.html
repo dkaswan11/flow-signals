@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Flow signals</title>
+<style>
+body { font-family: Georgia, serif; margin: 2rem; color: #1c1c1c; }
+table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+th, td { border-bottom: 1px solid #ccc; padding: 0.35rem 0.4rem; text-align: right; }
+th:first-child, td:first-child, td:nth-child(2), td:last-child { text-align: left; }
+th { font-family: sans-serif; font-size: 0.75rem; letter-spacing: 0.02em; }
+</style>
+</head>
+<body>
+<h1>Flow signals</h1>
+<p>Net P&amp;L is dollars on the fixed notional in each run's assumptions.
+Sharpe intervals are circular block bootstrap 95% intervals.</p>
+<table>
+<thead>
+<tr>
+<th>Strategy</th><th>Venue</th><th>Start</th><th>End</th><th>Trades</th>
+<th>Gross</th><th>Fees</th><th>Slippage</th><th>Spread</th><th>Net</th>
+<th>Sharpe</th><th>CI</th><th>Turnover</th><th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr><td>fixture_momentum</td><td>local_paper</td><td>2024-03-21</td><td>2024-04-22</td><td>10</td><td>-408.2481</td><td>100.0000</td><td>10.0000</td><td>10.0000</td><td>-528.2481</td><td>-3.058</td><td>[-6.01, 0.37]</td><td>0.1282</td><td>fixture only; not evidence about markets</td></tr>
+</tbody>
+</table>
+</body>
+</html>
