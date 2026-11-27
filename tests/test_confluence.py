@@ -1,8 +1,10 @@
 import math
+from pathlib import Path
 
 import pytest
 
-from flow_signals.preregister import CONFLUENCE
+from flow_signals.contracts import REPORT_KEYS
+from flow_signals.preregister import CONFLUENCE, trial_count
 from flow_signals.signals.confluence import (
     gate,
     mr_stop,
@@ -14,6 +16,8 @@ from flow_signals.signals.confluence import (
     tr_stop,
     tr_target,
 )
+from flow_signals.studies.confluence import run
+from intraday_synth import business_sessions, context, random_bars
 
 NAN = math.nan
 
@@ -117,3 +121,42 @@ def test_gates() -> None:
 )
 def test_size_multiplier(ctx: dict, expected: float) -> None:
     assert size_multiplier(ctx) == pytest.approx(expected)
+
+
+def test_study_returns_nothing_without_minute_data(tmp_path: Path) -> None:
+    assert run(tmp_path) == []
+
+
+def test_study_reports_every_config_baselines_and_the_holdout(tmp_path: Path) -> None:
+    sessions = business_sessions("2017-11-01", 80) + business_sessions("2025-12-01", 6)
+    bars = random_bars(sessions, seed=21)
+    bars.to_parquet(tmp_path / "spy_1m.parquet")
+    vixy = bars.assign(open=bars["open"] * 0.2, close=bars["close"] * 0.2)
+    vixy.to_parquet(tmp_path / "vixy_1m.parquet")
+    context(sessions, seed=4).to_parquet(tmp_path / "intraday_context.parquet")
+    reports = run(tmp_path)
+    assert all(set(REPORT_KEYS) <= set(r) for r in reports)
+    by = {
+        (r["strategy"], r["assumptions"]["split"], r["assumptions"]["slippage_multiplier"]): r
+        for r in reports
+    }
+    configs = [
+        f"conf_{pb}_k{k}_{g}"
+        for pb in ("mr", "tr")
+        for k in (4, 5)
+        for g in ("gex", "nogate", "vix")
+    ]
+    for slip in ("1x", "2x"):
+        for name in configs:
+            rep = by[(name, "wf_oos", slip)]
+            assert rep["assumptions"]["n_strategies_tried"] == trial_count()
+            assert "pbo" in rep["assumptions"]["pbo"] and "dsr" in rep["assumptions"]["dsr"]
+        for base in ("baseline_buy_hold", "baseline_orb_only", "baseline_vwap_fade"):
+            assert (base, "wf_oos", slip) in by
+        assert ("conf_mr_wf_gex", "wf_oos_selected", slip) in by
+        assert by[("conf_tr_wf_vix", "holdout", slip)]["data_window"]["start"] == "2025-12-01"
+    assert "placebo_gate" in by[("conf_mr_k4_gex", "wf_oos", "1x")]["assumptions"]
+    wf = by[("conf_mr_wf_nogate", "wf_oos_selected", "1x")]["assumptions"]
+    assert wf["walk_forward_blocks"][0]["test_start"] == "2018-01-02"
+    assert wf["walk_forward_blocks"][0]["k"] in CONFLUENCE["k_grid"]
+    assert len({r["run_id"] for r in reports}) == len(reports)

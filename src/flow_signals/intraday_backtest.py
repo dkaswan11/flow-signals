@@ -91,7 +91,7 @@ def prepare(
     for session, part in m1.groupby("session", sort=True):
         if session not in by_feat:
             continue
-        rows = [_scored(r, params) for r in by_feat[session].to_dict("records")]
+        rows = _session_rows(by_feat[session], part["mod"].to_numpy(), params)
         ctx = ctx_map.get(str(session), {})
         short = int(part["mod"].iloc[-1]) < HALF_DAY_LAST_START
         out.append(
@@ -116,6 +116,18 @@ def _context_map(context: pd.DataFrame | None) -> dict[str, dict]:
     if context is None or len(context) == 0:
         return {}
     return {str(r["session"]): r for r in context.to_dict("records")}
+
+
+def _session_rows(feats: pd.DataFrame, mod: np.ndarray, params: Mapping[str, Any]) -> list:
+    """Scored feature rows with the decision minute and the index of the next 1-min open."""
+
+    close_mod = (feats["slot"].to_numpy(dtype=int) + 1) * int(params["bar_minutes"])
+    nxt = np.searchsorted(mod, close_mod)
+    rows = feats.to_dict("records")
+    return [
+        {**_scored(r, params), "_close_mod": int(c), "_nxt": int(n)}
+        for r, c, n in zip(rows, close_mod, nxt, strict=True)
+    ]
 
 
 def _scored(row: dict, params: Mapping[str, Any]) -> dict:
@@ -144,7 +156,8 @@ def run_backtest(
         label = gate_labels.get(sd.session, "none") if gate_labels else gate(gate_name, sd.ctx)
         active = playbook_active(label, playbook.side) and not kill_switch
         book.start_session(sd.session)
-        _run_session(book, sd, playbook, active, params)
+        if active:  # positions never carry overnight, so an inactive session is flat
+            _run_session(book, sd, playbook, params)
         book.end_session()
     notes = {
         "has_vixy": prepared.has_vixy,
@@ -156,18 +169,13 @@ def run_backtest(
     return BacktestResult(book.trades, book.daily_frame(), book.sim_result(), notes)
 
 
-def _run_session(
-    book: Book, sd: SessionData, pb: Playbook, active: bool, params: Mapping[str, Any]
-) -> None:
+def _run_session(book: Book, sd: SessionData, pb: Playbook, params: Mapping[str, Any]) -> None:
     flat_mod = clock_minutes(params["flat_by_half_day" if sd.half_day else "flat_by"])
     w_start, w_end = clock_minutes(pb.window[0]), clock_minutes(pb.window[1])
-    minutes = int(params["bar_minutes"])
     mult = size_multiplier(sd.ctx)
     prev: dict | None = None
     for row in sd.rows:
-        slot = int(row["slot"])
-        close_mod = (slot + 1) * minutes
-        nxt = int(np.searchsorted(sd.mod, close_mod))  # first minute at or after the close
+        close_mod, nxt = row["_close_mod"], row["_nxt"]  # nxt: first minute at the close
         if book.position is not None:
             _scan_minutes(book, sd, nxt)
         if book.position is not None:
@@ -179,7 +187,7 @@ def _run_session(
             if pb.exits == "mr":
                 book.position.target = num(row, "vwap")
         book.check_limits(num(row, "close"))
-        can_enter = active and book.can_enter() and w_start <= close_mod <= w_end
+        can_enter = book.can_enter() and w_start <= close_mod <= w_end
         if can_enter and close_mod < flat_mod and nxt < len(sd.mod):
             _try_entry(book, sd, pb, row, prev, nxt, mult)
         prev = row
