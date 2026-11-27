@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from flow_signals.studies.fixture import run as run_fixture
+from flow_signals.studies.gex import run as run_gex
 from flow_signals.studies.options_flow import run as run_options_flow
 from flow_signals.studies.order_flow import run as run_order_flow
 
@@ -13,4 +14,5 @@ def run_all() -> list[dict[str, Any]]:
     reports = run_fixture()
     reports.extend(run_order_flow())
     reports.extend(run_options_flow())
+    reports.extend(run_gex())
     return reports

@@ -21,7 +21,7 @@
     "max_position": 1.0,
     "n_boot": 1000,
     "n_days": 28,
-    "n_strategies_tried": 17,
+    "n_strategies_tried": 33,
     "net_pnl_ci_high": -8872.090794,
     "net_pnl_ci_low": -9728.813904,
     "no_lookahead": true,
