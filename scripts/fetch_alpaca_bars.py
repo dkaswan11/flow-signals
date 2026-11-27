@@ -16,6 +16,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from flow_signals.calendar import is_half_day, trim_early_closes
 from flow_signals.data.alpaca import fetch_months, load_keys
 from flow_signals.preregister import GEX_RULES
 from flow_signals.signals.gex import trailing_percentile
@@ -28,7 +29,7 @@ FIRST = datetime(2016, 1, 1, tzinfo=UTC)
 def context(spy: pd.DataFrame) -> pd.DataFrame:
     """One row per session. Every column is known before that session opens."""
     sessions = spy.groupby("session")["ts"].max().reset_index(name="last_bar")
-    sessions["half_day"] = sessions["last_bar"].dt.hour < 15
+    sessions["half_day"] = sessions["session"].map(is_half_day)
     day = pd.to_datetime(sessions["session"])
     sessions["is_opex"] = (day.dt.weekday == 4) & (day.dt.day.between(15, 21))
     dix = pd.read_parquet(OUT / "gex_dix.parquet")
@@ -64,7 +65,7 @@ def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     frames = {}
     for symbol in sys.argv[1:] or ("SPY", "VIXY", "QQQ"):
-        frames[symbol] = fetch_months(symbol, FIRST, last, keys, RAW)
+        frames[symbol] = trim_early_closes(fetch_months(symbol, FIRST, last, keys, RAW))
         frames[symbol].to_parquet(OUT / f"{symbol.lower()}_1m.parquet", index=False)
         print(
             f"{symbol}: {len(frames[symbol])} bars, {frames[symbol]['session'].nunique()} sessions"
