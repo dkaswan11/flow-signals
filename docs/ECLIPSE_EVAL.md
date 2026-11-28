@@ -61,7 +61,20 @@ Bar: beat buy-and-hold Sharpe by ≥ 0.10.
   one marginal pass in 12 is about what chance gives.
 
 **Confluence filter** (HA colour as a mandatory condition on the breakout playbook,
-walk-forward 2018-01 → 2025-11, holdout 2025-12 → 2026-11): {{INTRADAY}}
+walk-forward 2018-01 → 2025-11, holdout 2025-12 → 2026-11): **NO-GO in every variant.**
+
+| Rule (walk-forward OOS, 1×) | Trades | Gross | Net | Sharpe [95% CI] | vs no filter |
+| --- | ---: | ---: | ---: | --- | --- |
+| breakout, no filter | 1,059 | +$1,422 | −$1,238 | −0.84 [−1.49, −0.13] | — |
+| + HA green | 1,003 | +$1,394 | −$1,115 | −0.76 [−1.45, −0.04] | +0.07 [−0.10, +0.26] |
+| + smoothed HA green | 1,019 | +$1,570 | −$983 | −0.66 [−1.29, +0.05] | +0.18 [+0.06, +0.30] |
+| + HA green and above SMA-50 | 993 | +$1,416 | −$1,072 | −0.74 [−1.40, −0.05] | +0.10 [−0.10, +0.30] |
+
+- Smoothed HA trims losses slightly, and that difference is statistically real. But it
+  falls short of the pre-registered +0.3, the strategy still loses money, and DSR over 53
+  trials is about 0.01.
+- The 2025-12 → 2026-11 holdout agrees: all four lose (Sharpe −0.55 to −0.77).
+- At 2× costs every variant is below −1.5.
 
 ## Would a paid Pro test ($59/mo) be worth it? Recommendation: not now
 - **What $59 buys.** One month of watching nOHLC/nHA on more markets. It doesn't buy a
