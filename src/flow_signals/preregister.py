@@ -215,7 +215,7 @@ VRP_PAPER = {
 #   beat conf_tr (no gate, no HA) by >= 0.3 Sharpe.
 # ha_color_1d: long the next daily bar when today's HA bar is green, else flat. Holdout =
 #   last 30% of each series; must beat buy-and-hold Sharpe by >= 0.1 after costs.
-# Variants (added 11:45 ET, before any run), closer to what a "neural Heikin Ashi" likely is:
+# Variants (added 11:41 ET, before any run), closer to what a "neural Heikin Ashi" likely is:
 #   ha: plain HA colour.
 #   sha: smoothed HA: EMA(sha_ema) of open/high/low/close first, then HA, green if
 #        ha_close > ha_open.
@@ -231,7 +231,7 @@ ECLIPSE_PROXY = {
 }
 
 # AI decision layer, role (a) baseline: a meta-filter over existing signals
-# (docs/AI_DECISION_LAYER.md), frozen 2026-11-28 11:45 ET before any run. Candidates: every
+# (docs/AI_DECISION_LAYER.md), frozen 2026-11-28 11:41 ET before any run. Candidates: every
 # PB-TR entry at k = min(k_grid), no gate, over the confluence walk-forward span. Features
 # (known at the decision close): the six TR items, tr_score, mr_score, vwap_z, rvol,
 # cvd30_z, atr5/close, minutes since open, ha_green, gex_pct and vix_pct (prior session).
@@ -308,7 +308,7 @@ PLANNED_TRIALS = (
     ("vrp_fly_gex", "SPY"),
     ("vrp_fly_vix", "SPY"),
     # EclipseCharts proxy (docs/ECLIPSE.md), frozen 2026-11-28 11:05 ET before any run;
-    # smoothed and trend-filtered variants added 11:45 ET (Engineering Lead), still before
+    # smoothed and trend-filtered variants added 11:41 ET (Engineering Lead), still before
     # any run. 3 variants x (1 confluence filter + 4 daily symbols) = 15 trials.
     *((f"conf_tr_{v}", "SPY") for v in ("ha", "sha", "ha_trend")),
     *(
@@ -316,7 +316,7 @@ PLANNED_TRIALS = (
         for v in ("ha", "sha", "ha_trend")
         for s in ("BTCUSDT", "ETHUSDT", "SPY", "QQQ")
     ),
-    # AI decision layer baseline (docs/AI_DECISION_LAYER.md), frozen 2026-11-28 11:45 ET.
+    # AI decision layer baseline (docs/AI_DECISION_LAYER.md), frozen 2026-11-28 11:41 ET.
     ("meta_logit_tr", "SPY"),
     ("meta_gbm_tr", "SPY"),
 )

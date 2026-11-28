@@ -1,7 +1,7 @@
 # EclipseCharts "neural net, 71% accuracy": what it is and how it was tested
 
 Frozen 2026-11-28 11:05 ET, before any run. Smoothed and trend-filtered variants were
-added at 11:45 ET (Engineering Lead), still before any run. Three variants, each as a
+added at 11:41 ET (Engineering Lead), still before any run. Three variants, each as a
 confluence filter (`conf_tr_<v>`) and as a daily rule on 4 symbols (`<v>_color_1d`), make
 15 trials. With the 2 meta-filter baselines the pre-registered count is 53.
 
