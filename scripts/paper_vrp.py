@@ -5,29 +5,32 @@ Run after 16:15 ET. On the first NYSE session of an ISO week it logs that week's
 run settles rows whose expiry has passed. Quotes: Yahoo options and chart (research-only,
 free, no account). Ledger: data/paper/vrp_ledger.csv (committed as the forward record).
 
-Usage: python scripts/paper_vrp.py [--force]
+Usage: python scripts/paper_vrp.py   (the schedule logic is in flow_signals.paper_vrp.run_once)
 """
 
 from __future__ import annotations
 
 import json
-import sys
+import os
+import time
 import urllib.error
 import urllib.request
+from collections.abc import Callable
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import TypeVar
 from zoneinfo import ZoneInfo
 
 import pandas as pd
 
-from flow_signals.calendar import is_trading_day
 from flow_signals.data.yahoo import bars_from_chart
-from flow_signals.paper_vrp import COLUMNS, chain_rows, entry_row, settle, verdict
+from flow_signals.paper_vrp import COLUMNS, chain_rows, run_once, verdict
 from flow_signals.preregister import VRP_PAPER
 
 UA = {"User-Agent": "Mozilla/5.0"}
 CHART = "https://query1.finance.yahoo.com/v8/finance/chart/{sym}?range={rng}&interval=1d"
 OPTIONS = "https://query2.finance.yahoo.com/v7/finance/options/SPY?crumb={crumb}"
+T = TypeVar("T")
 
 
 def _opener() -> tuple[urllib.request.OpenerDirector, str]:
@@ -63,36 +66,53 @@ def spy_chain(opener: urllib.request.OpenerDirector, crumb: str) -> pd.DataFrame
     return pd.concat(frames, ignore_index=True) if frames else chain_rows(first)
 
 
-def _first_session_of_week(day: str) -> bool:
-    ts = pd.Timestamp(day)
-    monday = ts - pd.Timedelta(days=ts.day_of_week)
-    earlier = pd.date_range(monday, ts - pd.Timedelta(days=1), freq="D").strftime("%Y-%m-%d")
-    return is_trading_day(day) and not any(is_trading_day(d) for d in earlier)
+RETRIES = 3
+BACKOFF_S = 60
+
+
+def with_retry(fn: Callable[[], T], label: str) -> T:
+    """Yahoo hiccups are common; one miss would lose the whole week, so retry."""
+    for attempt in range(1, RETRIES + 1):
+        try:
+            return fn()
+        except (urllib.error.URLError, TimeoutError, KeyError, ValueError) as exc:
+            print(f"{label}: attempt {attempt}/{RETRIES} failed: {exc}", flush=True)
+            if attempt == RETRIES:
+                raise
+            time.sleep(BACKOFF_S * attempt)
+    raise AssertionError("unreachable")
+
+
+def load_ledger(path: Path) -> pd.DataFrame:
+    if path.exists():
+        return pd.read_csv(path, dtype={"entry": str, "expiry": str})
+    return pd.DataFrame(columns=list(COLUMNS))
+
+
+def save_ledger(ledger: pd.DataFrame, path: Path) -> None:
+    """Write to a temp file and replace, so a crash never truncates the forward record."""
+    tmp = path.with_suffix(".csv.tmp")
+    ledger.to_csv(tmp, index=False)
+    os.replace(tmp, path)
 
 
 def main() -> None:
-    force = "--force" in sys.argv
     now = datetime.now(ZoneInfo("America/New_York"))
-    today = now.strftime("%Y-%m-%d")
     path = Path(VRP_PAPER["ledger"])
     path.parent.mkdir(parents=True, exist_ok=True)
-    ledger = (
-        pd.read_csv(path, dtype={"entry": str, "expiry": str})
-        if path.exists()
-        else (pd.DataFrame(columns=list(COLUMNS)))
+    ledger = load_ledger(path)
+    opener, crumb = with_retry(_opener, "crumb")
+    spy = with_retry(lambda: closes(opener, "SPY", "3mo"), "SPY closes")
+    ledger, notes = run_once(
+        now,
+        ledger,
+        spy,
+        lambda: with_retry(lambda: closes(opener, "%5EVIX", "2y"), "VIX closes"),
+        lambda: with_retry(lambda: spy_chain(opener, crumb), "SPY chain"),
     )
-    opener, crumb = _opener()
-    spy = closes(opener, "SPY", "3mo")
-    after_close = now.hour * 60 + now.minute >= 16 * 60 + 15
-    due = _first_session_of_week(today) and after_close and today not in set(ledger["entry"])
-    if (due or force) and spy.index[-1] == today:
-        vix = closes(opener, "%5EVIX", "2y")
-        row = entry_row(today, float(spy.iloc[-1]), spy_chain(opener, crumb), vix)
-        print(json.dumps({"logged": row is not None, "entry": today, **(row or {})}, default=str))
-        if row is not None:
-            ledger = pd.concat([ledger, pd.DataFrame([row])], ignore_index=True)
-    ledger = settle(ledger, spy)
-    ledger.to_csv(path, index=False)
+    for note in notes:
+        print(note, flush=True)
+    save_ledger(ledger, path)
     print(json.dumps({"rows": len(ledger), **verdict(ledger)}))
 
 
