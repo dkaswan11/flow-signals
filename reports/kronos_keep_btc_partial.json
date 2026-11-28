@@ -1,0 +1,38 @@
+{
+ "verdict": "DROP",
+ "rule": {
+  "n_folds": 4,
+  "slippage": "1x",
+  "crypto_venue": "kraken_pro",
+  "min_edge": 0.1,
+  "ci_level": 0.9875,
+  "block": 5,
+  "reps": 2000
+ },
+ "symbols": [
+  {
+   "symbol": "BTCUSDT",
+   "venue": "kraken_pro",
+   "test_days": 659,
+   "opponents": [
+    "buy_hold",
+    "buy_hold",
+    "buy_hold"
+   ],
+   "kronos_sharpe": -4.304876570814918,
+   "opponent_sharpe": -0.3954768892817798,
+   "edge": {
+    "point": -3.9093996815331384,
+    "ci_low": -5.836657979969239,
+    "ci_high": -2.3242710174095067
+   },
+   "full_span_sharpe": {
+    "kronos": -3.7378680383421696,
+    "buy_hold": 0.17508558244754335,
+    "ma20_sign": -0.29305342414266844,
+    "last_return_sign": -5.001666044585698
+   },
+   "keep": false
+  }
+ ]
+}
