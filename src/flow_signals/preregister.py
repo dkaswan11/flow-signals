@@ -160,6 +160,35 @@ CONFLUENCE = {
     "holdout": ("2025-12-01", "2026-11-26"),
 }
 
+# Short SPY iron butterfly (docs/VRP.md). GEX S1 showed +gamma predicts calmer next days;
+# this asks whether selling premium only in +gamma regimes earns more than always selling.
+# Entry: first DoltHub chain date of each ISO week, at that date's close quotes (sell at
+# bid, buy at ask). Expiry: nearest listed with min_dte..max_dte calendar days. Short the
+# call and put at the listed strike nearest spot; long wings at the listed strikes nearest
+# ATM*(1 -/+ wing_pct), at least one strike away. Held to expiry, settled on SPY's raw
+# close on or before expiry; each in-the-money leg pays exit_cost per share to close.
+# Gates read the PRIOR session: gex_pct >= 0.5 (gex) or vix_pct <= 0.5 (vix); all = none.
+VRP_FLY = {
+    "min_dte": 7,
+    "max_dte": 45,
+    "wing_pct": 0.02,
+    "strike_band_pct": 0.10,
+    "commission_per_contract": 0.65,
+    "exit_cost_per_share": 0.02,
+    "multiplier": 100.0,
+    "capital": 10_000.0,
+    "gex_pct_min": 0.5,
+    "vix_pct_max": 0.5,
+    "holdout_fraction": 0.30,
+    "embargo_days": 45,
+    "first_day": "2019-02-09",
+    # Bars (holdout, 1x costs): Sharpe >= 0.5, CI low > 0, >= 40 trades; the gex gate must
+    # also beat vrp_fly_all by >= 0.3 Sharpe to count as GEX adding value.
+    "min_sharpe": 0.5,
+    "min_trades": 40,
+    "min_gate_edge": 0.3,
+}
+
 # Rules that are scored as alpha trials. GEX is attempted and counted, but a
 # snapshot with no forward path is not a pnl trial. Baselines are comparisons.
 SIGNAL_RULES = (
@@ -205,6 +234,10 @@ PLANNED_TRIALS = (
         for k in (4, 5)
         for gate in ("gex", "nogate", "vix")
     ),
+    # Volatility-premium workstream (docs/VRP.md), frozen 2026-11-27 before fetching chains.
+    ("vrp_fly_all", "SPY"),
+    ("vrp_fly_gex", "SPY"),
+    ("vrp_fly_vix", "SPY"),
 )
 
 
