@@ -1,0 +1,127 @@
+{
+  "assumptions": {
+    "ann_factor": 252.0,
+    "baseline_buy_hold": {
+      "net_pnl": 11854.955151431037,
+      "sharpe": 0.801250433666583
+    },
+    "bootstrap_block": 5,
+    "bootstrap_seed": 38,
+    "by_year": {
+      "pnl": {
+        "2018": -114.159132,
+        "2019": 92.906585,
+        "2020": -67.689671,
+        "2021": -6.934871,
+        "2022": -166.96267,
+        "2023": -110.747244,
+        "2024": 0.0,
+        "2025": -1.819247
+      },
+      "share_of_total": {
+        "2018": 0.3040949161328854,
+        "2019": -0.2474827875810065,
+        "2020": 0.18031045244289662,
+        "2021": 0.018472977547638426,
+        "2022": 0.44475197249382575,
+        "2023": 0.2950063926871302,
+        "2024": -0.0,
+        "2025": 0.0048460762766300665
+      }
+    },
+    "cost_identity": "net_pnl = gross_pnl - fees - slippage_cost - spread_cost",
+    "cost_notes": "Zero commission. Half-spread assumption is 1 bp for SPY/QQQ and 2 bp for single names, charged versus the bar open treated as mid.",
+    "daily_loss_frac": 0.01,
+    "data_notes": {},
+    "dsr": {
+      "dsr": 0.0,
+      "kurtosis": 39.738073021096845,
+      "n": 1989,
+      "n_trials": 12,
+      "skew": 0.17380037964131068,
+      "sr": -0.03848581727508783,
+      "var_trial_sr": 0.06485458294427467
+    },
+    "family": "confluence",
+    "fee_rate": 0.0,
+    "fee_role": "commission_free",
+    "half_spread_rate": 0.0001,
+    "halted_days": 0,
+    "hit_rate": null,
+    "information_coefficient": null,
+    "kill_switch": false,
+    "long_flat": true,
+    "max_drawdown_sign": "positive_fraction_of_peak_equity",
+    "max_position": 1.0,
+    "n_boot": 1000,
+    "n_confluence_configs": 12,
+    "n_days": 1989,
+    "n_strategies_tried": 33,
+    "n_trades_unit": "round trips",
+    "net_pnl_ci_high": 32.084547,
+    "net_pnl_ci_low": -800.936105,
+    "no_lookahead": true,
+    "params_fit_on": "k only, from preregister k_grid, per anchored train window by net Sharpe at 1x costs; every other constant frozen in preregister.CONFLUENCE",
+    "pbo": {
+      "configs": [
+        "conf_mr_k4_gex",
+        "conf_mr_k4_nogate",
+        "conf_mr_k4_vix",
+        "conf_mr_k5_gex",
+        "conf_mr_k5_nogate",
+        "conf_mr_k5_vix",
+        "conf_tr_k4_gex",
+        "conf_tr_k4_nogate",
+        "conf_tr_k4_vix",
+        "conf_tr_k5_gex",
+        "conf_tr_k5_nogate",
+        "conf_tr_k5_vix"
+      ],
+      "n_combinations": 12870,
+      "n_splits": 16,
+      "pbo": 0.0
+    },
+    "placebo_gate": {
+      "beats_p95": false,
+      "n_shuffles": 500,
+      "p95": 0.007084941783474405,
+      "p_value": 0.6926147704590818,
+      "real_sharpe": -0.037839255597160115,
+      "seed": 38
+    },
+    "pnl_units": "dollars_on_fixed_notional",
+    "research": true,
+    "sizing": "risk_per_trade_frac x equity x size multiplier / stop distance, cap 1x",
+    "slippage_multiplier": "1x",
+    "slippage_rate": 0.0001,
+    "split": "wf_oos",
+    "spread_cost": 144.969916,
+    "starting_equity": 10000.0,
+    "symbol": "SPY",
+    "timing": "decide at a 5-min close, fill at the next 1-min open; stops and targets on the 1-min path, stop first on a same-minute tie at stop - stop_extra_bp",
+    "verdict": "no profit after costs walk-forward out-of-sample"
+  },
+  "data_window": {
+    "bar": "1m",
+    "end": "2025-11-28",
+    "start": "2018-01-02"
+  },
+  "fees": 0.0,
+  "gross_pnl": -85.466418,
+  "max_drawdown": 0.043145,
+  "n_trades": 227,
+  "net_pnl": -375.406251,
+  "run_id": "conf-tr-k4-gex-wf-oos-SPY-us_equity_retail-slip1x",
+  "sharpe": {
+    "ci_high": 0.055057,
+    "ci_level": 0.95,
+    "ci_low": -1.276251,
+    "method": "circular_block_bootstrap",
+    "value": -0.610943
+  },
+  "slippage_cost": 144.969916,
+  "spread_cost": 144.969916,
+  "strategy": "conf_tr_k4_gex",
+  "turnover": 0.072886,
+  "venue": "us_equity_retail"
+}

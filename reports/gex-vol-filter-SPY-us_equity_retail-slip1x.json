@@ -1,0 +1,157 @@
+{
+  "assumptions": {
+    "ann_factor": 252.0,
+    "baseline_buy_hold": {
+      "net_pnl": 5522.888838790528,
+      "sharpe": 0.695210620697341
+    },
+    "blocked": {
+      "gex_flip_cross": "BLOCKED: needs >= 120 sessions of archived OCC OI + IV",
+      "gex_lasthalf_momentum": "BLOCKED: needs SPY minute bars (Alpaca paper keys)",
+      "gex_open_reversal": "BLOCKED: needs SPY minute bars (Alpaca paper keys)"
+    },
+    "bootstrap_block": 5,
+    "bootstrap_seed": 38,
+    "cost_identity": "net_pnl = gross_pnl - fees - slippage_cost - spread_cost",
+    "cost_notes": "Zero commission. Half-spread assumption is 1 bp for SPY/QQQ and 2 bp for single names, charged versus the bar open treated as mid.",
+    "daily_loss_frac": 0.02,
+    "family": "gex",
+    "fee_rate": 0.0,
+    "fee_role": "commission_free",
+    "gex_source": "SqueezeMetrics DIX.csv daily SPX GEX (their method); value at close d sizes the position from the open of d+1",
+    "go": {
+      "drawdown_pass": true,
+      "go": false,
+      "overlay_sharpe_pass": false,
+      "rule": "holdout partial rho (RV+VIX controls) <= -0.10 with p < 0.01, AND overlay Sharpe >= buy-hold + 0.10 with max drawdown not worse (docs/GEX.md, spec 5.8)",
+      "vol_prediction_pass": true
+    },
+    "half_spread_rate": 0.0001,
+    "halted_days": 6,
+    "hit_rate": null,
+    "information_coefficient": null,
+    "kill_switch": false,
+    "long_flat": true,
+    "max_drawdown_sign": "positive_fraction_of_peak_equity",
+    "max_position": 1.0,
+    "mean_size": 0.6548974557087281,
+    "n_boot": 1000,
+    "n_days": 1171,
+    "n_strategies_tried": 33,
+    "net_pnl_ci_high": 6625.228087,
+    "net_pnl_ci_low": -940.671637,
+    "no_lookahead": true,
+    "overlay": "gex",
+    "params_fit_on": "none; constants in flow_signals.preregister.GEX_RULES",
+    "pnl_units": "dollars_on_fixed_notional",
+    "price_reference": "Yahoo SPY open with cash dividends (research-only)",
+    "research": true,
+    "sharpe_minus_buyhold": {
+      "ci_high": 0.16237924113177316,
+      "ci_low": -0.2534072430313029,
+      "point": -0.04133393410626618
+    },
+    "sharpe_minus_rv_overlay": {
+      "ci_high": 0.12625623488384777,
+      "ci_low": -0.3091585165743483,
+      "point": -0.09198329646583292
+    },
+    "sharpe_minus_vix_overlay": {
+      "ci_high": 0.11057352978978913,
+      "ci_low": -0.26313020634468004,
+      "point": -0.07799496874871326
+    },
+    "size_rule": "clip(gex_pct_252, 0.5, 1)",
+    "slippage_multiplier": "1x",
+    "slippage_rate": 0.0001,
+    "spread_cost": 88.253968,
+    "starting_equity": 10000.0,
+    "symbol": "SPY",
+    "verdict": "holdout net is positive but the Sharpe interval includes zero or worse",
+    "vol_prediction": {
+      "holdout.absr_next.ctrl_rv": {
+        "n": 1170,
+        "p": 3.688366682084942e-16,
+        "rho": -0.2320170543406424
+      },
+      "holdout.absr_next.ctrl_rv_vix": {
+        "n": 1170,
+        "p": 6.25564178937267e-07,
+        "rho": -0.14440393074436306
+      },
+      "holdout.absr_next.raw": {
+        "n": 1170,
+        "p": 1.7057796689479901e-31,
+        "rho": -0.32327736236792415
+      },
+      "holdout.range_next.ctrl_rv": {
+        "n": 1170,
+        "p": 1.1669131043131592e-59,
+        "rho": -0.4304166862809447
+      },
+      "holdout.range_next.ctrl_rv_vix": {
+        "n": 1170,
+        "p": 1.8241875580558945e-24,
+        "rho": -0.28642280667442693
+      },
+      "holdout.range_next.raw": {
+        "n": 1170,
+        "p": 7.900402680897386e-138,
+        "rho": -0.5902471649450791
+      },
+      "in_sample.absr_next.ctrl_rv": {
+        "n": 2726,
+        "p": 2.1905361185314408e-29,
+        "rho": -0.21083584716433185
+      },
+      "in_sample.absr_next.ctrl_rv_vix": {
+        "n": 2726,
+        "p": 1.2512836220702881e-17,
+        "rho": -0.16168635922627764
+      },
+      "in_sample.absr_next.raw": {
+        "n": 2746,
+        "p": 2.9833836583680986e-69,
+        "rho": -0.31831306897678047
+      },
+      "in_sample.range_next.ctrl_rv": {
+        "n": 2726,
+        "p": 1.5806731750607452e-86,
+        "rho": -0.35343781129276536
+      },
+      "in_sample.range_next.ctrl_rv_vix": {
+        "n": 2726,
+        "p": 2.0517248379435644e-59,
+        "rho": -0.29746149896485596
+      },
+      "in_sample.range_next.raw": {
+        "n": 2746,
+        "p": 2.623208359946396e-196,
+        "rho": -0.4956030646258965
+      }
+    }
+  },
+  "data_window": {
+    "bar": "1d",
+    "end": "2026-11-25",
+    "start": "2022-03-29"
+  },
+  "fees": 0.0,
+  "gross_pnl": 3156.208102,
+  "max_drawdown": 0.130287,
+  "n_trades": 721,
+  "net_pnl": 2979.700165,
+  "run_id": "gex-vol-filter-SPY-us_equity_retail-slip1x",
+  "sharpe": {
+    "ci_high": 1.454823,
+    "ci_level": 0.95,
+    "ci_low": -0.196524,
+    "method": "circular_block_bootstrap",
+    "value": 0.652994
+  },
+  "slippage_cost": 88.253968,
+  "spread_cost": 88.253968,
+  "strategy": "gex_vol_filter",
+  "turnover": 0.075366,
+  "venue": "us_equity_retail"
+}

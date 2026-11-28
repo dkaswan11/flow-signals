@@ -9,3 +9,9 @@ __pycache__/
 data/raw/
 *.zip
 src/*.egg-info/
+
+# Alpaca minute bars: large, and redistribution is restricted by the data terms.
+data/processed/*_1m.parquet
+!data/processed/crypto_1m.parquet
+data/processed/intraday_context.parquet
+logs/

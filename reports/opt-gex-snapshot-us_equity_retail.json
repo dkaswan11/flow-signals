@@ -17,7 +17,7 @@
     "max_drawdown_sign": "positive_fraction_of_peak_equity",
     "max_position": 1.0,
     "n_days": 0,
-    "n_strategies_tried": 17,
+    "n_strategies_tried": 33,
     "no_lookahead": true,
     "paid_data": "ORATS near end-of-day history since 2007 is listed at $599 once and a tools tier at $99/month; Cboe DataShop lists one symbol-year of option EOD with greeks at $240 and all symbols since 2012 at $8,500 (orats.com/compare/orats-vs-cboe-datashop, retrieved 2026-11-27). Confirm the live price before buying.",
     "params_fit_on": "not fit; one chain cannot identify a trading rule",
