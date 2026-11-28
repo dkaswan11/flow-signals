@@ -49,4 +49,4 @@ step is a forward test of the unchanged rule. No broker and no orders: a local l
   Yahoo's nearest weekly (7 days) would test a different trade.
 - Verdict after 26 settled gated trades (about a year at the backtest's gate-on rate):
   KEEP only if the mean 1× P&L per trade is > 0 and its one-sided 95% t lower bound > 0.
-- Running it weekly needs a scheduled task; until David approves one, it is run by hand.
+- Runs as the Windows task "flow-signals VRP paper ledger" (weekdays 16:20 via `scripts/run_paper_vrp.ps1`; no-op except on entry days), approved by David 2026-11-27.
