@@ -204,6 +204,60 @@ VRP_PAPER = {
     "ledger": "data/paper/vrp_ledger.csv",
 }
 
+# EclipseCharts proxy (docs/ECLIPSE.md), frozen 2026-11-28 before any run. Eclipse's
+# neural nets are closed and paywalled; its nHA card claims its colour "matched the trend
+# more often than Heikin Ashi's". So the public baseline it claims to beat, Heikin-Ashi
+# colour, is tested here. HA on each bar: ha_close = (o+h+l+c)/4, ha_open = mean of the
+# prior bar's ha_open and ha_close (seeded with (o+c)/2); green when ha_close > ha_open.
+# Everything is known at the bar's close.
+# conf_tr_ha: PB-TR with no gate, plus a mandatory filter that the 5-min HA bar is green.
+#   Same k grid, walk-forward k choice, holdout, costs and bars as CONFLUENCE; it must also
+#   beat conf_tr (no gate, no HA) by >= 0.3 Sharpe.
+# ha_color_1d: long the next daily bar when today's HA bar is green, else flat. Holdout =
+#   last 30% of each series; must beat buy-and-hold Sharpe by >= 0.1 after costs.
+# Variants (added 11:41 ET, before any run), closer to what a "neural Heikin Ashi" likely is:
+#   ha: plain HA colour.
+#   sha: smoothed HA: EMA(sha_ema) of open/high/low/close first, then HA, green if
+#        ha_close > ha_open.
+#   ha_trend: plain HA green AND close > SMA(trend_sma) of closes (a trend filter).
+ECLIPSE_PROXY = {
+    "variants": ("ha", "sha", "ha_trend"),
+    "sha_ema": 10,
+    "trend_sma": 50,
+    "min_gate_edge": 0.3,
+    "daily_holdout_fraction": 0.30,
+    "daily_min_edge_vs_bh": 0.10,
+    "trend_label_window": 20,  # diagnostic only: centered 20-bar MA slope (uses the future)
+}
+
+# AI decision layer, role (a) baseline: a meta-filter over existing signals
+# (docs/AI_DECISION_LAYER.md), frozen 2026-11-28 11:41 ET before any run. Candidates: every
+# PB-TR entry at k = min(k_grid), no gate, over the confluence walk-forward span. Features
+# (known at the decision close): the six TR items, tr_score, mr_score, vwap_z, rvol,
+# cvd30_z, atr5/close, minutes since open, ha_green, gex_pct and vix_pct (prior session).
+# Label: the trade's net P&L at 1x costs > 0. For each CONFLUENCE walk-forward block, fit
+# on every candidate whose session is in that block's train window and score the test
+# block; take the trade if p_win >= take_threshold, else skip (sizes unchanged).
+#   meta_logit_tr: L2 logistic regression on standardized features, C = logit_c.
+#   meta_gbm_tr: sklearn HistGradientBoostingClassifier with the gbm_* settings.
+# Bars (walk-forward OOS, 1x): Sharpe >= 0.7, beats the unfiltered candidates by >= 0.3,
+# DSR >= 0.95 over all trials; the 2025-12 -> 2026-11 holdout is reported once. Any LLM
+# meta-filter must beat the better of these two, and only on data after its training
+# cutoff or as a forward paper test.
+META_FILTER = {
+    "take_threshold": 0.5,
+    "logit_c": 0.1,
+    "gbm_max_depth": 3,
+    "gbm_max_iter": 100,
+    "gbm_learning_rate": 0.05,
+    "gbm_min_samples_leaf": 40,
+    "min_train_trades": 100,
+    "seed": 38,
+    "min_sharpe": 0.7,
+    "min_edge_vs_unfiltered": 0.3,
+    "min_dsr": 0.95,
+}
+
 # Rules that are scored as alpha trials. GEX is attempted and counted, but a
 # snapshot with no forward path is not a pnl trial. Baselines are comparisons.
 SIGNAL_RULES = (
@@ -253,6 +307,18 @@ PLANNED_TRIALS = (
     ("vrp_fly_all", "SPY"),
     ("vrp_fly_gex", "SPY"),
     ("vrp_fly_vix", "SPY"),
+    # EclipseCharts proxy (docs/ECLIPSE.md), frozen 2026-11-28 11:05 ET before any run;
+    # smoothed and trend-filtered variants added 11:41 ET (Engineering Lead), still before
+    # any run. 3 variants x (1 confluence filter + 4 daily symbols) = 15 trials.
+    *((f"conf_tr_{v}", "SPY") for v in ("ha", "sha", "ha_trend")),
+    *(
+        (f"{v}_color_1d", s)
+        for v in ("ha", "sha", "ha_trend")
+        for s in ("BTCUSDT", "ETHUSDT", "SPY", "QQQ")
+    ),
+    # AI decision layer baseline (docs/AI_DECISION_LAYER.md), frozen 2026-11-28 11:41 ET.
+    ("meta_logit_tr", "SPY"),
+    ("meta_gbm_tr", "SPY"),
 )
 
 
