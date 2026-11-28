@@ -32,5 +32,26 @@ Frozen 2026-11-28 14:10 ET, before any run on these rules.
 - **A GO is still only a candidate.** It would go to forward paper logging next to the VRP
   fly.
 
-## Results
-(Filled in after the run. See `reports/calendar.json`.)
+## Results (run 2026-11-28 14:20 ET, once, `reports/calendar.json`)
+**NO-GO on both symbols. Every one of the five conditions fails.**
+
+| Holdout 2009-01 → 2026-11 | SPY | QQQ |
+| --- | --- | --- |
+| Turn-of-month Sharpe, 1x [95% CI] | 0.39 [−0.04, 0.83] | 0.51 [0.07, 0.94] |
+| Buy-and-hold Sharpe | 0.83 | 0.95 |
+| Edge vs buy-hold, paired [95% CI] | −0.44 [−0.95, +0.04] | −0.44 [−0.92, +0.03] |
+| Edge at 2x | −0.47 | −0.46 |
+| Edge 2009–2017 / 2018– | −0.56 / −0.34 | −0.60 / −0.32 |
+| DSR (55 trials) | 0.26 | 0.44 |
+| Trades, cost paid on $10k | 430, $860 | 430, $860 |
+| Mean return, window days vs other days | 7.1 vs 5.6 bp | 10.5 vs 7.3 bp |
+
+- **What's left of the effect.** Window days still earn slightly more than other days. But
+  the rule is invested only 19% of the time, and that gap is far too small to beat being
+  invested every day.
+- **Context, 2000–2008.** That period is already inside the paper's sample. There the rule
+  did beat buy-and-hold: SPY 0.28 vs −0.04, QQQ 0.16 vs −0.16, mostly by sitting out the 2008
+  crash. That fits the post-publication decay McLean & Pontiff (2016) report for published
+  anomalies.
+- **Not a filter either.** We won't test it as an overlay. It isn't pre-registered, and on
+  these numbers it would add a trial for little hope.

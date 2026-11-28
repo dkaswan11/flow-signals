@@ -1,0 +1,253 @@
+{
+  "n_strategies_tried": 55,
+  "rule": {
+    "days_before": 1,
+    "days_after": 3,
+    "symbols": [
+      "SPY",
+      "QQQ"
+    ],
+    "holdout_start": "2009-01-01",
+    "min_edge_vs_bh": 0.1,
+    "ci_level": 0.95,
+    "block": 5,
+    "reps": 2000,
+    "min_dsr": 0.95
+  },
+  "tom_1d.SPY": {
+    "holdout": [
+      "2009-01-02",
+      "2026-11-25"
+    ],
+    "context.1x": {
+      "tom": {
+        "trades": 216,
+        "net_pnl": 2195.08,
+        "costs": 432.0,
+        "sharpe": 0.279,
+        "ci": [
+          -0.315,
+          0.926
+        ]
+      },
+      "buy_hold": {
+        "trades": 2,
+        "net_pnl": -719.63,
+        "costs": 4.0,
+        "sharpe": -0.037,
+        "ci": [
+          -0.6,
+          0.583
+        ]
+      }
+    },
+    "context.2x": {
+      "tom": {
+        "trades": 216,
+        "net_pnl": 1979.08,
+        "costs": 648.0,
+        "sharpe": 0.252,
+        "ci": [
+          -0.338,
+          0.899
+        ]
+      },
+      "buy_hold": {
+        "trades": 2,
+        "net_pnl": -721.63,
+        "costs": 6.0,
+        "sharpe": -0.037,
+        "ci": [
+          -0.6,
+          0.583
+        ]
+      }
+    },
+    "holdout.1x": {
+      "tom": {
+        "trades": 430,
+        "net_pnl": 5258.86,
+        "costs": 860.0,
+        "sharpe": 0.392,
+        "ci": [
+          -0.035,
+          0.831
+        ]
+      },
+      "buy_hold": {
+        "trades": 2,
+        "net_pnl": 26442.28,
+        "costs": 4.0,
+        "sharpe": 0.833,
+        "ci": [
+          0.387,
+          1.295
+        ]
+      }
+    },
+    "holdout.2x": {
+      "tom": {
+        "trades": 430,
+        "net_pnl": 4828.86,
+        "costs": 1290.0,
+        "sharpe": 0.36,
+        "ci": [
+          -0.067,
+          0.799
+        ]
+      },
+      "buy_hold": {
+        "trades": 2,
+        "net_pnl": 26440.28,
+        "costs": 6.0,
+        "sharpe": 0.833,
+        "ci": [
+          0.387,
+          1.295
+        ]
+      }
+    },
+    "diagnostic": {
+      "exposure": 0.191,
+      "mean_bp_in_window": 7.12,
+      "mean_bp_outside": 5.58
+    },
+    "edge_vs_bh_1x": {
+      "point": -0.441,
+      "ci_low": -0.949,
+      "ci_high": 0.044
+    },
+    "edge_vs_bh_2x": -0.473,
+    "edge_by_half": {
+      "2009-2017": -0.558,
+      "2018-": -0.341
+    },
+    "dsr": 0.258,
+    "checks": {
+      "edge_1x>=min": false,
+      "paired_ci_low>0": false,
+      "dsr>=min": false,
+      "beats_bh_at_2x": false,
+      "both_halves>0": false
+    },
+    "verdict": "NO-GO"
+  },
+  "tom_1d.QQQ": {
+    "holdout": [
+      "2009-01-02",
+      "2026-11-25"
+    ],
+    "context.1x": {
+      "tom": {
+        "trades": 216,
+        "net_pnl": 2294.27,
+        "costs": 432.0,
+        "sharpe": 0.159,
+        "ci": [
+          -0.445,
+          0.83
+        ]
+      },
+      "buy_hold": {
+        "trades": 2,
+        "net_pnl": -5060.48,
+        "costs": 4.0,
+        "sharpe": -0.159,
+        "ci": [
+          -0.8,
+          0.476
+        ]
+      }
+    },
+    "context.2x": {
+      "tom": {
+        "trades": 216,
+        "net_pnl": 2078.27,
+        "costs": 648.0,
+        "sharpe": 0.144,
+        "ci": [
+          -0.462,
+          0.815
+        ]
+      },
+      "buy_hold": {
+        "trades": 2,
+        "net_pnl": -5062.48,
+        "costs": 6.0,
+        "sharpe": -0.159,
+        "ci": [
+          -0.8,
+          0.476
+        ]
+      }
+    },
+    "holdout.1x": {
+      "tom": {
+        "trades": 430,
+        "net_pnl": 8151.52,
+        "costs": 860.0,
+        "sharpe": 0.509,
+        "ci": [
+          0.073,
+          0.943
+        ]
+      },
+      "buy_hold": {
+        "trades": 2,
+        "net_pnl": 35660.46,
+        "costs": 4.0,
+        "sharpe": 0.945,
+        "ci": [
+          0.501,
+          1.416
+        ]
+      }
+    },
+    "holdout.2x": {
+      "tom": {
+        "trades": 430,
+        "net_pnl": 7721.52,
+        "costs": 1290.0,
+        "sharpe": 0.482,
+        "ci": [
+          0.047,
+          0.915
+        ]
+      },
+      "buy_hold": {
+        "trades": 2,
+        "net_pnl": 35658.46,
+        "costs": 6.0,
+        "sharpe": 0.945,
+        "ci": [
+          0.501,
+          1.416
+        ]
+      }
+    },
+    "diagnostic": {
+      "exposure": 0.191,
+      "mean_bp_in_window": 10.5,
+      "mean_bp_outside": 7.31
+    },
+    "edge_vs_bh_1x": {
+      "point": -0.436,
+      "ci_low": -0.915,
+      "ci_high": 0.03
+    },
+    "edge_vs_bh_2x": -0.463,
+    "edge_by_half": {
+      "2009-2017": -0.603,
+      "2018-": -0.318
+    },
+    "dsr": 0.437,
+    "checks": {
+      "edge_1x>=min": false,
+      "paired_ci_low>0": false,
+      "dsr>=min": false,
+      "beats_bh_at_2x": false,
+      "both_halves>0": false
+    },
+    "verdict": "NO-GO"
+  }
+}
