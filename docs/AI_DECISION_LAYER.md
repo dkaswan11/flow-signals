@@ -67,6 +67,20 @@ to "predict" events it may remember. So:
   each call, from a worst-case estimate (input tokens + `max_tokens` at list price). It also
   records the actual cost. Over the cap, the call is refused and the decision is `skip`.
 
+## Baseline result (2026-11-28)
+Both pre-registered baselines are **NO-GO**. Over the PB-TR breakout candidates
+(walk-forward 2018-01 → 2025-11, 1× costs):
+- The unfiltered candidates have a Sharpe of −1.26.
+- L2 logistic: −0.74 on 232 trades. Small GBM: −0.58 on 470 trades.
+- Both lose less only because they trade less. Gross P&L per trade does not improve.
+- The holdout is negative for both.
+
+So the problem is the candidates, not the filter: when the rule's trades have no edge after
+costs, a take/skip layer can only shrink the losses. An LLM meta-filter on these candidates
+isn't worth paying for. Role (a) becomes worth trying only on a candidate set with positive
+expectancy. The VRP butterfly is the only one so far, which is why the forward paper review
+targets it.
+
 ## Status of the forward test
 Ready to switch on, not switched on. It needs (1) David's `ANTHROPIC_API_KEY` in `.env`
 and (2) his yes to a scheduled run (NEEDS_DECISION.md). Until then it runs with `MockModel`.

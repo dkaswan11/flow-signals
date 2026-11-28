@@ -1,0 +1,242 @@
+{
+  "unfiltered_candidates": {
+    "trades": 1723,
+    "gross_pnl": 1835.77,
+    "net_pnl": -2144.95,
+    "sharpe": [
+      -1.256,
+      -1.893,
+      -0.588
+    ]
+  },
+  "k": 4,
+  "meta_logit_tr": {
+    "trades": 232,
+    "gross_pnl": 80.26,
+    "net_pnl": -471.96,
+    "sharpe": [
+      -0.742,
+      -1.421,
+      -0.021
+    ],
+    "blocks": [
+      {
+        "test_start": "2018-01-02",
+        "n_train": 399,
+        "n_taken": 52
+      },
+      {
+        "test_start": "2018-07-02",
+        "n_train": 509,
+        "n_taken": 54
+      },
+      {
+        "test_start": "2019-01-02",
+        "n_train": 615,
+        "n_taken": 20
+      },
+      {
+        "test_start": "2019-07-02",
+        "n_train": 732,
+        "n_taken": 8
+      },
+      {
+        "test_start": "2020-01-02",
+        "n_train": 828,
+        "n_taken": 9
+      },
+      {
+        "test_start": "2020-07-02",
+        "n_train": 938,
+        "n_taken": 5
+      },
+      {
+        "test_start": "2021-01-02",
+        "n_train": 1054,
+        "n_taken": 10
+      },
+      {
+        "test_start": "2021-07-02",
+        "n_train": 1166,
+        "n_taken": 13
+      },
+      {
+        "test_start": "2022-01-02",
+        "n_train": 1259,
+        "n_taken": 10
+      },
+      {
+        "test_start": "2022-07-02",
+        "n_train": 1345,
+        "n_taken": 7
+      },
+      {
+        "test_start": "2023-01-02",
+        "n_train": 1456,
+        "n_taken": 6
+      },
+      {
+        "test_start": "2023-07-02",
+        "n_train": 1562,
+        "n_taken": 8
+      },
+      {
+        "test_start": "2024-01-02",
+        "n_train": 1672,
+        "n_taken": 10
+      },
+      {
+        "test_start": "2024-07-02",
+        "n_train": 1789,
+        "n_taken": 6
+      },
+      {
+        "test_start": "2025-01-02",
+        "n_train": 1920,
+        "n_taken": 10
+      },
+      {
+        "test_start": "2025-07-02",
+        "n_train": 2032,
+        "n_taken": 4
+      }
+    ],
+    "holdout": {
+      "trades": 15,
+      "gross_pnl": -8.29,
+      "net_pnl": -39.36,
+      "sharpe": [
+        -0.942,
+        -2.885,
+        0.952
+      ]
+    },
+    "edge_vs_unfiltered": {
+      "point": 0.5133444713475119,
+      "ci_low": -0.2763937931183097,
+      "ci_high": 1.340825726881829
+    },
+    "dsr": 8.026247321823998e-06,
+    "verdict": "NO-GO"
+  },
+  "meta_gbm_tr": {
+    "trades": 470,
+    "gross_pnl": 501.79,
+    "net_pnl": -603.26,
+    "sharpe": [
+      -0.583,
+      -1.2,
+      0.107
+    ],
+    "blocks": [
+      {
+        "test_start": "2018-01-02",
+        "n_train": 399,
+        "n_taken": 54
+      },
+      {
+        "test_start": "2018-07-02",
+        "n_train": 509,
+        "n_taken": 58
+      },
+      {
+        "test_start": "2019-01-02",
+        "n_train": 615,
+        "n_taken": 40
+      },
+      {
+        "test_start": "2019-07-02",
+        "n_train": 732,
+        "n_taken": 18
+      },
+      {
+        "test_start": "2020-01-02",
+        "n_train": 828,
+        "n_taken": 31
+      },
+      {
+        "test_start": "2020-07-02",
+        "n_train": 938,
+        "n_taken": 21
+      },
+      {
+        "test_start": "2021-01-02",
+        "n_train": 1054,
+        "n_taken": 27
+      },
+      {
+        "test_start": "2021-07-02",
+        "n_train": 1166,
+        "n_taken": 22
+      },
+      {
+        "test_start": "2022-01-02",
+        "n_train": 1259,
+        "n_taken": 32
+      },
+      {
+        "test_start": "2022-07-02",
+        "n_train": 1345,
+        "n_taken": 39
+      },
+      {
+        "test_start": "2023-01-02",
+        "n_train": 1456,
+        "n_taken": 24
+      },
+      {
+        "test_start": "2023-07-02",
+        "n_train": 1562,
+        "n_taken": 16
+      },
+      {
+        "test_start": "2024-01-02",
+        "n_train": 1672,
+        "n_taken": 14
+      },
+      {
+        "test_start": "2024-07-02",
+        "n_train": 1789,
+        "n_taken": 26
+      },
+      {
+        "test_start": "2025-01-02",
+        "n_train": 1920,
+        "n_taken": 21
+      },
+      {
+        "test_start": "2025-07-02",
+        "n_train": 2032,
+        "n_taken": 27
+      }
+    ],
+    "holdout": {
+      "trades": 59,
+      "gross_pnl": -41.9,
+      "net_pnl": -202.33,
+      "sharpe": [
+        -1.833,
+        -3.682,
+        0.235
+      ]
+    },
+    "edge_vs_unfiltered": {
+      "point": 0.6729009043613511,
+      "ci_low": -0.048133553340166856,
+      "ci_high": 1.3858580742218751
+    },
+    "dsr": 5.2042288361697775e-05,
+    "verdict": "NO-GO"
+  },
+  "span": {
+    "oos": [
+      "2018-01-02",
+      "2025-11-28"
+    ],
+    "holdout": [
+      "2025-12-01",
+      "2026-11-25"
+    ]
+  },
+  "n_strategies_tried": 53
+}
