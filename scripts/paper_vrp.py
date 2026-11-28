@@ -6,12 +6,14 @@ run settles rows whose expiry has passed. Quotes: Yahoo options and chart (resea
 free, no account). Ledger: data/paper/vrp_ledger.csv (committed as the forward record).
 
 Usage: python scripts/paper_vrp.py   (the schedule logic is in flow_signals.paper_vrp.run_once)
+       python scripts/paper_vrp.py --dry-run   (setup check: fetch + build, write nothing)
 """
 
 from __future__ import annotations
 
 import json
 import os
+import sys
 import time
 import urllib.error
 import urllib.request
@@ -24,7 +26,7 @@ from zoneinfo import ZoneInfo
 import pandas as pd
 
 from flow_signals.data.yahoo import bars_from_chart
-from flow_signals.paper_vrp import COLUMNS, chain_rows, run_once, verdict
+from flow_signals.paper_vrp import COLUMNS, chain_rows, entry_row, run_once, verdict
 from flow_signals.preregister import VRP_PAPER
 
 UA = {"User-Agent": "Mozilla/5.0"}
@@ -96,7 +98,34 @@ def save_ledger(ledger: pd.DataFrame, path: Path) -> None:
     os.replace(tmp, path)
 
 
+def dry_run() -> None:
+    """Setup check on any day: fetch everything, build the fly as of SPY's last bar, and
+    print the row that would be logged. Never reads or writes the ledger."""
+    opener, crumb = with_retry(_opener, "crumb")
+    spy = with_retry(lambda: closes(opener, "SPY", "3mo"), "SPY closes")
+    vix = with_retry(lambda: closes(opener, "%5EVIX", "2y"), "VIX closes")
+    chain = with_retry(lambda: spy_chain(opener, crumb), "SPY chain")
+    day = str(spy.index[-1])
+    health = {
+        "spy_last_bar": day,
+        "vix_last_bar": str(vix.index[-1]),
+        "vix_bars": len(vix),
+        "chain_rows": len(chain),
+        "chain_rows_with_bid": int((chain["bid"] > 0).sum()),
+        "expiries": sorted(chain["expiration"].unique().tolist()),
+    }
+    print(json.dumps({"dry_run": health}), flush=True)
+    row = entry_row(day, float(spy.iloc[-1]), chain, vix)
+    if row is None:
+        print("DRY RUN FAILED: no valid fly from these quotes", flush=True)
+        sys.exit(1)
+    print(json.dumps({"would_log": row}, default=str), flush=True)
+
+
 def main() -> None:
+    if "--dry-run" in sys.argv[1:]:
+        dry_run()
+        return
     now = datetime.now(ZoneInfo("America/New_York"))
     path = Path(VRP_PAPER["ledger"])
     path.parent.mkdir(parents=True, exist_ok=True)
