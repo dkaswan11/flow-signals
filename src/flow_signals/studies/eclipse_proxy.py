@@ -18,7 +18,7 @@ import pandas as pd
 
 from flow_signals.backtest import holdout_mask, simulate
 from flow_signals.costs import kraken_pro, us_equity
-from flow_signals.features.heikin import ha_green
+from flow_signals.features.heikin import ha_green, variant_green
 from flow_signals.features.intraday import build_features
 from flow_signals.intraday_backtest import prepare, run_backtest
 from flow_signals.intraday_playbooks import Playbook, confluence_playbook
@@ -39,16 +39,25 @@ CRYPTO = ("BTCUSDT", "ETHUSDT")
 ANN_EQ = 252.0
 
 
-def ha_playbook(k: int) -> Playbook:
-    """PB-TR at threshold k that also requires a green 5-min Heikin-Ashi bar."""
+def ha_playbook(k: int, variant: str = "ha") -> Playbook:
+    """PB-TR at threshold k that also requires the variant's 5-min HA bar to be green."""
     base = confluence_playbook("tr", k)
+    col = f"{variant}_green"
 
     def entry(row: Any, prev: Any) -> tuple[bool, int, dict]:
         ok, score, items = base.entry(row, prev)
-        green = bool(row.get("ha_green", False))
-        return ok and green, score, {**items, "ha_green": green}
+        green = bool(row.get(col, False))
+        return ok and green, score, {**items, col: green}
 
-    return Playbook(f"conf_tr_ha_k{k}", "tr", base.window, entry, "tr")
+    return Playbook(f"conf_tr_{variant}_k{k}", "tr", base.window, entry, "tr")
+
+
+def _greens(frame: pd.DataFrame) -> dict[str, np.ndarray]:
+    kw = {"sha_ema": int(ECLIPSE_PROXY["sha_ema"]), "trend_sma": int(ECLIPSE_PROXY["trend_sma"])}
+    return {
+        v: variant_green(v, frame["open"], frame["high"], frame["low"], frame["close"], **kw)
+        for v in ECLIPSE_PROXY["variants"]
+    }
 
 
 def _sharpe(sim: Any) -> float | None:
@@ -77,7 +86,8 @@ def intraday(base: Path) -> dict[str, Any]:
     ctx_path = base / "intraday_context.parquet"
     ctx = pd.read_parquet(ctx_path) if ctx_path.exists() else None
     feats = build_features(bars, vixy)
-    feats["ha_green"] = ha_green(feats["open"], feats["high"], feats["low"], feats["close"])
+    for v, green in _greens(feats).items():
+        feats[f"{v}_green"] = green
     prepared = prepare(bars, feats, ctx)
     del bars, feats
     sessions = [sd.session for sd in prepared.sessions]
@@ -123,15 +133,17 @@ def intraday(base: Path) -> dict[str, Any]:
             }
         if slip == "1x":
             edge_rule = {"block": 5, "reps": 2000, "ci_level": 0.95}
-            out["walk_forward"]["ha_minus_nogate.1x"] = paired_edge(
-                series["conf_tr_ha"], series["conf_tr_nogate"], ANN_EQ, edge_rule
-            )
             moments = {n: return_moments(s) for n, s in series.items()}
             var = float(np.var([m["sr"] for m in moments.values()], ddof=1))
-            m = moments["conf_tr_ha"]
-            out["walk_forward"]["dsr_ha.1x"] = deflated_sharpe(
-                m["sr"], trial_count(), var, m["skew"], m["kurtosis"], m["n"]
-            )
+            for v in ECLIPSE_PROXY["variants"]:
+                name = f"conf_tr_{v}"
+                out["walk_forward"][f"{name}_minus_nogate.1x"] = paired_edge(
+                    series[name], series["conf_tr_nogate"], ANN_EQ, edge_rule
+                )
+                m = moments[name]
+                out["walk_forward"][f"dsr_{name}.1x"] = deflated_sharpe(
+                    m["sr"], trial_count(), var, m["skew"], m["kurtosis"], m["n"]
+                )
     out["span"] = {"oos": [oos[0], oos[-1]], "holdout": [hold[0], hold[-1]] if hold else None}
     return out
 
@@ -145,9 +157,10 @@ def _daily_bars(base: Path, symbol: str) -> pd.DataFrame:
     return part.assign(pnl_open=part["tr_open"])
 
 
-def diagnostic(frame: pd.DataFrame) -> dict[str, float]:
+def diagnostic(frame: pd.DataFrame, green: np.ndarray | None = None) -> dict[str, float]:
     """Agreement with a look-ahead trend label vs next-bar direction, same HA colour."""
-    green = ha_green(frame["open"], frame["high"], frame["low"], frame["close"])
+    if green is None:
+        green = ha_green(frame["open"], frame["high"], frame["low"], frame["close"])
     close = frame["close"].to_numpy(float)
     w = int(ECLIPSE_PROXY["trend_label_window"])
     centered = pd.Series(close).rolling(w, center=True).mean().diff().to_numpy()  # sees the future
@@ -160,42 +173,52 @@ def diagnostic(frame: pd.DataFrame) -> dict[str, float]:
     }
 
 
+def _daily_cell(
+    pnl_open: np.ndarray, dates: np.ndarray, target: np.ndarray, cost: Any, ann: float
+) -> dict:
+    sim = simulate(
+        pnl_open, dates, target, cost, RiskLimits(starting_equity=STARTING_EQUITY), long_flat=True
+    )
+    ci = block_bootstrap_ci(np.asarray(sim.daily_net, float), STARTING_EQUITY, ann)
+    return {
+        "trades": sim.n_trades,
+        "net_pnl": round(sim.net_pnl, 2),
+        "exposure": round(float(np.mean(target)), 3),
+        "sharpe": None if ci is None else round(ci["value"], 3),
+        "ci": None if ci is None else [round(ci["ci_low"], 3), round(ci["ci_high"], 3)],
+    }
+
+
 def daily(base: Path) -> dict[str, Any]:
     out: dict[str, Any] = {}
     for symbol in ("BTCUSDT", "ETHUSDT", "SPY", "QQQ"):
         frame = _daily_bars(base, symbol)
         pnl_open = frame.get("pnl_open", frame["open"]).to_numpy(float)
-        green = ha_green(frame["open"], frame["high"], frame["low"], frame["close"]).astype(float)
+        dates = frame["date"].to_numpy()
         mask = holdout_mask(len(frame), float(ECLIPSE_PROXY["daily_holdout_fraction"]), 5)
         start = int(np.argmax(mask))
         cost = (kraken_pro() if symbol in CRYPTO else us_equity(symbol)).at("1x")
         ann = 365.0 if symbol in CRYPTO else ANN_EQ
-        cells = {}
-        for name, target in (("ha_color_1d", green), ("buy_hold", np.ones(len(frame)))):
-            sim = simulate(
-                pnl_open[start:],
-                frame["date"].to_numpy()[start:],
-                target[start:],
-                cost,
-                RiskLimits(starting_equity=STARTING_EQUITY),
-                long_flat=True,
-            )
-            ci = block_bootstrap_ci(np.asarray(sim.daily_net, float), STARTING_EQUITY, ann)
-            cells[name] = {
-                "trades": sim.n_trades,
-                "net_pnl": round(sim.net_pnl, 2),
-                "sharpe": None if ci is None else round(ci["value"], 3),
-                "ci": None if ci is None else [round(ci["ci_low"], 3), round(ci["ci_high"], 3)],
-            }
-        edge = (cells["ha_color_1d"]["sharpe"] or -9) - (cells["buy_hold"]["sharpe"] or 0)
-        out[symbol] = {
-            "holdout": [str(frame["date"].iloc[start]), str(frame["date"].iloc[-1])],
+        greens = _greens(frame)
+        bh = _daily_cell(pnl_open[start:], dates[start:], np.ones(len(frame) - start), cost, ann)
+        row: dict[str, Any] = {
+            "holdout": [str(dates[start]), str(dates[-1])],
             "venue": cost.venue,
-            **cells,
-            "edge_vs_bh": round(edge, 3),
-            "verdict": "GO" if edge >= float(ECLIPSE_PROXY["daily_min_edge_vs_bh"]) else "NO-GO",
-            "diagnostic_full_span": diagnostic(frame),
+            "buy_hold": bh,
         }
+        for v, green in greens.items():
+            cell = _daily_cell(
+                pnl_open[start:], dates[start:], green.astype(float)[start:], cost, ann
+            )
+            edge = (cell["sharpe"] if cell["sharpe"] is not None else -9.0) - (bh["sharpe"] or 0.0)
+            ok = edge >= float(ECLIPSE_PROXY["daily_min_edge_vs_bh"])
+            row[f"{v}_color_1d"] = {
+                **cell,
+                "edge_vs_bh": round(edge, 3),
+                "verdict": "GO" if ok else "NO-GO",
+            }
+            row[f"diagnostic_{v}"] = diagnostic(frame, green)
+        out[symbol] = row
     return out
 
 

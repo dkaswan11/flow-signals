@@ -42,3 +42,25 @@ def test_diagnostic_agreement_can_be_high_while_next_bar_is_a_coin_flip() -> Non
     d = diagnostic(frame)
     assert d["agree_with_trend"] > 0.6  # smoothed colour "matches the trend" often
     assert abs(d["next_bar_hit"] - 0.5) < 0.03  # but calls the next bar at chance
+
+
+def test_variants_are_causal_and_trend_filter_only_removes_bars() -> None:
+    from flow_signals.features.heikin import variant_green
+
+    rng = np.random.default_rng(2)
+    c = 100 + np.cumsum(rng.normal(0, 1, 300))
+    o = np.concatenate(([100.0], c[:-1]))
+    h, lo = np.maximum(o, c) + 0.3, np.minimum(o, c) - 0.3
+    for v in ("ha", "sha", "ha_trend"):
+        full = variant_green(v, o, h, lo, c)
+        cut = variant_green(v, o[:200], h[:200], lo[:200], c[:200])
+        assert (full[:200] == cut).all(), v  # no look-ahead
+    plain, trend = variant_green("ha", o, h, lo, c), variant_green("ha_trend", o, h, lo, c)
+    assert not (trend & ~plain).any()  # the trend filter never adds a green bar
+    assert not trend[:49].any()  # no SMA-50 yet -> filtered out
+
+
+def test_ha_playbook_reads_the_variant_column() -> None:
+    pb = ha_playbook(4, "sha")
+    row = {"tr_score": 5, "tr_items": {}, "sha_green": True, "ha_green": False}
+    assert pb.entry(row, None)[0] and pb.name == "conf_tr_sha_k4"

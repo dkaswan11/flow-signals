@@ -1,0 +1,277 @@
+{
+  "n_strategies_tried": 53,
+  "daily": {
+    "BTCUSDT": {
+      "holdout": [
+        "2025-07-28",
+        "2026-11-26"
+      ],
+      "venue": "kraken_pro",
+      "buy_hold": {
+        "trades": 2,
+        "net_pnl": -5641.07,
+        "exposure": 1.0,
+        "sharpe": -0.994,
+        "ci": [
+          -2.653,
+          0.726
+        ]
+      },
+      "ha_color_1d": {
+        "trades": 116,
+        "net_pnl": -12265.68,
+        "exposure": 0.46,
+        "sharpe": -3.39,
+        "ci": [
+          -5.651,
+          -1.237
+        ],
+        "edge_vs_bh": -2.396,
+        "verdict": "NO-GO"
+      },
+      "diagnostic_ha": {
+        "agree_with_trend": 0.6327160493827161,
+        "next_bar_hit": 0.4856619890176937,
+        "next_bar_up_base_rate": 0.4942037827943868
+      },
+      "sha_color_1d": {
+        "trades": 46,
+        "net_pnl": -3680.19,
+        "exposure": 0.423,
+        "sharpe": -1.086,
+        "ci": [
+          -3.112,
+          0.831
+        ],
+        "edge_vs_bh": -0.092,
+        "verdict": "NO-GO"
+      },
+      "diagnostic_sha": {
+        "agree_with_trend": 0.7154320987654321,
+        "next_bar_hit": 0.48871262965222695,
+        "next_bar_up_base_rate": 0.4942037827943868
+      },
+      "ha_trend_color_1d": {
+        "trades": 66,
+        "net_pnl": -4384.04,
+        "exposure": 0.267,
+        "sharpe": -1.587,
+        "ci": [
+          -3.974,
+          0.592
+        ],
+        "edge_vs_bh": -0.593,
+        "verdict": "NO-GO"
+      },
+      "diagnostic_ha_trend": {
+        "agree_with_trend": 0.6462962962962963,
+        "next_bar_hit": 0.5045759609517999,
+        "next_bar_up_base_rate": 0.4942037827943868
+      }
+    },
+    "ETHUSDT": {
+      "holdout": [
+        "2025-07-28",
+        "2026-11-26"
+      ],
+      "venue": "kraken_pro",
+      "buy_hold": {
+        "trades": 2,
+        "net_pnl": -5546.05,
+        "exposure": 1.0,
+        "sharpe": -0.652,
+        "ci": [
+          -2.215,
+          0.999
+        ]
+      },
+      "ha_color_1d": {
+        "trades": 120,
+        "net_pnl": -9140.64,
+        "exposure": 0.46,
+        "sharpe": -1.588,
+        "ci": [
+          -3.637,
+          0.197
+        ],
+        "edge_vs_bh": -0.936,
+        "verdict": "NO-GO"
+      },
+      "diagnostic_ha": {
+        "agree_with_trend": 0.6302469135802469,
+        "next_bar_hit": 0.4905430140329469,
+        "next_bar_up_base_rate": 0.5015253203172666
+      },
+      "sha_color_1d": {
+        "trades": 48,
+        "net_pnl": -5909.1,
+        "exposure": 0.446,
+        "sharpe": -1.096,
+        "ci": [
+          -3.129,
+          0.842
+        ],
+        "edge_vs_bh": -0.444,
+        "verdict": "NO-GO"
+      },
+      "diagnostic_sha": {
+        "agree_with_trend": 0.7246913580246913,
+        "next_bar_hit": 0.4978645515558267,
+        "next_bar_up_base_rate": 0.5015253203172666
+      },
+      "ha_trend_color_1d": {
+        "trades": 68,
+        "net_pnl": -2453.14,
+        "exposure": 0.271,
+        "sharpe": -0.535,
+        "ci": [
+          -2.563,
+          1.117
+        ],
+        "edge_vs_bh": 0.117,
+        "verdict": "GO"
+      },
+      "diagnostic_ha_trend": {
+        "agree_with_trend": 0.6641975308641975,
+        "next_bar_hit": 0.4978645515558267,
+        "next_bar_up_base_rate": 0.5015253203172666
+      }
+    },
+    "SPY": {
+      "holdout": [
+        "2018-11-05",
+        "2026-11-25"
+      ],
+      "venue": "us_equity_retail",
+      "buy_hold": {
+        "trades": 2,
+        "net_pnl": 12025.46,
+        "exposure": 1.0,
+        "sharpe": 0.809,
+        "ci": [
+          0.179,
+          1.544
+        ]
+      },
+      "ha_color_1d": {
+        "trades": 532,
+        "net_pnl": 2935.71,
+        "exposure": 0.609,
+        "sharpe": 0.31,
+        "ci": [
+          -0.369,
+          0.975
+        ],
+        "edge_vs_bh": -0.499,
+        "verdict": "NO-GO"
+      },
+      "diagnostic_ha": {
+        "agree_with_trend": 0.644381855914616,
+        "next_bar_hit": 0.5009608277900961,
+        "next_bar_up_base_rate": 0.5392461197339247
+      },
+      "sha_color_1d": {
+        "trades": 182,
+        "net_pnl": 6397.15,
+        "exposure": 0.652,
+        "sharpe": 0.712,
+        "ci": [
+          0.103,
+          1.383
+        ],
+        "edge_vs_bh": -0.097,
+        "verdict": "NO-GO"
+      },
+      "diagnostic_sha": {
+        "agree_with_trend": 0.7405870145271272,
+        "next_bar_hit": 0.5019955654101995,
+        "next_bar_up_base_rate": 0.5392461197339247
+      },
+      "ha_trend_color_1d": {
+        "trades": 422,
+        "net_pnl": 1928.83,
+        "exposure": 0.501,
+        "sharpe": 0.265,
+        "ci": [
+          -0.389,
+          0.955
+        ],
+        "edge_vs_bh": -0.544,
+        "verdict": "NO-GO"
+      },
+      "diagnostic_ha_trend": {
+        "agree_with_trend": 0.6532760154165431,
+        "next_bar_hit": 0.493569844789357,
+        "next_bar_up_base_rate": 0.5392461197339247
+      }
+    },
+    "QQQ": {
+      "holdout": [
+        "2018-11-05",
+        "2026-11-25"
+      ],
+      "venue": "us_equity_retail",
+      "buy_hold": {
+        "trades": 2,
+        "net_pnl": 15683.85,
+        "exposure": 1.0,
+        "sharpe": 0.83,
+        "ci": [
+          0.196,
+          1.518
+        ]
+      },
+      "ha_color_1d": {
+        "trades": 520,
+        "net_pnl": 958.34,
+        "exposure": 0.597,
+        "sharpe": 0.076,
+        "ci": [
+          -0.567,
+          0.762
+        ],
+        "edge_vs_bh": -0.754,
+        "verdict": "NO-GO"
+      },
+      "diagnostic_ha": {
+        "agree_with_trend": 0.6565372072339164,
+        "next_bar_hit": 0.5110125646711012,
+        "next_bar_up_base_rate": 0.5420546932742055
+      },
+      "sha_color_1d": {
+        "trades": 182,
+        "net_pnl": 8179.44,
+        "exposure": 0.644,
+        "sharpe": 0.68,
+        "ci": [
+          0.087,
+          1.36
+        ],
+        "edge_vs_bh": -0.15,
+        "verdict": "NO-GO"
+      },
+      "diagnostic_sha": {
+        "agree_with_trend": 0.7502223539875482,
+        "next_bar_hit": 0.5160384331116038,
+        "next_bar_up_base_rate": 0.5420546932742055
+      },
+      "ha_trend_color_1d": {
+        "trades": 404,
+        "net_pnl": 5011.39,
+        "exposure": 0.48,
+        "sharpe": 0.522,
+        "ci": [
+          -0.098,
+          1.229
+        ],
+        "edge_vs_bh": -0.308,
+        "verdict": "NO-GO"
+      },
+      "diagnostic_ha_trend": {
+        "agree_with_trend": 0.6596501630595909,
+        "next_bar_hit": 0.5087952697708795,
+        "next_bar_up_base_rate": 0.5420546932742055
+      }
+    }
+  }
+}
