@@ -1,10 +1,11 @@
 """Scheduled FOMC announcement dates, 2000 onward, from federalreserve.gov (public pages).
 
 Historical years come from fomchistorical<year>.htm ("<h5>March 18 Meeting - 2008</h5>";
-conference calls, notation votes, and meetings marked unscheduled or cancelled are dropped). Recent years come from
-fomccalendars.htm (month + "27-28" cells; notation votes and unscheduled entries dropped).
-The announcement day is the meeting's last day. Writes data/processed/fomc_dates.csv
-(date, label, source) and keeps the raw pages in data/raw/fomc/. No account, no key.
+conference calls, notation votes, and meetings marked unscheduled or cancelled are
+dropped). Recent years come from fomccalendars.htm (month + "27-28" cells; notation
+votes and unscheduled entries dropped). The announcement day is the meeting's last day.
+Writes data/processed/fomc_dates.csv (date, label, source) and keeps the raw pages in
+data/raw/fomc/. No account, no key.
 """
 
 from __future__ import annotations
@@ -32,9 +33,7 @@ MONTHS = {
 }
 ABBR = {m[:3]: i for m, i in MONTHS.items()}
 HIST = re.compile(r"<h5[^>]*>\s*([^<]*?)\s+Meeting\s*(\([^)]*\))?\s*-\s*(\d{4})\s*</h5>")
-DAY_SPAN = re.compile(
-    r"^([A-Za-z]+)(?:/([A-Za-z]+))?\s+(\d+)(?:\s*-\s*(?:([A-Za-z]+)\s+)?(\d+))?$"
-)
+DAY_SPAN = re.compile(r"^([A-Za-z]+)(?:/([A-Za-z]+))?\s+(\d+)(?:\s*-\s*(?:([A-Za-z]+)\s+)?(\d+))?$")
 
 
 def get(name: str) -> str:
@@ -70,7 +69,7 @@ def historical(year: int) -> list[tuple[str, str]]:
 
 CURRENT_YEAR = re.compile(r"<h4><a id=\"\d+\">(\d{4}) FOMC Meetings</a></h4>")
 CELL = re.compile(
-    r'fomc-meeting__month[^>]*>\s*<strong>([^<]+)</strong>.*?fomc-meeting__date[^>]*>([^<]+)<',
+    r"fomc-meeting__month[^>]*>\s*<strong>([^<]+)</strong>.*?fomc-meeting__date[^>]*>([^<]+)<",
     re.S,
 )
 
