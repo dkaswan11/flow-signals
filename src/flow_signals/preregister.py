@@ -258,6 +258,31 @@ META_FILTER = {
     "min_dsr": 0.95,
 }
 
+# Turn of the month (docs/CALENDAR.md), frozen 2026-11-28 14:10 ET before any run.
+# Window from McConnell & Xu (2008, sample 1926-2005): the last trading day of a month
+# through the third trading day of the next (days -1, +1, +2, +3). Long-flat, total-return
+# close-to-close: buy at the close of day -2, sell at the close of day +3 (MOC). The
+# calendar is known in advance, so the target needs no market data. Costs:
+# costs.us_equity 1x, also 2x. Benchmark: buy-and-hold over the same days and engine.
+# Holdout = post-publication, 2009-01-01 onward; 2000-2008 is context only.
+# GO needs all of:
+#   - Sharpe - buy-and-hold Sharpe >= 0.10 at 1x;
+#   - the paired block-bootstrap CI low > 0 (block 5, 2000 reps, 95%);
+#   - DSR >= 0.95 over trial_count(), var = max(family var, 1/n);
+#   - Sharpe >= buy-and-hold at 2x;
+#   - edge > 0 in both halves of the holdout.
+CALENDAR_TOM = {
+    "days_before": 1,
+    "days_after": 3,
+    "symbols": ("SPY", "QQQ"),
+    "holdout_start": "2009-01-01",
+    "min_edge_vs_bh": 0.10,
+    "ci_level": 0.95,
+    "block": 5,
+    "reps": 2000,
+    "min_dsr": 0.95,
+}
+
 # Rules that are scored as alpha trials. GEX is attempted and counted, but a
 # snapshot with no forward path is not a pnl trial. Baselines are comparisons.
 SIGNAL_RULES = (
@@ -319,6 +344,9 @@ PLANNED_TRIALS = (
     # AI decision layer baseline (docs/AI_DECISION_LAYER.md), frozen 2026-11-28 11:41 ET.
     ("meta_logit_tr", "SPY"),
     ("meta_gbm_tr", "SPY"),
+    # Calendar anomalies (docs/CALENDAR.md), frozen 2026-11-28 14:10 ET before any run.
+    ("tom_1d", "SPY"),
+    ("tom_1d", "QQQ"),
 )
 
 
