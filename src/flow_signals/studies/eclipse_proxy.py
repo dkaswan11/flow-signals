@@ -52,6 +52,14 @@ def ha_playbook(k: int, variant: str = "ha") -> Playbook:
     return Playbook(f"conf_tr_{variant}_k{k}", "tr", base.window, entry, "tr")
 
 
+def intraday_makers() -> dict[str, Any]:
+    """The no-filter baseline plus one HA-filtered playbook per pre-registered variant."""
+    makers: dict[str, Any] = {"conf_tr_nogate": lambda k: confluence_playbook("tr", k)}
+    for v in ECLIPSE_PROXY["variants"]:
+        makers[f"conf_tr_{v}"] = lambda k, v=v: ha_playbook(k, v)
+    return makers
+
+
 def _greens(frame: pd.DataFrame) -> dict[str, np.ndarray]:
     kw = {"sha_ema": int(ECLIPSE_PROXY["sha_ema"]), "trend_sma": int(ECLIPSE_PROXY["trend_sma"])}
     return {
@@ -110,10 +118,7 @@ def intraday(base: Path, prepared: Any = None) -> dict[str, Any]:
     out: dict[str, Any] = {"walk_forward": {}, "holdout": {}}
     for slip in ("1x", "2x"):
         cost = us_equity("SPY").at(slip)
-        makers = {
-            "conf_tr_nogate": lambda k: confluence_playbook("tr", k),
-            "conf_tr_ha": ha_playbook,
-        }
+        makers = intraday_makers()
         series: dict[str, np.ndarray] = {}
         for name, make in makers.items():
             runs = {

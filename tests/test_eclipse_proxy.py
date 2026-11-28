@@ -64,3 +64,13 @@ def test_ha_playbook_reads_the_variant_column() -> None:
     pb = ha_playbook(4, "sha")
     row = {"tr_score": 5, "tr_items": {}, "sha_green": True, "ha_green": False}
     assert pb.entry(row, None)[0] and pb.name == "conf_tr_sha_k4"
+
+
+def test_intraday_runs_every_preregistered_variant() -> None:
+    from flow_signals.preregister import ECLIPSE_PROXY
+    from flow_signals.studies.eclipse_proxy import intraday_makers
+
+    makers = intraday_makers()
+    assert set(makers) == {"conf_tr_nogate", *(f"conf_tr_{v}" for v in ECLIPSE_PROXY["variants"])}
+    assert makers["conf_tr_sha"](4).name == "conf_tr_sha_k4"  # late binding bound correctly
+    assert makers["conf_tr_ha_trend"](5).name == "conf_tr_ha_trend_k5"
