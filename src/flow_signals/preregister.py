@@ -319,6 +319,41 @@ VRP_FLY_TS = {
     "min_dsr": 0.95,
 }
 
+# Crypto funding carry (docs/CARRY.md, ../NEXT_RESEARCH.md #4), frozen 2026-11-28 15:35
+# ET, before any funding, perp or spot data for this test was fetched.
+# Position: long $10k spot + short $10k USD-M perp (delta-neutral) or flat. Decided at each
+# 00:00 UTC daily close from funding already paid:
+#   - enter when the trailing 30-day mean funding rate is > 0;
+#   - exit when it is < 0.
+# Daily P&L in position = funding the short receives in that day's settlements
+# + spot return - perp return (basis), on fixed notional.
+# Costs on every entry/exit, both legs:
+#   - spot leg: costs.kraken_pro (80 bp taker + 1 bp half-spread + 1 bp slippage);
+#   - perp leg: 5 bp taker (Kraken futures tier 1, as in perps-mm-sim) + 1 bp + 1 bp.
+# Data: data.binance.vision (public), Binance's funding as the proxy for the market rate.
+# Holdout 2023-01-01 -> last bar, chosen before data; earlier is context only.
+# GO needs all of:
+#   - Sharpe >= 1.0 at 1x (market-neutral, so judged against cash);
+#   - bootstrap CI low > 0;
+#   - DSR >= 0.95 over trial_count(), var = max(family var, 1/n);
+#   - Sharpe > 0 at 2x slippage;
+#   - Sharpe > 0 in both halves of the holdout.
+CARRY = {
+    "symbols": ("BTCUSDT", "ETHUSDT"),
+    "lookback_days": 30,
+    "notional": 10_000.0,
+    "spot_fee": 0.0080,
+    "perp_fee": 0.0005,
+    "half_spread": 0.0001,
+    "slippage_1x": 0.0001,
+    "first_month": "2020-01",
+    "holdout_start": "2023-01-01",
+    "min_sharpe": 1.0,
+    "min_dsr": 0.95,
+    "block": 5,
+    "reps": 2000,
+}
+
 # Rules that are scored as alpha trials. GEX is attempted and counted, but a
 # snapshot with no forward path is not a pnl trial. Baselines are comparisons.
 SIGNAL_RULES = (
@@ -388,6 +423,9 @@ PLANNED_TRIALS = (
     ("fomc_1d", "QQQ"),
     # VRP fly term-structure gate, frozen 2026-11-28 15:05 ET before VIX3M was fetched.
     ("vrp_fly_ts", "SPY"),
+    # Crypto funding carry, frozen 2026-11-28 15:35 ET before its data was fetched.
+    ("carry_1d", "BTCUSDT"),
+    ("carry_1d", "ETHUSDT"),
 )
 
 
