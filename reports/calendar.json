@@ -1,18 +1,33 @@
 {
-  "n_strategies_tried": 55,
-  "rule": {
-    "days_before": 1,
-    "days_after": 3,
-    "symbols": [
-      "SPY",
-      "QQQ"
-    ],
-    "holdout_start": "2009-01-01",
-    "min_edge_vs_bh": 0.1,
-    "ci_level": 0.95,
-    "block": 5,
-    "reps": 2000,
-    "min_dsr": 0.95
+  "n_strategies_tried": 57,
+  "rules": {
+    "tom_1d": {
+      "days_before": 1,
+      "days_after": 3,
+      "symbols": [
+        "SPY",
+        "QQQ"
+      ],
+      "holdout_start": "2009-01-01",
+      "min_edge_vs_bh": 0.1,
+      "ci_level": 0.95,
+      "block": 5,
+      "reps": 2000,
+      "min_dsr": 0.95
+    },
+    "fomc_1d": {
+      "symbols": [
+        "SPY",
+        "QQQ"
+      ],
+      "holdout_start": "2011-04-01",
+      "dates_file": "data/processed/fomc_dates.csv",
+      "min_edge_vs_bh": 0.1,
+      "ci_level": 0.95,
+      "block": 5,
+      "reps": 2000,
+      "min_dsr": 0.95
+    }
   },
   "tom_1d.SPY": {
     "holdout": [
@@ -119,10 +134,10 @@
     },
     "edge_vs_bh_2x": -0.473,
     "edge_by_half": {
-      "2009-2017": -0.558,
-      "2018-": -0.341
+      "<2018-01-01": -0.558,
+      ">=2018-01-01": -0.341
     },
-    "dsr": 0.258,
+    "dsr": 0.253,
     "checks": {
       "edge_1x>=min": false,
       "paired_ci_low>0": false,
@@ -237,10 +252,246 @@
     },
     "edge_vs_bh_2x": -0.463,
     "edge_by_half": {
-      "2009-2017": -0.603,
-      "2018-": -0.318
+      "<2018-01-01": -0.603,
+      ">=2018-01-01": -0.318
     },
-    "dsr": 0.437,
+    "dsr": 0.431,
+    "checks": {
+      "edge_1x>=min": false,
+      "paired_ci_low>0": false,
+      "dsr>=min": false,
+      "beats_bh_at_2x": false,
+      "both_halves>0": false
+    },
+    "verdict": "NO-GO"
+  },
+  "fomc_1d.SPY": {
+    "holdout": [
+      "2011-04-01",
+      "2026-11-25"
+    ],
+    "context.1x": {
+      "tom": {
+        "trades": 180,
+        "net_pnl": 2958.9,
+        "costs": 360.0,
+        "sharpe": 0.707,
+        "ci": [
+          0.121,
+          1.176
+        ]
+      },
+      "buy_hold": {
+        "trades": 2,
+        "net_pnl": 4128.31,
+        "costs": 4.0,
+        "sharpe": 0.168,
+        "ci": [
+          -0.32,
+          0.693
+        ]
+      }
+    },
+    "context.2x": {
+      "tom": {
+        "trades": 180,
+        "net_pnl": 2778.9,
+        "costs": 540.0,
+        "sharpe": 0.665,
+        "ci": [
+          0.071,
+          1.142
+        ]
+      },
+      "buy_hold": {
+        "trades": 2,
+        "net_pnl": 4126.31,
+        "costs": 6.0,
+        "sharpe": 0.168,
+        "ci": [
+          -0.32,
+          0.693
+        ]
+      }
+    },
+    "holdout.1x": {
+      "tom": {
+        "trades": 248,
+        "net_pnl": 1018.14,
+        "costs": 496.0,
+        "sharpe": 0.201,
+        "ci": [
+          -0.318,
+          0.663
+        ]
+      },
+      "buy_hold": {
+        "trades": 2,
+        "net_pnl": 21833.43,
+        "costs": 4.0,
+        "sharpe": 0.816,
+        "ci": [
+          0.332,
+          1.312
+        ]
+      }
+    },
+    "holdout.2x": {
+      "tom": {
+        "trades": 248,
+        "net_pnl": 770.14,
+        "costs": 744.0,
+        "sharpe": 0.152,
+        "ci": [
+          -0.37,
+          0.612
+        ]
+      },
+      "buy_hold": {
+        "trades": 2,
+        "net_pnl": 21831.43,
+        "costs": 6.0,
+        "sharpe": 0.816,
+        "ci": [
+          0.331,
+          1.311
+        ]
+      }
+    },
+    "diagnostic": {
+      "exposure": 0.031,
+      "mean_bp_in_window": 12.21,
+      "mean_bp_outside": 5.33
+    },
+    "edge_vs_bh_1x": {
+      "point": -0.615,
+      "ci_low": -1.257,
+      "ci_high": -0.012
+    },
+    "edge_vs_bh_2x": -0.664,
+    "edge_by_half": {
+      "<2019-01-29": -0.536,
+      ">=2019-01-29": -0.696
+    },
+    "dsr": 0.059,
+    "checks": {
+      "edge_1x>=min": false,
+      "paired_ci_low>0": false,
+      "dsr>=min": false,
+      "beats_bh_at_2x": false,
+      "both_halves>0": false
+    },
+    "verdict": "NO-GO"
+  },
+  "fomc_1d.QQQ": {
+    "holdout": [
+      "2011-04-01",
+      "2026-11-25"
+    ],
+    "context.1x": {
+      "tom": {
+        "trades": 180,
+        "net_pnl": 2825.66,
+        "costs": 360.0,
+        "sharpe": 0.442,
+        "ci": [
+          -0.135,
+          1.048
+        ]
+      },
+      "buy_hold": {
+        "trades": 2,
+        "net_pnl": 2227.51,
+        "costs": 4.0,
+        "sharpe": 0.06,
+        "ci": [
+          -0.453,
+          0.573
+        ]
+      }
+    },
+    "context.2x": {
+      "tom": {
+        "trades": 180,
+        "net_pnl": 2645.66,
+        "costs": 540.0,
+        "sharpe": 0.414,
+        "ci": [
+          -0.164,
+          1.015
+        ]
+      },
+      "buy_hold": {
+        "trades": 2,
+        "net_pnl": 2225.51,
+        "costs": 6.0,
+        "sharpe": 0.06,
+        "ci": [
+          -0.453,
+          0.573
+        ]
+      }
+    },
+    "holdout.1x": {
+      "tom": {
+        "trades": 248,
+        "net_pnl": 2638.65,
+        "costs": 496.0,
+        "sharpe": 0.425,
+        "ci": [
+          -0.07,
+          0.863
+        ]
+      },
+      "buy_hold": {
+        "trades": 2,
+        "net_pnl": 28830.84,
+        "costs": 4.0,
+        "sharpe": 0.878,
+        "ci": [
+          0.403,
+          1.349
+        ]
+      }
+    },
+    "holdout.2x": {
+      "tom": {
+        "trades": 248,
+        "net_pnl": 2390.65,
+        "costs": 744.0,
+        "sharpe": 0.385,
+        "ci": [
+          -0.115,
+          0.826
+        ]
+      },
+      "buy_hold": {
+        "trades": 2,
+        "net_pnl": 28828.84,
+        "costs": 6.0,
+        "sharpe": 0.878,
+        "ci": [
+          0.403,
+          1.349
+        ]
+      }
+    },
+    "diagnostic": {
+      "exposure": 0.031,
+      "mean_bp_in_window": 25.28,
+      "mean_bp_outside": 6.73
+    },
+    "edge_vs_bh_1x": {
+      "point": -0.453,
+      "ci_low": -1.091,
+      "ci_high": 0.144
+    },
+    "edge_vs_bh_2x": -0.493,
+    "edge_by_half": {
+      "<2019-01-29": -0.612,
+      ">=2019-01-29": -0.352
+    },
+    "dsr": 0.248,
     "checks": {
       "edge_1x>=min": false,
       "paired_ci_low>0": false,
