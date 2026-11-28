@@ -1,0 +1,237 @@
+{
+  "n_strategies_tried": 60,
+  "rule": {
+    "symbols": [
+      "BTCUSDT",
+      "ETHUSDT"
+    ],
+    "lookback_days": 30,
+    "notional": 10000.0,
+    "spot_fee": 0.008,
+    "perp_fee": 0.0005,
+    "half_spread": 0.0001,
+    "slippage_1x": 0.0001,
+    "first_month": "2020-01",
+    "holdout_start": "2023-01-01",
+    "min_sharpe": 1.0,
+    "min_dsr": 0.95,
+    "block": 5,
+    "reps": 2000
+  },
+  "carry_1d.BTCUSDT": {
+    "holdout": [
+      "2023-01-01",
+      "2026-10-31"
+    ],
+    "context.1x": {
+      "carry": {
+        "sharpe": 6.224,
+        "ci": [
+          4.409,
+          8.632
+        ],
+        "ann_return": 0.1427,
+        "exposure": 0.891,
+        "entries": 4
+      },
+      "always_on": {
+        "sharpe": 8.372,
+        "ci": [
+          6.45,
+          11.115
+        ],
+        "ann_return": 0.1646,
+        "exposure": 0.999,
+        "entries": 1
+      }
+    },
+    "context.2x": {
+      "carry": {
+        "sharpe": 6.146,
+        "ci": [
+          4.324,
+          8.563
+        ],
+        "ann_return": 0.1422,
+        "exposure": 0.891,
+        "entries": 4
+      },
+      "always_on": {
+        "sharpe": 8.338,
+        "ci": [
+          6.38,
+          11.115
+        ],
+        "ann_return": 0.1645,
+        "exposure": 0.999,
+        "entries": 1
+      }
+    },
+    "holdout.1x": {
+      "carry": {
+        "sharpe": 4.696,
+        "ci": [
+          2.711,
+          9.662
+        ],
+        "ann_return": 0.0584,
+        "exposure": 0.933,
+        "entries": 3
+      },
+      "always_on": {
+        "sharpe": 7.937,
+        "ci": [
+          4.532,
+          14.107
+        ],
+        "ann_return": 0.067,
+        "exposure": 1.0,
+        "entries": 1
+      }
+    },
+    "holdout.2x": {
+      "carry": {
+        "sharpe": 4.588,
+        "ci": [
+          2.625,
+          9.562
+        ],
+        "ann_return": 0.0581,
+        "exposure": 0.933,
+        "entries": 3
+      },
+      "always_on": {
+        "sharpe": 7.822,
+        "ci": [
+          4.427,
+          14.107
+        ],
+        "ann_return": 0.0669,
+        "exposure": 1.0,
+        "entries": 1
+      }
+    },
+    "funding_ann_holdout": 0.0718,
+    "sharpe_by_half": {
+      "<2024-11-30": 6.265,
+      ">=2024-11-30": 2.988
+    },
+    "dsr": 0.99,
+    "checks": {
+      "sharpe>=1.0": true,
+      "ci_low>0": true,
+      "dsr>=0.95": true,
+      "sharpe_2x>0": true,
+      "both_halves>0": true
+    },
+    "verdict": "GO (candidate)"
+  },
+  "carry_1d.ETHUSDT": {
+    "holdout": [
+      "2023-01-01",
+      "2026-10-31"
+    ],
+    "context.1x": {
+      "carry": {
+        "sharpe": 6.343,
+        "ci": [
+          4.592,
+          8.609
+        ],
+        "ann_return": 0.1828,
+        "exposure": 0.876,
+        "entries": 5
+      },
+      "always_on": {
+        "sharpe": 8.145,
+        "ci": [
+          6.285,
+          10.499
+        ],
+        "ann_return": 0.2078,
+        "exposure": 0.999,
+        "entries": 1
+      }
+    },
+    "context.2x": {
+      "carry": {
+        "sharpe": 6.274,
+        "ci": [
+          4.528,
+          8.538
+        ],
+        "ann_return": 0.1821,
+        "exposure": 0.876,
+        "entries": 5
+      },
+      "always_on": {
+        "sharpe": 8.124,
+        "ci": [
+          6.249,
+          10.499
+        ],
+        "ann_return": 0.2077,
+        "exposure": 0.999,
+        "entries": 1
+      }
+    },
+    "holdout.1x": {
+      "carry": {
+        "sharpe": 5.777,
+        "ci": [
+          3.416,
+          12.492
+        ],
+        "ann_return": 0.0635,
+        "exposure": 0.931,
+        "entries": 2
+      },
+      "always_on": {
+        "sharpe": 7.584,
+        "ci": [
+          4.416,
+          13.262
+        ],
+        "ann_return": 0.0675,
+        "exposure": 1.0,
+        "entries": 1
+      }
+    },
+    "holdout.2x": {
+      "carry": {
+        "sharpe": 5.668,
+        "ci": [
+          3.319,
+          12.492
+        ],
+        "ann_return": 0.0633,
+        "exposure": 0.931,
+        "entries": 2
+      },
+      "always_on": {
+        "sharpe": 7.481,
+        "ci": [
+          4.318,
+          13.262
+        ],
+        "ann_return": 0.0674,
+        "exposure": 1.0,
+        "entries": 1
+      }
+    },
+    "funding_ann_holdout": 0.0727,
+    "sharpe_by_half": {
+      "<2024-11-30": 10.511,
+      ">=2024-11-30": 2.35
+    },
+    "dsr": 0.996,
+    "checks": {
+      "sharpe>=1.0": true,
+      "ci_low>0": true,
+      "dsr>=0.95": true,
+      "sharpe_2x>0": true,
+      "both_halves>0": true
+    },
+    "verdict": "GO (candidate)"
+  }
+}
