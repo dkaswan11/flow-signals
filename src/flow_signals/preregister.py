@@ -77,6 +77,23 @@ KRONOS = {
     "ma_window": 20,
 }
 
+# Kronos keep-or-drop rule (David, 2026-11-27 22:26 ET), frozen before any forecast is
+# scored. A decision rule, not an extra trial. The out-of-sample span is cut into
+# consecutive folds; on each test fold Kronos is compared with the baseline that had the
+# best net Sharpe on the previous fold (no hindsight choice). KEEP a symbol only if the
+# pooled test-fold Sharpe edge over that baseline is >= min_edge AND its block-bootstrap
+# lower bound (Bonferroni over the 4 symbols) is > 0. KEEP Kronos if any symbol passes,
+# else DROP it and build around it.
+KRONOS_KEEP = {
+    "n_folds": 4,
+    "slippage": "1x",
+    "crypto_venue": "kraken_pro",
+    "min_edge": 0.10,
+    "ci_level": 1.0 - 0.05 / 4,
+    "block": 5,
+    "reps": 2000,
+}
+
 # GEX rules (docs/GEX.md). Sign: dealers long calls, short puts (SqueezeMetrics 2017).
 # Phase A uses SqueezeMetrics daily SPX GEX as the prior-close regime; walls and the flip
 # need archived strike-level OI (Phase C) and are not available historically.

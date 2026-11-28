@@ -54,13 +54,13 @@ def _costs(symbol: str) -> list[Any]:
     return [us_equity(symbol)]
 
 
-def run(root: Path | None = None) -> list[dict[str, Any]]:
-    base = root or DATA
+def symbol_frames(base: Path) -> dict[str, pd.DataFrame]:
+    """Bars joined with forecasts per symbol, trimmed to a 25-bar MA warm-up before the first."""
     path = base / "kronos_forecasts.parquet"
     if not path.exists():
-        return []
+        return {}
     preds = pd.read_parquet(path)
-    reports: list[dict[str, Any]] = []
+    out: dict[str, pd.DataFrame] = {}
     for symbol in sorted(preds["symbol"].unique()):
         bars = _bars(base, symbol)
         frame = bars.merge(
@@ -69,7 +69,31 @@ def run(root: Path | None = None) -> list[dict[str, Any]]:
         first = frame.index[frame["pred_close"].notna()]
         if len(first) < 30:
             continue
-        frame = frame.iloc[int(first[0]) - 25 :].reset_index(drop=True)  # MA warm-up, no trades
+        out[symbol] = frame.iloc[int(first[0]) - 25 :].reset_index(drop=True)
+    return out
+
+
+def simulate_rule(frame: pd.DataFrame, name: str, cost: Any) -> Any:
+    """Simulate one rule (kronos or a baseline) on the live (forecast) span only."""
+    tgt = targets(frame)
+    live = frame["pred_close"].notna().to_numpy()
+    target = np.where(live, tgt[name], 0.0)
+    start = int(np.argmax(live))
+    part = frame.iloc[start:].reset_index(drop=True)
+    return simulate(
+        part["open"].to_numpy(dtype=float),
+        part["date"].to_numpy(),
+        target[start:],
+        cost,
+        RiskLimits(starting_equity=STARTING_EQUITY),
+        long_flat=True,
+    )
+
+
+def run(root: Path | None = None) -> list[dict[str, Any]]:
+    base = root or DATA
+    reports: list[dict[str, Any]] = []
+    for symbol, frame in symbol_frames(base).items():
         tgt = targets(frame)
         live = frame["pred_close"].notna().to_numpy()
         forward = forward_open_return(frame["open"].to_numpy(dtype=float), 1)
@@ -95,14 +119,7 @@ def _one(
     risk = RiskLimits(starting_equity=STARTING_EQUITY)
     start = int(np.argmax(live))
     part = frame.iloc[start:].reset_index(drop=True)
-    sim = simulate(
-        part["open"].to_numpy(dtype=float),
-        part["date"].to_numpy(),
-        target[start:],
-        cost,
-        risk,
-        long_flat=True,
-    )
+    sim = simulate_rule(frame, name, cost)
     strategy = "kronos_small_1d" if name == "kronos" else f"kronos_baseline_{name}"
     report = build_report(
         run_id=f"{strategy.replace('_', '-')}-{symbol}-{cost.venue}-slip{slip}",

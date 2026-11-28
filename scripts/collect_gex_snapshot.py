@@ -15,6 +15,7 @@ from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+from flow_signals.calendar import is_trading_day
 from flow_signals.data.occ import parse_series_search
 
 URL = "https://marketdata.theocc.com/series-search?symbolType=U&symbol={symbol}"
@@ -25,11 +26,14 @@ ARCHIVE = Path("data/archive/occ")
 
 def main() -> None:
     now = datetime.now(ZoneInfo("America/New_York"))
+    if not is_trading_day(now.strftime("%Y-%m-%d")) and "--force" not in sys.argv:
+        print(json.dumps({"skipped": now.strftime("%Y-%m-%d"), "reason": "not an NYSE session"}))
+        return
     folder = OUT / now.strftime("%Y-%m-%d")
     folder.mkdir(parents=True, exist_ok=True)
     keep = ARCHIVE / now.strftime("%Y-%m-%d")
     keep.mkdir(parents=True, exist_ok=True)
-    for symbol in sys.argv[1:] or SYMBOLS:
+    for symbol in [a for a in sys.argv[1:] if not a.startswith("--")] or SYMBOLS:
         req = urllib.request.Request(
             URL.format(symbol=symbol), headers={"User-Agent": "flow-signals-research"}
         )

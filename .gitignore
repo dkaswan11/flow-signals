@@ -14,3 +14,4 @@ src/*.egg-info/
 data/processed/*_1m.parquet
 !data/processed/crypto_1m.parquet
 data/processed/intraday_context.parquet
+logs/

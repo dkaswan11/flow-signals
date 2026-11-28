@@ -20,7 +20,7 @@ Reports are in `reports/`; regenerate with `make backtest`. The intraday and Kro
 | | S4 `gex_flip_cross` | not run | needs ≥ 120 sessions of OI | **BLOCKED**: archive started 2026-11-27 (`data/archive/occ/`) |
 | Confluence | 12 configs (MR/TR × k4/k5 × gex/nogate/vix), walk-forward 2018-01 → 2025-11 | MR loses before costs in every config (gross −$368 to −$1,043). TR no-gate gross +$1,836 over 1,723 trades (~1 bp per trade), net −$2,145. The GEX gate cuts TR gross to −$85. Best Sharpe −0.47 (TR k5 VIX); DSR 0.0; PBO 0.0 (stable ranking of losers) | Sharpe ≥ 0.7, beats no-gate by 0.3, DSR ≥ 0.95 | **NO-GO**; the GEX gate hurts |
 | | holdout 2025-12 → 2026-11 (run once) | MR −$1,006 to −$1,166; TR −$145 to +$19 (5–110 trades) | holdout Sharpe ≥ 0.5 | **NO-GO** |
-| Kronos | `kronos_small_1d` BTC/ETH/SPY/QQQ | not scored | buy-hold, MA20, last-return sign | **BLOCKED**: the CPU run was stopped for low system memory; waiting on David |
+| Kronos | `kronos_small_1d` BTC/ETH/SPY/QQQ | not scored yet | keep-or-drop (`KRONOS_KEEP`, frozen before scoring): 4 consecutive folds; on each test fold Kronos must beat the baseline that was best on the previous fold by ≥ 0.10 Sharpe, lower bound > 0 (Bonferroni over 4 symbols), at 1× costs | **PENDING**: rerun approved; starts when the perps walk-forward frees memory. Optional signal: dropped if it fails |
 
 ## What a cheaper cost model would change
 
@@ -35,9 +35,9 @@ SPY's real half-spread is about 0.2 bp, not the pre-registered 1 bp. This is a d
 - Daily panels are committed. Rebuild them with `scripts/build_options_panels.py` and `scripts/build_gex_panels.py`.
 - Minute data: `python scripts/fetch_alpaca_bars.py`. This needs David's free Alpaca paper keys in `C:/Users/kaswa/dev/trading/.env.alpaca`; it reads market data only and sends no orders. The data is gitignored.
 - Kronos: `PYTHONPATH=src ../vendor/kronos-venv/Scripts/python.exe scripts/run_kronos.py ../vendor/Kronos` (separate CPU torch environment).
-- Daily OI archive: `python scripts/collect_gex_snapshot.py`.
+- Daily OI archive: `python scripts/collect_gex_snapshot.py` (skips weekends and NYSE holidays). Registered as the Windows task "flow-signals OCC archive" (weekdays 08:30 local, via `scripts/run_occ_archive.ps1`, log in `logs/`), approved by David 2026-11-27. Free OCC source, no account.
+- Kronos verdict: `python -m flow_signals.studies.kronos_keep` writes `reports/kronos_keep.json`.
 
 ## Blocked
 - `BLOCKED: gex_flip_cross` needs ≥ 120 sessions of archived OCC open interest (free; run the collector daily). ORATS history ($599 one-time, per orats.com) would shortcut this, but only with David's OK.
-- `BLOCKED: kronos_small_1d` needs David's OK to rerun (~1 h CPU; it resumes per symbol).
 - Alpaca paper *trading* and Public.com stay unused. Nothing here earned a forward paper test.

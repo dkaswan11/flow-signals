@@ -37,8 +37,32 @@ EARLY_CLOSES = frozenset(
 )
 
 
+# Full-day NYSE closures, used by the daily OI collector to skip non-sessions. Extend yearly.
+HOLIDAYS = frozenset(
+    {
+        "2026-12-25",
+        "2026-11-26",
+        "2027-01-01",
+        "2027-01-18",
+        "2027-02-15",
+        "2027-03-26",
+        "2027-05-31",
+        "2027-06-18",
+        "2027-07-05",
+        "2027-09-06",
+        "2027-11-25",
+        "2027-12-24",
+    }
+)
+
+
 def is_half_day(session: str) -> bool:
     return session in EARLY_CLOSES
+
+
+def is_trading_day(session: str) -> bool:
+    """True for NYSE sessions (weekdays not in HOLIDAYS). Covers 2026-11 through 2027."""
+    return pd.Timestamp(session).day_of_week < 5 and session not in HOLIDAYS
 
 
 def trim_early_closes(bars: pd.DataFrame) -> pd.DataFrame:
