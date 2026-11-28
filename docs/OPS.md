@@ -16,9 +16,12 @@ switches branches there, and a branch without the paper code would break Monday'
 "PREFLIGHT FAILED" in the log) if `flow_signals` imports from anywhere else. It reuses the dev
 checkout's `.venv` because nothing new is installed.
 
-- **Move the pin to a newer reviewed commit:**
-  `git -C ..\flow-signals-ops stash; git -C ..\flow-signals-ops checkout --detach <sha>; git -C ..\flow-signals-ops stash pop`
-  (the stash keeps the ledger and archive files the tasks wrote).
+- **Move the pin to a newer reviewed commit:** run
+  `git -C ..\flow-signals-ops checkout --detach <sha>`, then a `--dry-run` of each wrapper.
+  - Git keeps the ledger and archive files the tasks wrote, unless the new commit changes
+    those same files.
+  - If git refuses, copy `data\paper` and `data\archive` aside, check out, and copy them back.
+  - Don't use `git stash`: the stash stack is shared with the dev checkout.
 - **Commit the forward record:** copy `data/paper/vrp_ledger.csv` and new `data/archive/occ/*`
   from the worktree to a branch in the dev checkout, then open a draft PR.
 
