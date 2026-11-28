@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from flow_signals.studies.confluence import run as run_confluence
 from flow_signals.studies.fixture import run as run_fixture
 from flow_signals.studies.gex import run as run_gex
 from flow_signals.studies.gex_intraday import run as run_gex_intraday
@@ -18,5 +19,6 @@ def run_all() -> list[dict[str, Any]]:
     reports.extend(run_options_flow())
     reports.extend(run_gex())
     reports.extend(run_gex_intraday())  # empty until the Alpaca minute panels exist
+    reports.extend(run_confluence())  # empty until the Alpaca minute panels exist
     reports.extend(run_kronos())  # empty until scripts/run_kronos.py has written forecasts
     return reports
