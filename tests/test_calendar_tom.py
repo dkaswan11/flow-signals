@@ -88,3 +88,35 @@ def test_holdout_and_context_never_overlap() -> None:
     study = symbol_study(_frame(0.0), RULE)
     assert study["holdout"][0] >= "2001-01-01"
     assert study["_series"]["days"][0] >= "2001-01-01"
+
+
+def test_event_window_and_midpoint_split() -> None:
+    from flow_signals.studies.calendar import event_window, half_split
+
+    dates = pd.Series(["2024-01-30", "2024-01-31", "2024-02-01"])
+    assert event_window(dates, {"2024-01-31"}).tolist() == [False, True, False]
+    days = np.array(["2011-04-01", "2026-11-25"])
+    assert half_split(days, None) == "2019-01-27"
+    assert half_split(days, "2018-01-01") == "2018-01-01"
+
+
+def test_fomc_parser_handles_every_label_shape() -> None:
+    import importlib.util
+    from pathlib import Path
+
+    path = Path(__file__).resolve().parents[1] / "scripts" / "fetch_fomc.py"
+    spec = importlib.util.spec_from_file_location("fetch_fomc", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    assert mod.last_day("January 26-27", 2010) == "2010-01-27"
+    assert mod.last_day("March 16", 2010) == "2010-03-16"
+    assert mod.last_day("April/May 30-1", 2013) == "2013-05-01"
+    assert mod.last_day("April 30-May 1", 2002) == "2002-05-01"
+    assert mod.last_day("Apr/May 30-1", 2024) == "2024-05-01"
+    html = (
+        "<h5>March 2 (unscheduled) Meeting - 2020</h5><h5>March 17-18 (cancelled) Meeting - 2020"
+        "</h5><h5>April 28-29 Meeting - 2020</h5><h5>March 23 (notation vote) - 2020</h5>"
+        "<h5>January 9 Conference Call - 2020</h5>"
+    )
+    found = [mod.last_day(d, 2020) for d, n, y in mod.HIST.findall(html) if "(" not in d]
+    assert found == ["2020-04-29"]

@@ -1,7 +1,8 @@
-"""Turn-of-the-month trial tom_1d (docs/CALENDAR.md, preregister.CALENDAR_TOM).
+"""Calendar trials tom_1d and fomc_1d (docs/CALENDAR.md, CALENDAR_TOM / CALENDAR_FOMC).
 
-Long-flat, total-return close-to-close: the position earns the returns of trading days -1
-(last of the month) and +1..+3 (first three of the next). Executed at closes (MOC) by
+Long-flat, total-return close-to-close. tom_1d earns the returns of trading days -1 (last
+of the month) and +1..+3 (first three of the next); fomc_1d earns the return of each
+scheduled FOMC announcement day. Executed at closes (MOC) by
 feeding total-return closes to backtest.simulate as the fill prices. Holdout = the
 post-publication sample; earlier years are context only.
 """
@@ -18,14 +19,14 @@ import pandas as pd
 from flow_signals.backtest import simulate
 from flow_signals.costs import us_equity
 from flow_signals.metrics import block_bootstrap_ci
-from flow_signals.preregister import CALENDAR_TOM, STARTING_EQUITY, trial_count
+from flow_signals.preregister import CALENDAR_FOMC, CALENDAR_TOM, STARTING_EQUITY, trial_count
 from flow_signals.risk import RiskLimits
 from flow_signals.studies.kronos_keep import paired_edge, sharpe
 from flow_signals.validation import deflated_sharpe, return_moments
 
 DATA = Path("data/processed")
 ANN = 252.0
-HALF_SPLIT = "2018-01-01"
+TOM_HALF_SPLIT = "2018-01-01"  # as frozen in docs/CALENDAR.md
 
 
 def tom_window(dates: pd.Series, before: int, after: int) -> np.ndarray:
@@ -42,6 +43,19 @@ def tom_window(dates: pd.Series, before: int, after: int) -> np.ndarray:
     head = (rank_from_start <= after) & (month > month.iloc[0])
     tail = (rank_from_end <= before) & complete
     return (head | tail).to_numpy()
+
+
+def event_window(dates: pd.Series, events: set[str]) -> np.ndarray:
+    """True on the given event days (scheduled FOMC announcements)."""
+    return pd.Series(dates).isin(events).to_numpy()
+
+
+def half_split(days: np.ndarray, fixed: str | None) -> str:
+    """The frozen split date, or the calendar midpoint of the holdout."""
+    if fixed:
+        return fixed
+    lo, hi = pd.Timestamp(days[0]), pd.Timestamp(days[-1])
+    return (lo + (hi - lo) / 2).strftime("%Y-%m-%d")
 
 
 def target_for(window: np.ndarray) -> np.ndarray:
@@ -78,12 +92,18 @@ def _cell(sim: Any) -> dict[str, Any]:
     }
 
 
-def symbol_study(frame: pd.DataFrame, rule: dict[str, Any]) -> dict[str, Any]:
-    """All cells for one symbol. Window and target are built on the full series first."""
+def symbol_study(
+    frame: pd.DataFrame, rule: dict[str, Any], window_of: Any = None
+) -> dict[str, Any]:
+    """All cells for one symbol. Window and target are built on the full series first.
+    `window_of(dates) -> bool array` defaults to the turn-of-the-month window."""
     frame = frame.sort_values("date").reset_index(drop=True)
     dates = frame["date"].to_numpy()
     px = tr_closes(frame)
-    window = tom_window(frame["date"], int(rule["days_before"]), int(rule["days_after"]))
+    if window_of is None:
+        window = tom_window(frame["date"], int(rule["days_before"]), int(rule["days_after"]))
+    else:
+        window = window_of(frame["date"])
     target = target_for(window)
     start = int(np.searchsorted(dates, rule["holdout_start"]))
     out: dict[str, Any] = {"holdout": [str(dates[start]), str(dates[-1])]}
@@ -116,11 +136,14 @@ def symbol_study(frame: pd.DataFrame, rule: dict[str, Any]) -> dict[str, Any]:
     return out
 
 
-def verdict(study: dict[str, Any], dsr: float, rule: dict[str, Any]) -> dict[str, Any]:
+def verdict(
+    study: dict[str, Any], dsr: float, rule: dict[str, Any], split: str | None = TOM_HALF_SPLIT
+) -> dict[str, Any]:
     s = study["_series"]
     edge_rule = {k: rule[k] for k in ("block", "reps", "ci_level")}
     paired = paired_edge(s["tom.1x"], s["bh.1x"], ANN, edge_rule)
-    h1 = s["days"] < HALF_SPLIT
+    cut = half_split(s["days"], split)
+    h1 = s["days"] < cut
     halves = [_sharpe(s["tom.1x"][m]) - _sharpe(s["bh.1x"][m]) for m in (h1, ~h1)]
     edge_2x = _sharpe(s["tom.2x"]) - _sharpe(s["bh.2x"])
     checks = {
@@ -133,7 +156,7 @@ def verdict(study: dict[str, Any], dsr: float, rule: dict[str, Any]) -> dict[str
     return {
         "edge_vs_bh_1x": {k: round(v, 3) for k, v in paired.items()},
         "edge_vs_bh_2x": round(edge_2x, 3),
-        "edge_by_half": {"2009-2017": round(halves[0], 3), "2018-": round(halves[1], 3)},
+        "edge_by_half": {f"<{cut}": round(halves[0], 3), f">={cut}": round(halves[1], 3)},
         "dsr": round(dsr, 3),
         "checks": checks,
         "verdict": "GO (candidate)" if all(checks.values()) else "NO-GO",
@@ -151,19 +174,31 @@ def family_dsr(studies: dict[str, dict[str, Any]]) -> dict[str, float]:
     }
 
 
-def run(base: Path = DATA) -> dict[str, Any]:
-    bars = pd.read_parquet(base / "us_equity_1d.parquet")
+def _family(
+    bars: pd.DataFrame, name: str, rule: dict[str, Any], window_of: Any, split: str | None
+) -> dict[str, Any]:
     studies = {
-        sym: symbol_study(bars[bars["symbol"] == sym], CALENDAR_TOM)
-        for sym in CALENDAR_TOM["symbols"]
+        sym: symbol_study(bars[bars["symbol"] == sym], rule, window_of) for sym in rule["symbols"]
     }
     dsr = family_dsr(studies)
-    out: dict[str, Any] = {"n_strategies_tried": trial_count(), "rule": dict(CALENDAR_TOM)}
-    for sym, st in studies.items():
-        out[f"tom_1d.{sym}"] = {
+    return {
+        f"{name}.{sym}": {
             **{k: v for k, v in st.items() if k != "_series"},
-            **verdict(st, dsr[sym], CALENDAR_TOM),
+            **verdict(st, dsr[sym], rule, split),
         }
+        for sym, st in studies.items()
+    }
+
+
+def run(base: Path = DATA) -> dict[str, Any]:
+    bars = pd.read_parquet(base / "us_equity_1d.parquet")
+    events = set(pd.read_csv(CALENDAR_FOMC["dates_file"], dtype=str)["date"])
+    out: dict[str, Any] = {
+        "n_strategies_tried": trial_count(),
+        "rules": {"tom_1d": dict(CALENDAR_TOM), "fomc_1d": dict(CALENDAR_FOMC)},
+    }
+    out.update(_family(bars, "tom_1d", CALENDAR_TOM, None, TOM_HALF_SPLIT))
+    out.update(_family(bars, "fomc_1d", CALENDAR_FOMC, lambda d: event_window(d, events), None))
     return out
 
 
