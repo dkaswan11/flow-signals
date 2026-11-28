@@ -105,7 +105,16 @@ def main() -> None:
         equity_daily("QQQ"),
     ]
     pd.concat(frames[:2]).to_parquet(OUT / "crypto_1d.parquet", index=False)
-    result = pd.concat([forecasts(f, predictor, KRONOS) for f in frames], ignore_index=True)
+    # One file per symbol so an interrupted run keeps finished symbols and resumes.
+    parts = Path("data/raw/kronos")
+    parts.mkdir(parents=True, exist_ok=True)
+    for frame in frames:
+        path = parts / f"{frame['symbol'].iloc[0]}.parquet"
+        if path.exists():
+            print(f"skip {path} (done)")
+            continue
+        forecasts(frame, predictor, KRONOS).to_parquet(path, index=False)
+    result = pd.concat([pd.read_parquet(p) for p in sorted(parts.glob("*.parquet"))])
     result.to_parquet(OUT / "kronos_forecasts.parquet", index=False)
     print(f"wrote {len(result)} forecasts")
 
