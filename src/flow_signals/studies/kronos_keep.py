@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
+import pandas as pd
 
 from flow_signals.costs import kraken_pro, us_equity
 from flow_signals.preregister import KRONOS_KEEP, STARTING_EQUITY
@@ -44,15 +45,24 @@ def paired_edge(a: np.ndarray, b: np.ndarray, ann: float, rule: dict[str, Any]) 
     }
 
 
-def _returns(frame: Any, name: str, cost: Any) -> np.ndarray:
+def _returns(frame: Any, name: str, cost: Any) -> pd.Series:
+    """Daily net return by date. simulate() books only days with activity."""
     sim = simulate_rule(frame, name, cost)
-    return np.asarray(sim.daily_net, dtype=float) / float(STARTING_EQUITY)
+    return pd.Series(sim.daily_net, index=sim.daily_dates, dtype=float) / float(STARTING_EQUITY)
+
+
+def aligned(raw: dict[str, pd.Series]) -> dict[str, np.ndarray]:
+    """Put every rule on one calendar (union of dates, 0 where a rule booked nothing)."""
+    days = sorted(set().union(*(s.index for s in raw.values())))
+    return {
+        k: s.groupby(level=0).sum().reindex(days, fill_value=0.0).to_numpy() for k, s in raw.items()
+    }
 
 
 def symbol_verdict(frame: Any, symbol: str, rule: dict[str, Any]) -> dict[str, Any]:
     cost = (kraken_pro() if symbol in CRYPTO else us_equity(symbol)).at(rule["slippage"])
     ann = 365.0 if symbol in CRYPTO else 252.0
-    series = {name: _returns(frame, name, cost) for name in ("kronos", *BASELINES)}
+    series = aligned({name: _returns(frame, name, cost) for name in ("kronos", *BASELINES)})
     folds = np.array_split(np.arange(len(series["kronos"])), int(rule["n_folds"]))
     kron, opp, picks = [], [], []
     for prev, test in zip(folds[:-1], folds[1:], strict=True):

@@ -57,3 +57,39 @@ def test_paired_edge_of_identical_series_is_zero() -> None:
     rule = {"block": 5, "reps": 200, "ci_level": 0.95}
     edge = paired_edge(x, x, 252.0, rule)
     assert edge["point"] == 0 and edge["ci_low"] == 0 and edge["ci_high"] == 0
+
+
+def test_opponent_is_chosen_from_the_previous_fold_only(monkeypatch) -> None:
+    import flow_signals.studies.kronos_keep as kk
+
+    n = 400
+    up = np.full(n, 0.001) + np.random.default_rng(1).normal(0, 1e-4, n)
+    # buy_hold is best in folds 0-1, ma20 best in folds 2-3: the picks must follow, lagged.
+    series = {
+        "kronos": np.zeros(n),
+        "buy_hold": np.concatenate((up[:200], -up[200:])),
+        "ma20_sign": np.concatenate((-up[:200], up[200:])),
+        "last_return_sign": np.full(n, -0.001) + np.random.default_rng(2).normal(0, 1e-4, n),
+    }
+    days = [f"d{i:04d}" for i in range(n)]
+    monkeypatch.setattr(
+        kk, "_returns", lambda frame, name, cost: pd.Series(series[name], index=days)
+    )
+    rule = {**kk.KRONOS_KEEP, "reps": 50}
+    out = kk.symbol_verdict(None, "BTCUSDT", rule)
+    assert out["opponents"] == ["buy_hold", "buy_hold", "ma20_sign"]
+
+
+def test_rules_are_paired_by_date_not_position() -> None:
+    from flow_signals.studies.kronos_keep import aligned
+
+    out = aligned(
+        {
+            "kronos": pd.Series([1.0, 2.0], index=["2024-01-02", "2024-01-03"]),
+            "buy_hold": pd.Series(
+                [5.0, 6.0, 7.0], index=["2024-01-01", "2024-01-02", "2024-01-03"]
+            ),
+        }
+    )
+    assert out["kronos"].tolist() == [0.0, 1.0, 2.0]
+    assert out["buy_hold"].tolist() == [5.0, 6.0, 7.0]

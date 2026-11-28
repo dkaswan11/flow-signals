@@ -2,7 +2,7 @@ import pandas as pd
 import pytest
 
 from flow_signals.preregister import VRP_FLY
-from flow_signals.studies.vrp import Fly, Leg, build_fly, settle_price, split
+from flow_signals.studies.vrp import Leg, _weeks, build_fly, settle_price, split, weekly
 
 RULE = dict(VRP_FLY)
 
@@ -67,7 +67,47 @@ def test_split_embargoes_in_sample_trades_that_expire_near_the_cut() -> None:
     ).strftime("%Y-%m-%d")
 
 
-def test_unreached_fly_type_is_frozen() -> None:
-    fly = Fly("d", "e", 1.0, ())
-    with pytest.raises(AttributeError):
-        fly.spot = 2.0  # type: ignore[misc]
+def test_put_side_loss_and_settle_between_strikes() -> None:
+    fly = build_fly("2024-03-15", 509.8, _chain(), RULE)
+    credit = 5.32 + 4.39 - 1.34 - 1.58
+    # 490: short put -20, long put +10, two ITM legs.
+    expect = (credit - 20 + 10 - 2 * 0.02) * 100 - 6 * 0.65
+    assert fly.pnl(490.0, 1.0, RULE) == pytest.approx(expect)
+    # 514: only the short call is in the money (by 4).
+    assert fly.pnl(514.0, 1.0, RULE) == pytest.approx((credit - 4 - 0.02) * 100 - 5 * 0.65)
+
+
+def test_weeks_skip_a_data_gap_but_keep_covered_zero_weeks() -> None:
+    book = pd.DataFrame(
+        {"entry": ["2024-01-01", "2024-06-03"], "expiry": ["2024-01-15", "2024-06-17"]}
+    )
+    weeks = _weeks(book)
+    assert len(weeks) == 6  # 3 ISO weeks per trade, nothing from the gap between
+    gated = book.assign(pnl_1x=[100.0, 0.0]).iloc[:1]
+    assert weekly(gated, "pnl_1x", weeks).tolist() == [0.0, 0.0, 100.0, 0.0, 0.0, 0.0]
+
+
+def test_gate_reads_the_prior_session_not_the_entry_day(tmp_path, monkeypatch) -> None:
+    import flow_signals.studies.vrp as vrp
+
+    days = ["2024-03-13", "2024-03-14", "2024-03-15"]
+    panel = pd.DataFrame({"date": days, "gex_pct": [0.9, 0.1, 0.99], "vix_pct": [0.1, 0.9, 0.0]})
+    monkeypatch.setattr(vrp, "gex_panel", lambda base: panel)
+    monkeypatch.setattr(vrp, "entry_dates", lambda base: [("2024-03-15", 509.8)])
+    pd.DataFrame(
+        {"symbol": "SPY", "date": ["2024-03-15", "2024-03-28"], "close": [509.8, 511.0]}
+    ).to_parquet(tmp_path / "us_equity_1d.parquet")
+    chain = _chain().assign(date="2024-03-15")
+    book = vrp.trades(tmp_path, chain, RULE)
+    # Entry-day values (gex 0.99, vix 0.0) would switch both gates on; the prior day's
+    # (gex 0.1, vix 0.9) switch both off.
+    assert len(book) == 1
+    assert not book["gate_gex"].iloc[0] and not book["gate_vix"].iloc[0]
+
+
+def test_holdout_entries_never_appear_in_sample() -> None:
+    entries = pd.date_range("2024-01-01", periods=30, freq="7D").strftime("%Y-%m-%d")
+    expiries = (pd.to_datetime(entries) + pd.Timedelta(days=14)).strftime("%Y-%m-%d")
+    ins, hold = split(pd.DataFrame({"entry": entries, "expiry": expiries}), RULE)
+    assert set(ins["entry"]).isdisjoint(hold["entry"])
+    assert ins["expiry"].max() < hold["entry"].min()

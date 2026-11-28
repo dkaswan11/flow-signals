@@ -170,7 +170,11 @@ def trades(base: Path, chains: pd.DataFrame, rule: dict[str, Any]) -> pd.DataFra
 
 
 def split(book: pd.DataFrame, rule: dict[str, Any]) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Last holdout_fraction of entries; in-sample trades expiring inside the embargo drop."""
+    """Last holdout_fraction of entries; in-sample trades expiring inside the embargo drop.
+
+    The pre-registered 45-day embargo is wider than needed (max DTE seen is 18), so it
+    drops about 8 weeks of valid in-sample entries. Conservative; kept as frozen.
+    """
     cut = book["entry"].iloc[int(math.floor(len(book) * (1 - rule["holdout_fraction"])))]
     guard = (pd.Timestamp(cut) - pd.Timedelta(days=rule["embargo_days"])).strftime("%Y-%m-%d")
     ins = book[(book["entry"] < cut) & (book["expiry"] < guard)]
@@ -183,8 +187,16 @@ def weekly(part: pd.DataFrame, col: str, weeks: pd.Index) -> np.ndarray:
 
 
 def _weeks(part: pd.DataFrame) -> pd.Index:
-    span = pd.date_range(part["entry"].min(), pd.to_datetime(part["expiry"]).max(), freq="D")
-    return pd.Index(sorted(set(span.strftime("%G-%V"))))
+    """ISO weeks covered by at least one candidate trade (entry to expiry).
+
+    Weeks inside a data gap with no candidate entry at all (2019-06 to 2020-01 in the
+    DoltHub table) are left out instead of padded with zeros. A gated-off week inside a
+    covered span still counts as a zero week.
+    """
+    weeks: set[str] = set()
+    for entry, expiry in zip(part["entry"], part["expiry"], strict=True):
+        weeks.update(pd.date_range(entry, expiry, freq="D").strftime("%G-%V"))
+    return pd.Index(sorted(weeks))
 
 
 def score(part: pd.DataFrame, rule: dict[str, Any]) -> dict[str, Any]:
