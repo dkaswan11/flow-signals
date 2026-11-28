@@ -37,7 +37,9 @@ EARLY_CLOSES = frozenset(
 )
 
 
-# Full-day NYSE closures, used by the daily OI collector to skip non-sessions. Extend yearly.
+# Full-day NYSE closures, used by the daily OI collector to skip non-sessions. Extend yearly;
+# scripts/ops_check.py warns 60 days before HOLIDAYS_COVER_THROUGH.
+HOLIDAYS_COVER_THROUGH = "2027-12-31"
 HOLIDAYS = frozenset(
     {
         "2026-12-25",
