@@ -15,7 +15,6 @@ from flow_signals.costs import us_equity
 from flow_signals.portfolio import book_from_sleeves
 from flow_signals.preregister import (
     EQUITY_PC,
-    HOLDOUT_FRACTION,
     SKEW_25D,
     STARTING_EQUITY,
     trial_count,
@@ -93,8 +92,27 @@ def _run_symbol(
             **extra,
         },
     )
+    report["assumptions"]["baseline_buy_hold"] = _buy_hold(part, cost, risk)
+    report["assumptions"]["exposure"] = float(np.mean(traded > 0))
     report["assumptions"]["verdict"] = _verdict(report)
     return report, sim
+
+
+def _buy_hold(part: pd.DataFrame, cost: Any, risk: RiskLimits) -> dict[str, float | None]:
+    """Long the whole holdout at the same costs: the bar a long/flat rule must clear."""
+    ones = np.ones(len(part), dtype=float)
+    sim = simulate(
+        part["open"].to_numpy(dtype=float),
+        part["date"].to_numpy(),
+        ones,
+        cost,
+        risk,
+        long_flat=True,
+    )
+    daily = np.asarray(sim.daily_net, dtype=float)
+    sd = float(daily.std(ddof=1)) if daily.size > 1 else 0.0
+    sharpe = float(daily.mean() / sd * np.sqrt(ANN)) if sd > 0 else None
+    return {"net_pnl": float(sim.net_pnl), "sharpe": sharpe}
 
 
 def _pc(bars: pd.DataFrame, pc: pd.DataFrame) -> list[dict[str, Any]]:
@@ -150,7 +168,11 @@ def _skew(bars: pd.DataFrame, skew: pd.DataFrame) -> list[dict[str, Any]]:
         "signal": "25-delta put IV minus 25-delta call IV, minus its prior 20-session median",
         "source": "https://www.dolthub.com/repositories/post-no-preference/options option_chain",
         "dropped_symbols": dropped,
-        "dropped_reason": "QQQ has no rows in that public option_chain table",
+        "dropped_reason": (
+            "no 20-30 delta put and call rows for these symbols in that public option_chain table"
+            if dropped
+            else None
+        ),
     }
     reports: list[dict[str, Any]] = []
     for slip in ("0x", "1x", "2x"):
