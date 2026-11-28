@@ -25,6 +25,9 @@ Reports are in `reports/`; regenerate with `make backtest`. The intraday and Kro
 | | `vrp_fly_vix`: same, only when prior-close VIX percentile ≤ 0.5 | 49 trades, **Sharpe 1.65 [0.37, 2.92]**, +$8,502 on $10k; 1.54 at 2× costs; win rate 67%, worst trade −$618 | same as `all` | **GO on the frozen bar, but not an edge yet**: DSR over 36 trials 0.77 (< 0.95); full-span 2020–26 Sharpe 0.42 (DSR 0.08); in-sample −0.36; lost in 2023 (−$1,707) and 2024 (−$2,768), won 2025–26 (+$9,040). One regime carries it. Next step is a forward paper test only. An independent code review found no look-ahead or P&L error (settle matches the SPY close on all 358 trades; gates read the prior session) |
 | Kronos | `kronos_small_1d` BTC/ETH/SPY/QQQ | not scored yet | keep-or-drop (`KRONOS_KEEP`, frozen before scoring): 4 consecutive folds; on each test fold Kronos must beat the baseline that was best on the previous fold by ≥ 0.10 Sharpe, lower bound > 0 (Bonferroni over 4 symbols), at 1× costs | **PENDING**: rerun approved; starts when the perps walk-forward frees memory. Optional signal: dropped if it fails |
 
+## Post-hoc change, disclosed
+Commit `4fead3bc` stopped padding the weekly VRP series with zero weeks across the DoltHub data gap (2019-06 → 2020-01). It was made after the VRP results were seen, at a code reviewer's request. It moves only the in-sample and full-span numbers (full-span VIX-gate Sharpe 0.40 → 0.42, in-sample −0.34 → −0.36); the holdout figures and every verdict are unchanged.
+
 ## What a cheaper cost model would change
 
 SPY's real half-spread is about 0.2 bp, not the pre-registered 1 bp. This is a diagnostic, not a new trial. The only config with positive gross is TR without a gate. At about 1 bp round trip it nets roughly $0 over eight years. Nothing here turns positive at realistic costs.
