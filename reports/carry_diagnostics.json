@@ -1,0 +1,59 @@
+{
+  "note": "post-hoc diagnostics; the frozen verdict is in reports/carry.json",
+  "BTCUSDT": {
+    "tbill_13w_mean": 0.046,
+    "capital_1.00x": {
+      "ann_return": 0.0584,
+      "excess_over_tbill": 0.0123,
+      "excess_sharpe": 0.99
+    },
+    "capital_1.33x": {
+      "ann_return": 0.0439,
+      "excess_over_tbill": -0.0022,
+      "excess_sharpe": -0.23
+    },
+    "capital_1.50x": {
+      "ann_return": 0.0389,
+      "excess_over_tbill": -0.0071,
+      "excess_sharpe": -0.86
+    },
+    "max_drawdown": 0.0182,
+    "worst_day": -0.0089,
+    "worst_30d": -0.0175,
+    "max_30d_spot_rally": 0.587,
+    "by_year": {
+      "2023": 0.0685,
+      "2024": 0.1023,
+      "2025": 0.0513,
+      "2026": 0.0018
+    }
+  },
+  "ETHUSDT": {
+    "tbill_13w_mean": 0.046,
+    "capital_1.00x": {
+      "ann_return": 0.0635,
+      "excess_over_tbill": 0.0174,
+      "excess_sharpe": 1.59
+    },
+    "capital_1.33x": {
+      "ann_return": 0.0477,
+      "excess_over_tbill": 0.0017,
+      "excess_sharpe": 0.2
+    },
+    "capital_1.50x": {
+      "ann_return": 0.0423,
+      "excess_over_tbill": -0.0037,
+      "excess_sharpe": -0.51
+    },
+    "max_drawdown": 0.0202,
+    "worst_day": -0.0094,
+    "worst_30d": -0.0114,
+    "max_30d_spot_rally": 0.697,
+    "by_year": {
+      "2023": 0.072,
+      "2024": 0.1302,
+      "2025": 0.0488,
+      "2026": -0.0075
+    }
+  }
+}

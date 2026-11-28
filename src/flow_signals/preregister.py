@@ -258,6 +258,102 @@ META_FILTER = {
     "min_dsr": 0.95,
 }
 
+# Turn of the month (docs/CALENDAR.md), frozen 2026-11-28 14:03 ET before any run.
+# Window from McConnell & Xu (2008, sample 1926-2005): the last trading day of a month
+# through the third trading day of the next (days -1, +1, +2, +3). Long-flat, total-return
+# close-to-close: buy at the close of day -2, sell at the close of day +3 (MOC). The
+# calendar is known in advance, so the target needs no market data. Costs:
+# costs.us_equity 1x, also 2x. Benchmark: buy-and-hold over the same days and engine.
+# Holdout = post-publication, 2009-01-01 onward; 2000-2008 is context only.
+# GO needs all of:
+#   - Sharpe - buy-and-hold Sharpe >= 0.10 at 1x;
+#   - the paired block-bootstrap CI low > 0 (block 5, 2000 reps, 95%);
+#   - DSR >= 0.95 over trial_count(), var = max(family var, 1/n);
+#   - Sharpe >= buy-and-hold at 2x;
+#   - edge > 0 in both halves of the holdout.
+CALENDAR_TOM = {
+    "days_before": 1,
+    "days_after": 3,
+    "symbols": ("SPY", "QQQ"),
+    "holdout_start": "2009-01-01",
+    "min_edge_vs_bh": 0.10,
+    "ci_level": 0.95,
+    "block": 5,
+    "reps": 2000,
+    "min_dsr": 0.95,
+}
+
+# Pre-FOMC drift (docs/CALENDAR.md), frozen 2026-11-28 14:09 ET, before the FOMC dates
+# were fetched and before any run. Lucca & Moench (2015, JF; sample 1994 - 2011-03): stocks
+# rise in the 24h before scheduled FOMC announcements. The daily version holds the
+# close-to-close total return of each scheduled announcement day (buy at the prior close,
+# sell at the announcement-day close, MOC). Scheduled meetings only, from federalreserve.gov
+# (scripts/fetch_fomc.py); conference calls, notation votes and unscheduled meetings are
+# excluded. Same engine, costs, benchmark and five GO conditions as CALENDAR_TOM.
+# Holdout = post-sample, 2011-04-01 onward; 2000 - 2011-03 is context only.
+CALENDAR_FOMC = {
+    "symbols": ("SPY", "QQQ"),
+    "holdout_start": "2011-04-01",
+    "dates_file": "data/processed/fomc_dates.csv",
+    "min_edge_vs_bh": 0.10,
+    "ci_level": 0.95,
+    "block": 5,
+    "reps": 2000,
+    "min_dsr": 0.95,
+}
+
+# VRP fly, term-structure gate (docs/VRP.md, ../NEXT_RESEARCH.md #3), frozen 2026-11-28 14:16
+# ET before VIX3M history was fetched or any run. Same book, split, weekly series and
+# costs as VRP_FLY. Only the gate is new: trade when the PRIOR session's VIX close /
+# VIX3M close < ts_max (contango, a calm regime). VIX3M is CBOE's public daily history.
+# GO needs all of:
+#   - the VRP_FLY bar on the holdout (Sharpe >= 0.5, CI low > 0, >= 40 trades);
+#   - beats the ungated fly by >= 0.3 (paired, weekly);
+#   - DSR >= 0.95 over trial_count();
+#   - the paired edge vs ungated > 0 in both halves of the holdout.
+# The VIX-level gate is reported alongside but is not the benchmark: it was chosen
+# after its holdout was seen, so beating it is not required.
+VRP_FLY_TS = {
+    "ts_max": 1.0,
+    "vix3m_file": "data/processed/vix3m_1d.parquet",
+    "min_dsr": 0.95,
+}
+
+# Crypto funding carry (docs/CARRY.md, ../NEXT_RESEARCH.md #4), frozen 2026-11-28 14:20
+# ET, before any funding, perp or spot data for this test was fetched.
+# Position: long $10k spot + short $10k USD-M perp (delta-neutral) or flat. Decided at each
+# 00:00 UTC daily close from funding already paid:
+#   - enter when the trailing 30-day mean funding rate is > 0;
+#   - exit when it is < 0.
+# Daily P&L in position = funding the short receives in that day's settlements
+# + spot return - perp return (basis), on fixed notional.
+# Costs on every entry/exit, both legs:
+#   - spot leg: costs.kraken_pro (80 bp taker + 1 bp half-spread + 1 bp slippage);
+#   - perp leg: 5 bp taker (Kraken futures tier 1, as in perps-mm-sim) + 1 bp + 1 bp.
+# Data: data.binance.vision (public), Binance's funding as the proxy for the market rate.
+# Holdout 2023-01-01 -> last bar, chosen before data; earlier is context only.
+# GO needs all of:
+#   - Sharpe >= 1.0 at 1x (market-neutral, so judged against cash);
+#   - bootstrap CI low > 0;
+#   - DSR >= 0.95 over trial_count(), var = max(family var, 1/n);
+#   - Sharpe > 0 at 2x slippage;
+#   - Sharpe > 0 in both halves of the holdout.
+CARRY = {
+    "symbols": ("BTCUSDT", "ETHUSDT"),
+    "lookback_days": 30,
+    "notional": 10_000.0,
+    "spot_fee": 0.0080,
+    "perp_fee": 0.0005,
+    "half_spread": 0.0001,
+    "slippage_1x": 0.0001,
+    "first_month": "2020-01",
+    "holdout_start": "2023-01-01",
+    "min_sharpe": 1.0,
+    "min_dsr": 0.95,
+    "block": 5,
+    "reps": 2000,
+}
+
 # Rules that are scored as alpha trials. GEX is attempted and counted, but a
 # snapshot with no forward path is not a pnl trial. Baselines are comparisons.
 SIGNAL_RULES = (
@@ -319,6 +415,17 @@ PLANNED_TRIALS = (
     # AI decision layer baseline (docs/AI_DECISION_LAYER.md), frozen 2026-11-28 11:41 ET.
     ("meta_logit_tr", "SPY"),
     ("meta_gbm_tr", "SPY"),
+    # Calendar anomalies (docs/CALENDAR.md), frozen 2026-11-28 14:03 ET before any run.
+    ("tom_1d", "SPY"),
+    ("tom_1d", "QQQ"),
+    # Pre-FOMC drift, frozen 2026-11-28 14:09 ET before the dates were fetched.
+    ("fomc_1d", "SPY"),
+    ("fomc_1d", "QQQ"),
+    # VRP fly term-structure gate, frozen 2026-11-28 14:16 ET before VIX3M was fetched.
+    ("vrp_fly_ts", "SPY"),
+    # Crypto funding carry, frozen 2026-11-28 14:20 ET before its data was fetched.
+    ("carry_1d", "BTCUSDT"),
+    ("carry_1d", "ETHUSDT"),
 )
 
 

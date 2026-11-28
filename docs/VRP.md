@@ -59,3 +59,27 @@ step is a forward test of the unchanged rule. No broker and no orders: a local l
   the frozen one.
 - The frozen KEEP test treats weekly trades as independent, but 14-day holds overlap, so
   it is optimistic compared with the backtest's block bootstrap. Read a KEEP with that in mind.
+
+## Term-structure gate (`vrp_fly_ts`), frozen 2026-11-28 14:16 ET (9e00755), run once 14:18 ET
+- **Rule.**
+  - The same book, holdout split, weekly series and costs as `vrp_fly_*` (`studies/vrp.py`
+    unchanged).
+  - Trade only when the prior session's VIX close / VIX3M close is below 1, i.e. in
+    contango.
+  - VIX3M is CBOE's public daily history (`scripts/fetch_vix3m.py`).
+- **The bar.**
+  - The VRP holdout bar.
+  - Beat the ungated fly by ≥ 0.3.
+  - DSR ≥ 0.95 over 58 trials.
+  - The paired edge is > 0 in both halves.
+  - The VIX-level gate is reported but is not the benchmark, because it was picked after
+    its holdout was seen.
+- **Result: NO-GO** (`reports/vrp_ts.json`).
+  - 100 trades, Sharpe 0.60 [−0.83, 1.95], against 0.54 ungated.
+  - Edge vs ungated +0.05 [−0.32, +0.37]. Halves −0.06 / +0.15. DSR 0.06.
+  - The gate is on 93% of holdout weeks and 95% of in-sample weeks. Contango is simply the
+    normal state, so the gate drops only a handful of trades.
+  - It is clearly worse than the VIX-level gate: −1.05 [−1.98, −0.20].
+  - The rebuilt book reproduces the frozen numbers exactly: ungated 0.541 over 108 trades,
+    VIX gate 1.648 over 49.
+
