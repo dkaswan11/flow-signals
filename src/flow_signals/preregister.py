@@ -1,0 +1,245 @@
+"""Frozen signal rules.
+
+These constants were written before any market backtest in this repo was run.
+Studies import them. Do not retune them on the test window.
+"""
+
+from __future__ import annotations
+
+HOLDOUT_FRACTION = 0.30
+STARTING_EQUITY = 10_000.0
+MAX_POSITION = 1.0
+DAILY_LOSS_FRAC = 0.02
+BOOTSTRAP_REPS = 1000
+BOOTSTRAP_BLOCK = 5
+BOOTSTRAP_SEED = 38
+
+# Crypto order flow. Continuation: positive imbalance predicts a positive forward return.
+IMBALANCE_1M = {
+    "lookback": 15,
+    "threshold": 0.10,
+    "horizon_bars": 15,
+    "long_flat": True,
+}
+CVD_1H = {
+    "lookback": 6,
+    "z_window": 48,
+    "z_entry": 1.0,
+    "horizon_bars": 4,
+    "long_flat": True,
+}
+# Absorption fades a high-volume, low-range bar. Long/flat only takes the long fade.
+ABSORPTION_1M = {
+    "vol_window": 60,
+    "vol_z": 1.5,
+    "ret_z_max": 0.5,
+    "horizon_bars": 15,
+    "long_flat": True,
+}
+# Large print: prior-day 99th percentile of trade size. Continuation.
+LARGE_PRINT_1M = {
+    "quantile": 0.99,
+    "threshold": 0.05,
+    "horizon_bars": 15,
+    "long_flat": True,
+}
+
+# High equity put/call ratio (fear) -> long the underlying next session.
+EQUITY_PC = {"median_window": 60, "horizon_bars": 1, "long_flat": True}
+
+# 25-delta put IV minus 25-delta call IV. High skew -> long next session.
+SKEW_25D = {
+    "delta_lo": 0.20,
+    "delta_hi": 0.30,
+    "median_window": 20,
+    "horizon_bars": 1,
+    "long_flat": True,
+}
+
+# Dealer-gamma sign convention is documented in flow_signals.bs. Snapshot only
+# unless a history of open interest is present.
+GEX = {"rate": 0.04, "div_etf": 0.012, "div_single": 0.0, "multiplier": 100.0}
+
+# Paper states pretraining through June 2024 and a July 2024 test start.
+# Released-checkpoint identity with that cutoff is unconfirmed; see RESULTS.
+KRONOS = {
+    "model_id": "NeoQuasar/Kronos-small",
+    "tokenizer_id": "NeoQuasar/Kronos-Tokenizer-base",
+    "max_context": 512,
+    "lookback": 400,
+    "pred_len": 1,
+    "temperature": 1.0,
+    "top_p": 0.9,
+    "sample_count": 1,
+    "eval_start": "2024-07-01",
+    "horizon_bars": 1,
+    "long_flat": True,
+    "ma_window": 20,
+}
+
+# Kronos keep-or-drop rule (David, 2026-11-27 22:26 ET), frozen before any forecast is
+# scored. A decision rule, not an extra trial. The out-of-sample span is cut into
+# consecutive folds; on each test fold Kronos is compared with the baseline that had the
+# best net Sharpe on the previous fold (no hindsight choice). KEEP a symbol only if the
+# pooled test-fold Sharpe edge over that baseline is >= min_edge AND its block-bootstrap
+# lower bound (Bonferroni over the 4 symbols) is > 0. KEEP Kronos if any symbol passes,
+# else DROP it and build around it.
+KRONOS_KEEP = {
+    "n_folds": 4,
+    "slippage": "1x",
+    "crypto_venue": "kraken_pro",
+    "min_edge": 0.10,
+    "ci_level": 1.0 - 0.05 / 4,
+    "block": 5,
+    "reps": 2000,
+}
+
+# GEX rules (docs/GEX.md). Sign: dealers long calls, short puts (SqueezeMetrics 2017).
+# Phase A uses SqueezeMetrics daily SPX GEX as the prior-close regime; walls and the flip
+# need archived strike-level OI (Phase C) and are not available historically.
+GEX_RULES = {
+    "sign_convention": "standard",
+    "max_dte": 60,
+    "profile_grid_pct": 0.08,
+    "profile_step_pct": 0.001,
+    "wall_band_pct": 0.05,
+    "t_floor_minutes": 1.0,
+    "pct_window": 252,
+    "embargo_sessions": 5,
+    # S1: GEX percentile -> size multiplier on buy-and-hold SPY.
+    "s1_size_floor": 0.5,
+    # S2: +gamma and a weak first 30 minutes -> long at the next bar open.
+    "s2_entry_time": "10:00",
+    "s2_sigma_mult": 0.5,
+    "s2_sigma_window": 20,
+    "s2_exit_time": "15:55",
+    "s2_exit_time_half_day": "12:55",
+    "s2_stop_range_mult": 1.0,
+    "s2_hist_exit_hours": 2.0,
+    # S3: -gamma and up from the prior close at 15:30 -> long to 15:59.
+    "s3_entry_time": "15:30",
+    "s3_exit_time": "15:59",
+    # S4: 5-min close crosses above the flip on volume z > 1 (Phase C only).
+    "s4_volume_z": 1.0,
+    "s4_stop_atr_mult": 0.25,
+    "max_entries_per_day": 3,
+    "daily_loss_frac": 0.01,
+}
+
+# Confluence playbooks (docs/CONFLUENCE.md). Equal weights, count threshold, no fitting.
+CONFLUENCE = {
+    "bar_minutes": 5,
+    "orb_minutes": 30,
+    "mr_window": ("10:00", "15:00"),
+    "tr_window": ("10:00", "14:30"),
+    "mr_vwap_z": -1.0,
+    "mr_level_atr": 0.25,
+    "mr_rvol_max": 1.5,
+    "tr_rvol_min": 1.5,
+    "tr_cvd_z_min": 1.0,
+    "rvol_sessions": 20,
+    "cvd_minutes": 30,
+    "structure_minutes": 15,
+    "vwap_slope_bars": 6,
+    "k_grid": (4, 5),
+    "gates": ("gex", "nogate", "vix"),
+    "vix_gate_level": 20.0,
+    "mr_time_stop_minutes": 90,
+    "flat_by": "15:55",
+    "flat_by_half_day": "12:55",
+    "tr_target_r": 2.0,
+    "risk_per_trade_frac": 0.0025,
+    "max_entries_per_day": 2,
+    "daily_loss_frac": 0.01,
+    "weekly_loss_frac": 0.03,
+    "stop_extra_bp": 1.0,
+    "walk_forward_train_start": "2016-01-04",
+    "walk_forward_first_test": "2018-01-02",
+    "walk_forward_step_months": 6,
+    "walk_forward_end": "2025-11-28",
+    "holdout": ("2025-12-01", "2026-11-26"),
+}
+
+# Short SPY iron butterfly (docs/VRP.md). GEX S1 showed +gamma predicts calmer next days;
+# this asks whether selling premium only in +gamma regimes earns more than always selling.
+# Entry: first DoltHub chain date of each ISO week, at that date's close quotes (sell at
+# bid, buy at ask). Expiry: nearest listed with min_dte..max_dte calendar days. Short the
+# call and put at the listed strike nearest spot; long wings at the listed strikes nearest
+# ATM*(1 -/+ wing_pct), at least one strike away. Held to expiry, settled on SPY's raw
+# close on or before expiry; each in-the-money leg pays exit_cost per share to close.
+# Gates read the PRIOR session: gex_pct >= 0.5 (gex) or vix_pct <= 0.5 (vix); all = none.
+VRP_FLY = {
+    "min_dte": 7,
+    "max_dte": 45,
+    "wing_pct": 0.02,
+    "strike_band_pct": 0.10,
+    "commission_per_contract": 0.65,
+    "exit_cost_per_share": 0.02,
+    "multiplier": 100.0,
+    "capital": 10_000.0,
+    "gex_pct_min": 0.5,
+    "vix_pct_max": 0.5,
+    "holdout_fraction": 0.30,
+    "embargo_days": 45,
+    "first_day": "2019-02-09",
+    # Bars (holdout, 1x costs): Sharpe >= 0.5, CI low > 0, >= 40 trades; the gex gate must
+    # also beat vrp_fly_all by >= 0.3 Sharpe to count as GEX adding value.
+    "min_sharpe": 0.5,
+    "min_trades": 40,
+    "min_gate_edge": 0.3,
+}
+
+# Rules that are scored as alpha trials. GEX is attempted and counted, but a
+# snapshot with no forward path is not a pnl trial. Baselines are comparisons.
+SIGNAL_RULES = (
+    "of_imbalance_1m",
+    "of_cvd_1h",
+    "of_absorption_1m",
+    "of_large_print_1m",
+    "opt_equity_pc",
+    "opt_skew_25d",
+    "opt_gex",
+    "kronos_small_1d",
+)
+
+# Symbol applications declared before the run. Missing data drops a cell and
+# is reported; it is not replaced with a different symbol after the fact.
+PLANNED_TRIALS = (
+    ("of_imbalance_1m", "BTCUSDT"),
+    ("of_imbalance_1m", "ETHUSDT"),
+    ("of_cvd_1h", "BTCUSDT"),
+    ("of_cvd_1h", "ETHUSDT"),
+    ("of_absorption_1m", "BTCUSDT"),
+    ("of_absorption_1m", "ETHUSDT"),
+    ("of_large_print_1m", "BTCUSDT"),
+    ("of_large_print_1m", "ETHUSDT"),
+    ("opt_equity_pc", "SPY"),
+    ("opt_skew_25d", "SPY"),
+    ("opt_skew_25d", "QQQ"),
+    ("opt_skew_25d", "AAPL"),
+    ("opt_gex", "SPY"),
+    ("kronos_small_1d", "BTCUSDT"),
+    ("kronos_small_1d", "ETHUSDT"),
+    ("kronos_small_1d", "SPY"),
+    ("kronos_small_1d", "QQQ"),
+    # GEX workstream (docs/GEX.md), frozen 2026-11-27 before any GEX data was fetched.
+    ("gex_vol_filter", "SPY"),
+    ("gex_open_reversal", "SPY"),
+    ("gex_lasthalf_momentum", "SPY"),
+    ("gex_flip_cross", "SPY"),
+    # Confluence workstream (docs/CONFLUENCE.md): 2 playbooks x 2 thresholds x 3 gates.
+    *(
+        (f"conf_{pb}_k{k}_{gate}", "SPY")
+        for pb in ("mr", "tr")
+        for k in (4, 5)
+        for gate in ("gex", "nogate", "vix")
+    ),
+    # Volatility-premium workstream (docs/VRP.md), frozen 2026-11-27 before fetching chains.
+    ("vrp_fly_all", "SPY"),
+    ("vrp_fly_gex", "SPY"),
+    ("vrp_fly_vix", "SPY"),
+)
+
+
+def trial_count() -> int:
+    return len(PLANNED_TRIALS)

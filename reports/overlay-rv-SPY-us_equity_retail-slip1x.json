@@ -1,0 +1,78 @@
+{
+  "assumptions": {
+    "ann_factor": 252.0,
+    "baseline_buy_hold": {
+      "net_pnl": 5522.888838790528,
+      "sharpe": 0.695210620697341
+    },
+    "blocked": {
+      "gex_flip_cross": "BLOCKED: needs >= 120 sessions of archived OCC OI + IV",
+      "gex_lasthalf_momentum": "BLOCKED: needs SPY minute bars (Alpaca paper keys)",
+      "gex_open_reversal": "BLOCKED: needs SPY minute bars (Alpaca paper keys)"
+    },
+    "bootstrap_block": 5,
+    "bootstrap_seed": 38,
+    "cost_identity": "net_pnl = gross_pnl - fees - slippage_cost - spread_cost",
+    "cost_notes": "Zero commission. Half-spread assumption is 1 bp for SPY/QQQ and 2 bp for single names, charged versus the bar open treated as mid.",
+    "daily_loss_frac": 0.02,
+    "family": "gex",
+    "fee_rate": 0.0,
+    "fee_role": "commission_free",
+    "gex_source": "SqueezeMetrics DIX.csv daily SPX GEX (their method); value at close d sizes the position from the open of d+1",
+    "half_spread_rate": 0.0001,
+    "halted_days": 10,
+    "hit_rate": null,
+    "information_coefficient": null,
+    "kill_switch": false,
+    "long_flat": true,
+    "max_drawdown_sign": "positive_fraction_of_peak_equity",
+    "max_position": 1.0,
+    "mean_size": 0.6622070405161781,
+    "n_boot": 1000,
+    "n_days": 1171,
+    "n_strategies_tried": 33,
+    "net_pnl_ci_high": 7358.069436,
+    "net_pnl_ci_low": -514.560442,
+    "no_lookahead": true,
+    "overlay": "rv",
+    "params_fit_on": "none; constants in flow_signals.preregister.GEX_RULES",
+    "pnl_units": "dollars_on_fixed_notional",
+    "price_reference": "Yahoo SPY open with cash dividends (research-only)",
+    "research": true,
+    "sharpe_minus_buyhold": {
+      "ci_high": 0.28099320091699803,
+      "ci_low": -0.19253275466366804,
+      "point": 0.05064936235956674
+    },
+    "size_rule": "clip(1 - rv20_pct_252, 0.5, 1) (baseline)",
+    "slippage_multiplier": "1x",
+    "slippage_rate": 0.0001,
+    "spread_cost": 25.579365,
+    "starting_equity": 10000.0,
+    "symbol": "SPY",
+    "verdict": "holdout net is positive but the Sharpe interval includes zero or worse"
+  },
+  "data_window": {
+    "bar": "1d",
+    "end": "2026-11-25",
+    "start": "2022-03-29"
+  },
+  "fees": 0.0,
+  "gross_pnl": 3652.849093,
+  "max_drawdown": 0.133623,
+  "n_trades": 575,
+  "net_pnl": 3601.690363,
+  "run_id": "overlay-rv-SPY-us_equity_retail-slip1x",
+  "sharpe": {
+    "ci_high": 1.515593,
+    "ci_level": 0.95,
+    "ci_low": -0.105497,
+    "method": "circular_block_bootstrap",
+    "value": 0.744978
+  },
+  "slippage_cost": 25.579365,
+  "spread_cost": 25.579365,
+  "strategy": "overlay_rv",
+  "turnover": 0.021844,
+  "venue": "us_equity_retail"
+}
