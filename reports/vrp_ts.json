@@ -1,0 +1,161 @@
+{
+  "status": "OK",
+  "n_strategies_tried": 58,
+  "rule": {
+    "ts_max": 1.0,
+    "vix3m_file": "data/processed/vix3m_1d.parquet",
+    "min_dsr": 0.95
+  },
+  "holdout_start": "2024-10-21",
+  "gate_on_share": {
+    "holdout": 0.926,
+    "in_sample": 0.95,
+    "ts_and_vix_agree": 0.589
+  },
+  "in_sample": {
+    "all.1x": {
+      "trades": 242,
+      "net_pnl": -10184.56,
+      "sharpe": -1.089,
+      "ci": [
+        -2.19,
+        -0.024
+      ]
+    },
+    "vix.1x": {
+      "trades": 142,
+      "net_pnl": -2821.81,
+      "sharpe": -0.357,
+      "ci": [
+        -1.312,
+        0.628
+      ]
+    },
+    "ts.1x": {
+      "trades": 230,
+      "net_pnl": -9391.06,
+      "sharpe": -1.009,
+      "ci": [
+        -2.098,
+        0.037
+      ]
+    },
+    "all.2x": {
+      "trades": 242,
+      "net_pnl": -14035.61,
+      "sharpe": -1.492,
+      "ci": [
+        -2.61,
+        -0.422
+      ]
+    },
+    "vix.2x": {
+      "trades": 142,
+      "net_pnl": -4632.11,
+      "sharpe": -0.583,
+      "ci": [
+        -1.542,
+        0.401
+      ]
+    },
+    "ts.2x": {
+      "trades": 230,
+      "net_pnl": -12700.61,
+      "sharpe": -1.358,
+      "ci": [
+        -2.474,
+        -0.301
+      ]
+    },
+    "ts_minus_all": {
+      "point": 0.08006171372951609,
+      "ci_low": -0.024132852904793875,
+      "ci_high": 0.19312168763771498
+    },
+    "ts_minus_vix": {
+      "point": -0.6515635328616944,
+      "ci_low": -1.277550806973405,
+      "ci_high": -0.040516261235549154
+    }
+  },
+  "holdout": {
+    "all.1x": {
+      "trades": 108,
+      "net_pnl": 3676.69,
+      "sharpe": 0.541,
+      "ci": [
+        -0.955,
+        1.943
+      ]
+    },
+    "vix.1x": {
+      "trades": 49,
+      "net_pnl": 8501.89,
+      "sharpe": 1.648,
+      "ci": [
+        0.371,
+        2.917
+      ]
+    },
+    "ts.1x": {
+      "trades": 100,
+      "net_pnl": 3928.59,
+      "sharpe": 0.595,
+      "ci": [
+        -0.831,
+        1.952
+      ]
+    },
+    "all.2x": {
+      "trades": 108,
+      "net_pnl": 2011.89,
+      "sharpe": 0.295,
+      "ci": [
+        -1.251,
+        1.71
+      ]
+    },
+    "vix.2x": {
+      "trades": 49,
+      "net_pnl": 7887.79,
+      "sharpe": 1.54,
+      "ci": [
+        0.253,
+        2.836
+      ]
+    },
+    "ts.2x": {
+      "trades": 100,
+      "net_pnl": 2526.69,
+      "sharpe": 0.383,
+      "ci": [
+        -1.069,
+        1.758
+      ]
+    },
+    "ts_minus_all": {
+      "point": 0.053672520207901475,
+      "ci_low": -0.31896724886937466,
+      "ci_high": 0.37067808939620683
+    },
+    "ts_minus_vix": {
+      "point": -1.053832001716757,
+      "ci_low": -1.9840632233937157,
+      "ci_high": -0.20279556811822974
+    }
+  },
+  "dsr": 0.063,
+  "edge_vs_all_by_half": [
+    -0.061,
+    0.149
+  ],
+  "checks": {
+    "sharpe>=0.5": true,
+    "ci_low>0": false,
+    "trades>=40": true,
+    "beats_all_by_0.3": false,
+    "dsr>=0.95": false,
+    "both_halves>0": false
+  },
+  "verdict": "NO-GO"
+}
