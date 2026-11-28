@@ -36,7 +36,7 @@ SPY's real half-spread is about 0.2 bp, not the pre-registered 1 bp. This is a d
 
 ## Reproduce
 - Daily panels are committed. Rebuild them with `scripts/build_options_panels.py` and `scripts/build_gex_panels.py`.
-- Minute data: `python scripts/fetch_alpaca_bars.py`. This needs David's free Alpaca paper keys in `C:/Users/kaswa/dev/trading/.env.alpaca`; it reads market data only and sends no orders. The data is gitignored.
+- Minute data: `python scripts/fetch_alpaca_bars.py`. This needs David's free Alpaca paper keys in `C:/Users/kaswa/dev/trading/.env.alpaca` (set `ALPACA_ENV_FILE` to use another path); it reads market data only and sends no orders. The data is gitignored.
 - Kronos: `PYTHONPATH=src ../vendor/kronos-venv/Scripts/python.exe scripts/run_kronos.py ../vendor/Kronos` (separate CPU torch environment).
 - Daily OI archive: `python scripts/collect_gex_snapshot.py` (skips weekends and NYSE holidays). Registered as the Windows task "flow-signals OCC archive" (weekdays 08:30 local, via `scripts/run_occ_archive.ps1`, log in `logs/`), approved by David 2026-11-27. Free OCC source, no account.
 - VRP: chains come from `scripts/fetch_dolt_fly.py data/raw/vrp/spy_chains.csv` (DoltHub, free, no account); a frozen copy is committed at `data/processed/vrp_spy_chains.parquet`. `python -m flow_signals.studies.vrp` writes `reports/vrp.json` (verdicts, per-year P&L, DSR) and `reports/vrp_trades.csv`.

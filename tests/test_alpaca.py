@@ -43,6 +43,25 @@ def test_load_keys_reads_the_env_file_and_accepts_both_name_styles(
     assert load_keys(env).headers()["APCA-API-SECRET-KEY"] == "y"  # type: ignore[union-attr]
 
 
+def test_alpaca_env_file_variable_overrides_the_default_path(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    for name in (
+        "ALPACA_API_KEY_ID",
+        "ALPACA_API_SECRET_KEY",
+        "APCA_API_KEY_ID",
+        "APCA_API_SECRET_KEY",
+    ):
+        monkeypatch.delenv(name, raising=False)
+    env = tmp_path / "elsewhere.env"
+    env.write_text("ALPACA_API_KEY_ID=dummy-id\nALPACA_API_SECRET_KEY=dummy-secret\n")
+    monkeypatch.setenv("ALPACA_ENV_FILE", str(env))
+    keys = load_keys()
+    assert keys is not None and keys.headers()["APCA-API-KEY-ID"] == "dummy-id"
+    monkeypatch.setenv("ALPACA_ENV_FILE", str(tmp_path / "missing.env"))
+    assert load_keys() is None  # the override replaces the default path, it does not fall back
+
+
 def test_only_the_data_and_paper_hosts_are_allowed() -> None:
     assert guard_url("https://data.alpaca.markets/v2/stocks/SPY/bars")
     assert guard_url("https://paper-api.alpaca.markets/v2/account")
