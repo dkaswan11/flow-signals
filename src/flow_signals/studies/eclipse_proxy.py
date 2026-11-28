@@ -78,7 +78,8 @@ def _cell(sim: Any) -> dict[str, Any]:
     }
 
 
-def intraday(base: Path) -> dict[str, Any]:
+def build_prepared(base: Path) -> Any:
+    """SPY 1-min bars -> scored 5-min rows with the HA variant colours. Heavy: run once."""
     bars = pd.read_parquet(base / "spy_1m.parquet")
     vixy = (
         pd.read_parquet(base / "vixy_1m.parquet") if (base / "vixy_1m.parquet").exists() else None
@@ -90,6 +91,11 @@ def intraday(base: Path) -> dict[str, Any]:
         feats[f"{v}_green"] = green
     prepared = prepare(bars, feats, ctx)
     del bars, feats
+    return prepared
+
+
+def intraday(base: Path, prepared: Any = None) -> dict[str, Any]:
+    prepared = prepared if prepared is not None else build_prepared(base)
     sessions = [sd.session for sd in prepared.sessions]
     span = [
         s
