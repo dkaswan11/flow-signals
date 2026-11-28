@@ -1,7 +1,14 @@
 # EclipseCharts "neural net, 71% accuracy": what it is and how it was tested
 
-Frozen 2026-11-28, before any run. Trials `conf_tr_ha` and `ha_color_1d` (×4 symbols)
-take the pre-registered count to 41.
+Frozen 2026-11-28 11:05 ET, before any run. Smoothed and trend-filtered variants were
+added at 11:45 ET (Engineering Lead), still before any run. Three variants, each as a
+confluence filter (`conf_tr_<v>`) and as a daily rule on 4 symbols (`<v>_color_1d`), make
+15 trials. With the 2 meta-filter baselines the pre-registered count is 53.
+
+Variants (`preregister.ECLIPSE_PROXY`):
+- `ha`: plain Heikin-Ashi colour.
+- `sha`: smoothed HA. EMA(10) of open, high, low and close first, then HA.
+- `ha_trend`: plain HA green AND close above its 50-bar SMA.
 
 ## What it is (sources read 2026-11-28)
 - The X post (2026-11-27): "We're launching a powerful neural net, trained on 2.3M candles
@@ -23,10 +30,10 @@ All three are outside the hard limits. The model can't be recreated (inputs, tar
 training are undisclosed).
 
 ## What is tested instead
-1. `conf_tr_ha`: the confluence breakout playbook (no gate) with "5-min Heikin-Ashi bar is
+1. `conf_tr_<v>`: the confluence breakout playbook (no gate) with "5-min Heikin-Ashi bar is
    green" added as a mandatory filter. Same walk-forward, holdout, costs and bars as the
    confluence study, and it must beat the same playbook without the filter by ≥ 0.3 Sharpe.
-2. `ha_color_1d`: long the next daily bar when today's HA bar is green, on BTC, ETH, SPY and
+2. `<v>_color_1d`: long the next daily bar when today's (variant) HA bar is green, on BTC, ETH, SPY and
    QQQ. It must beat buy-and-hold Sharpe by ≥ 0.10 on the last 30%, after costs.
 3. Diagnostic (not a trial): for the same HA colour, the share of bars that "agree with the
    trend" (sign of a centered 20-bar MA slope, which uses future bars) next to the share
