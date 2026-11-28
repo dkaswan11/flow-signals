@@ -204,6 +204,24 @@ VRP_PAPER = {
     "ledger": "data/paper/vrp_ledger.csv",
 }
 
+# EclipseCharts proxy (docs/ECLIPSE.md), frozen 2026-11-28 before any run. Eclipse's
+# neural nets are closed and paywalled; its nHA card claims its colour "matched the trend
+# more often than Heikin Ashi's". So the public baseline it claims to beat, Heikin-Ashi
+# colour, is tested here. HA on each bar: ha_close = (o+h+l+c)/4, ha_open = mean of the
+# prior bar's ha_open and ha_close (seeded with (o+c)/2); green when ha_close > ha_open.
+# Everything is known at the bar's close.
+# conf_tr_ha: PB-TR with no gate, plus a mandatory filter that the 5-min HA bar is green.
+#   Same k grid, walk-forward k choice, holdout, costs and bars as CONFLUENCE; it must also
+#   beat conf_tr (no gate, no HA) by >= 0.3 Sharpe.
+# ha_color_1d: long the next daily bar when today's HA bar is green, else flat. Holdout =
+#   last 30% of each series; must beat buy-and-hold Sharpe by >= 0.1 after costs.
+ECLIPSE_PROXY = {
+    "min_gate_edge": 0.3,
+    "daily_holdout_fraction": 0.30,
+    "daily_min_edge_vs_bh": 0.10,
+    "trend_label_window": 20,  # diagnostic only: centered 20-bar MA slope (uses the future)
+}
+
 # Rules that are scored as alpha trials. GEX is attempted and counted, but a
 # snapshot with no forward path is not a pnl trial. Baselines are comparisons.
 SIGNAL_RULES = (
@@ -253,6 +271,12 @@ PLANNED_TRIALS = (
     ("vrp_fly_all", "SPY"),
     ("vrp_fly_gex", "SPY"),
     ("vrp_fly_vix", "SPY"),
+    # EclipseCharts proxy (docs/ECLIPSE.md), frozen 2026-11-28 before any run.
+    ("conf_tr_ha", "SPY"),
+    ("ha_color_1d", "BTCUSDT"),
+    ("ha_color_1d", "ETHUSDT"),
+    ("ha_color_1d", "SPY"),
+    ("ha_color_1d", "QQQ"),
 )
 
 
