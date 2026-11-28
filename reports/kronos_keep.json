@@ -1,0 +1,110 @@
+{
+  "verdict": "DROP",
+  "rule": {
+    "n_folds": 4,
+    "slippage": "1x",
+    "crypto_venue": "kraken_pro",
+    "min_edge": 0.1,
+    "ci_level": 0.9875,
+    "block": 5,
+    "reps": 2000
+  },
+  "symbols": [
+    {
+      "symbol": "BTCUSDT",
+      "venue": "kraken_pro",
+      "test_days": 659,
+      "opponents": [
+        "buy_hold",
+        "buy_hold",
+        "buy_hold"
+      ],
+      "kronos_sharpe": -4.304876570814918,
+      "opponent_sharpe": -0.3954768892817798,
+      "edge": {
+        "point": -3.9093996815331384,
+        "ci_low": -5.836657979969239,
+        "ci_high": -2.3242710174095067
+      },
+      "full_span_sharpe": {
+        "kronos": -3.7378680383421696,
+        "buy_hold": 0.17508558244754335,
+        "ma20_sign": -0.29305342414266844,
+        "last_return_sign": -5.001666044585698
+      },
+      "keep": false
+    },
+    {
+      "symbol": "ETHUSDT",
+      "venue": "kraken_pro",
+      "test_days": 659,
+      "opponents": [
+        "buy_hold",
+        "buy_hold",
+        "buy_hold"
+      ],
+      "kronos_sharpe": -2.2793938251647097,
+      "opponent_sharpe": -0.06861698208498775,
+      "edge": {
+        "point": -2.210776843079722,
+        "ci_low": -3.787259682434944,
+        "ci_high": -0.7032474167749053
+      },
+      "full_span_sharpe": {
+        "kronos": -2.1886103675039004,
+        "buy_hold": -0.10333381700314521,
+        "ma20_sign": -0.4103132417313164,
+        "last_return_sign": -3.6328139861223216
+      },
+      "keep": false
+    },
+    {
+      "symbol": "QQQ",
+      "venue": "us_equity_retail",
+      "test_days": 453,
+      "opponents": [
+        "buy_hold",
+        "ma20_sign",
+        "buy_hold"
+      ],
+      "kronos_sharpe": 0.46536234366896523,
+      "opponent_sharpe": 0.08569851940180429,
+      "edge": {
+        "point": 0.37966382426716094,
+        "ci_low": -1.4671278826372758,
+        "ci_high": 1.9885569232336646
+      },
+      "full_span_sharpe": {
+        "kronos": 0.5512275459071527,
+        "buy_hold": 0.6011382046548874,
+        "ma20_sign": 0.4154766969155457,
+        "last_return_sign": -0.5968193592476227
+      },
+      "keep": false
+    },
+    {
+      "symbol": "SPY",
+      "venue": "us_equity_retail",
+      "test_days": 453,
+      "opponents": [
+        "buy_hold",
+        "ma20_sign",
+        "buy_hold"
+      ],
+      "kronos_sharpe": 0.6214518041309458,
+      "opponent_sharpe": 0.34081027126313823,
+      "edge": {
+        "point": 0.2806415328678076,
+        "ci_low": -1.1443733601690733,
+        "ci_high": 1.5462876762983357
+      },
+      "full_span_sharpe": {
+        "kronos": 0.4328520542463923,
+        "buy_hold": 0.775433119575524,
+        "ma20_sign": 0.4041883183653606,
+        "last_return_sign": -0.45172808314653135
+      },
+      "keep": false
+    }
+  ]
+}
