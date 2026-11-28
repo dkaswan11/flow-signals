@@ -189,6 +189,21 @@ VRP_FLY = {
     "min_gate_edge": 0.3,
 }
 
+# Forward paper test of vrp_fly_vix (docs/VRP.md), frozen 2026-11-27 before any forward
+# quote was logged. Not a new trial: the same rule, run forward on fresh data. DoltHub only
+# lists expiries 10-18 days out (median 14), so the backtest traded two-week flies; Yahoo
+# lists every weekly, so the paper test picks the expiry nearest target_dte inside dte_range
+# to trade the same tenor. Entry after the close on the first NYSE session of each ISO week;
+# no broker, no orders: a local ledger. Verdict after min_trades gated entries: KEEP only if
+# the gated mean P&L per trade at 1x is > 0 and its one-sided 95% t lower bound is > 0.
+VRP_PAPER = {
+    "target_dte": 14,
+    "dte_range": (10, 18),
+    "vix_window": 252,
+    "min_trades": 26,
+    "ledger": "data/paper/vrp_ledger.csv",
+}
+
 # Rules that are scored as alpha trials. GEX is attempted and counted, but a
 # snapshot with no forward path is not a pnl trial. Baselines are comparisons.
 SIGNAL_RULES = (
