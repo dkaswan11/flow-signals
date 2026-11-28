@@ -283,6 +283,25 @@ CALENDAR_TOM = {
     "min_dsr": 0.95,
 }
 
+# Pre-FOMC drift (docs/CALENDAR.md), frozen 2026-11-28 14:35 ET, before the FOMC dates
+# were fetched and before any run. Lucca & Moench (2015, JF; sample 1994 - 2011-03): stocks
+# rise in the 24h before scheduled FOMC announcements. The daily version holds the
+# close-to-close total return of each scheduled announcement day (buy at the prior close,
+# sell at the announcement-day close, MOC). Scheduled meetings only, from federalreserve.gov
+# (scripts/fetch_fomc.py); conference calls, notation votes and unscheduled meetings are
+# excluded. Same engine, costs, benchmark and five GO conditions as CALENDAR_TOM.
+# Holdout = post-sample, 2011-04-01 onward; 2000 - 2011-03 is context only.
+CALENDAR_FOMC = {
+    "symbols": ("SPY", "QQQ"),
+    "holdout_start": "2011-04-01",
+    "dates_file": "data/processed/fomc_dates.csv",
+    "min_edge_vs_bh": 0.10,
+    "ci_level": 0.95,
+    "block": 5,
+    "reps": 2000,
+    "min_dsr": 0.95,
+}
+
 # Rules that are scored as alpha trials. GEX is attempted and counted, but a
 # snapshot with no forward path is not a pnl trial. Baselines are comparisons.
 SIGNAL_RULES = (
@@ -347,6 +366,9 @@ PLANNED_TRIALS = (
     # Calendar anomalies (docs/CALENDAR.md), frozen 2026-11-28 14:10 ET before any run.
     ("tom_1d", "SPY"),
     ("tom_1d", "QQQ"),
+    # Pre-FOMC drift, frozen 2026-11-28 14:35 ET before the dates were fetched.
+    ("fomc_1d", "SPY"),
+    ("fomc_1d", "QQQ"),
 )
 
 
