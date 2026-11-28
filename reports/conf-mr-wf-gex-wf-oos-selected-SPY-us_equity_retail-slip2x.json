@@ -1,0 +1,209 @@
+{
+  "assumptions": {
+    "ann_factor": 252.0,
+    "baseline_buy_hold": {
+      "net_pnl": 11852.955151431037,
+      "sharpe": 0.8011171989094666
+    },
+    "bootstrap_block": 5,
+    "bootstrap_seed": 38,
+    "by_year": {
+      "pnl": {
+        "2018": -1000.322322,
+        "2019": -801.614392,
+        "2020": -695.428622,
+        "2021": -656.299283,
+        "2022": -541.618639,
+        "2023": -543.455155,
+        "2024": -587.591763,
+        "2025": -339.912441
+      },
+      "share_of_total": {
+        "2018": 0.19362666380387616,
+        "2019": 0.15516390764229962,
+        "2020": 0.13461013618726123,
+        "2021": 0.1270360940369422,
+        "2022": 0.10483801846625401,
+        "2023": 0.1051935023048602,
+        "2024": 0.11373677283727801,
+        "2025": 0.06579490472122862
+      }
+    },
+    "cost_identity": "net_pnl = gross_pnl - fees - slippage_cost - spread_cost",
+    "cost_notes": "Zero commission. Half-spread assumption is 1 bp for SPY/QQQ and 2 bp for single names, charged versus the bar open treated as mid.",
+    "daily_loss_frac": 0.01,
+    "data_notes": {},
+    "dsr": {
+      "dsr": 0.0,
+      "kurtosis": 5.9458039107472,
+      "n": 1989,
+      "n_trials": 12,
+      "skew": -1.0904144110057954,
+      "sr": -0.5220746860944994,
+      "var_trial_sr": 0.08990175193203628
+    },
+    "family": "confluence",
+    "fee_rate": 0.0,
+    "fee_role": "commission_free",
+    "half_spread_rate": 0.0001,
+    "halted_days": 0,
+    "hit_rate": null,
+    "information_coefficient": null,
+    "kill_switch": false,
+    "long_flat": true,
+    "max_drawdown_sign": "positive_fraction_of_peak_equity",
+    "max_position": 1.0,
+    "n_boot": 1000,
+    "n_confluence_configs": 12,
+    "n_days": 1989,
+    "n_strategies_tried": 33,
+    "n_trades_unit": "round trips",
+    "net_pnl_ci_high": -4739.738995,
+    "net_pnl_ci_low": -5619.50764,
+    "no_lookahead": true,
+    "params_fit_on": "k only, from preregister k_grid, per anchored train window by net Sharpe at 1x costs; every other constant frozen in preregister.CONFLUENCE",
+    "pbo": {
+      "configs": [
+        "conf_mr_k4_gex",
+        "conf_mr_k4_nogate",
+        "conf_mr_k4_vix",
+        "conf_mr_k5_gex",
+        "conf_mr_k5_nogate",
+        "conf_mr_k5_vix",
+        "conf_tr_k4_gex",
+        "conf_tr_k4_nogate",
+        "conf_tr_k4_vix",
+        "conf_tr_k5_gex",
+        "conf_tr_k5_nogate",
+        "conf_tr_k5_vix"
+      ],
+      "n_combinations": 12870,
+      "n_splits": 16,
+      "pbo": 0.0
+    },
+    "pnl_units": "dollars_on_fixed_notional",
+    "random_entries": {
+      "mean_net": -4517.313459663101,
+      "n_draws": 1000,
+      "p05": -4862.74190495971,
+      "p95": -4158.1761817930355,
+      "p_value": 1.0,
+      "seed": 38
+    },
+    "research": true,
+    "sizing": "risk_per_trade_frac x equity x size multiplier / stop distance, cap 1x",
+    "slippage_multiplier": "2x",
+    "slippage_rate": 0.0002,
+    "split": "wf_oos_selected",
+    "spread_cost": 1518.463332,
+    "starting_equity": 10000.0,
+    "symbol": "SPY",
+    "timing": "decide at a 5-min close, fill at the next 1-min open; stops and targets on the 1-min path, stop first on a same-minute tie at stop - stop_extra_bp",
+    "verdict": "no profit after costs walk-forward out-of-sample",
+    "walk_forward_blocks": [
+      {
+        "k": 5,
+        "test_end": "2018-06-29",
+        "test_start": "2018-01-02"
+      },
+      {
+        "k": 5,
+        "test_end": "2018-12-31",
+        "test_start": "2018-07-02"
+      },
+      {
+        "k": 5,
+        "test_end": "2019-07-01",
+        "test_start": "2019-01-02"
+      },
+      {
+        "k": 5,
+        "test_end": "2019-12-31",
+        "test_start": "2019-07-02"
+      },
+      {
+        "k": 5,
+        "test_end": "2020-07-01",
+        "test_start": "2020-01-02"
+      },
+      {
+        "k": 5,
+        "test_end": "2020-12-31",
+        "test_start": "2020-07-02"
+      },
+      {
+        "k": 5,
+        "test_end": "2021-07-01",
+        "test_start": "2021-01-02"
+      },
+      {
+        "k": 5,
+        "test_end": "2021-12-31",
+        "test_start": "2021-07-02"
+      },
+      {
+        "k": 5,
+        "test_end": "2022-07-01",
+        "test_start": "2022-01-02"
+      },
+      {
+        "k": 5,
+        "test_end": "2022-12-30",
+        "test_start": "2022-07-02"
+      },
+      {
+        "k": 5,
+        "test_end": "2023-06-30",
+        "test_start": "2023-01-02"
+      },
+      {
+        "k": 5,
+        "test_end": "2023-12-29",
+        "test_start": "2023-07-02"
+      },
+      {
+        "k": 5,
+        "test_end": "2024-07-01",
+        "test_start": "2024-01-02"
+      },
+      {
+        "k": 5,
+        "test_end": "2024-12-31",
+        "test_start": "2024-07-02"
+      },
+      {
+        "k": 5,
+        "test_end": "2025-07-01",
+        "test_start": "2025-01-02"
+      },
+      {
+        "k": 5,
+        "test_end": "2025-11-28",
+        "test_start": "2025-07-02"
+      }
+    ]
+  },
+  "data_window": {
+    "bar": "1m",
+    "end": "2025-11-28",
+    "start": "2018-01-02"
+  },
+  "fees": 0.0,
+  "gross_pnl": -610.852621,
+  "max_drawdown": 0.516624,
+  "n_trades": 1946,
+  "net_pnl": -5166.242617,
+  "run_id": "conf-mr-wf-gex-wf-oos-selected-SPY-us_equity_retail-slip2x",
+  "sharpe": {
+    "ci_high": -7.65099,
+    "ci_level": 0.95,
+    "ci_low": -8.861667,
+    "method": "circular_block_bootstrap",
+    "value": -8.287679
+  },
+  "slippage_cost": 3036.926664,
+  "spread_cost": 1518.463332,
+  "strategy": "conf_mr_wf_gex",
+  "turnover": 0.763431,
+  "venue": "us_equity_retail"
+}
