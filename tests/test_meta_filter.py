@@ -36,7 +36,7 @@ def test_features_are_point_in_time_and_nan_safe() -> None:
     x = features_of(row, {"gex_pct": 0.8})
     assert len(x) == len(FEATURES) and np.isfinite(x).all()
     assert x[0] == 1.0 and x[FEATURES.index("atr_frac")] == 0.002
-    assert x[FEATURES.index("vix_pct")] == 0.5  # missing context -> neutral 0.5, never a future value
+    assert x[FEATURES.index("vix_pct")] == 0.5  # missing context -> neutral, never a future value
 
 
 def test_filtered_playbook_skips_low_probability_candidates() -> None:
