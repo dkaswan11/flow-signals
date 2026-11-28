@@ -17,8 +17,8 @@ Frozen 2026-11-28 14:10 ET, before any run on these rules.
   - `backtest.simulate` with total-return closes as the execution prices, i.e. MOC fills.
   - The target is shifted so each position covers exactly the intended close-to-close
     days.
-  - Costs: `costs.us_equity` at 1x (1 bp half-spread + 1 bp slippage per side), with 2x
-    reported.
+  - Costs: `costs.us_equity` at 1x (1 bp half-spread + 1 bp slippage per side). "2x" is the
+    project's usual 2x slippage, so 3 bp per side.
 - **Benchmark.** Buy-and-hold on the same engine and days.
 - **Holdout.** 2009-01-01 → the last bar. Every day of it is after publication.
   2000–2008 is shown for context only, since the paper's sample already covered it.
