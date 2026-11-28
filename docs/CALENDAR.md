@@ -1,7 +1,7 @@
 # Calendar anomalies
 
 Plan: `../NEXT_RESEARCH.md` (trading folder). Parameters: `preregister.CALENDAR_TOM`.
-Frozen 2026-11-28 14:10 ET, before any run on these rules.
+Frozen 2026-11-28 14:03 ET (ToM, bba2419) and 14:09 ET (FOMC, 33c3329), before any run.
 
 ## Turn of the month (`tom_1d`, SPY and QQQ)
 - **Claim.** US stocks earn most of their return over the last trading day of a month and
@@ -32,7 +32,7 @@ Frozen 2026-11-28 14:10 ET, before any run on these rules.
 - **A GO is still only a candidate.** It would go to forward paper logging next to the VRP
   fly.
 
-## Turn of the month: results (run 2026-11-28 14:20 ET, `reports/calendar.json`)
+## Turn of the month: results (run 2026-11-28 14:07 ET, `reports/calendar.json`)
 **NO-GO on both symbols. Every one of the five conditions fails.**
 
 | Holdout 2009-01 → 2026-11 | SPY | QQQ |
@@ -73,7 +73,7 @@ Frozen 2026-11-28 14:10 ET, before any run on these rules.
 - **Holdout.** 2011-04-01 → the last bar, i.e. after the paper's sample. 2000 to 2011-03 is
   context only.
 
-## Pre-FOMC drift: results (run 2026-11-28 14:45 ET, `reports/calendar.json`)
+## Pre-FOMC drift: results (run 2026-11-28 14:12 ET, `reports/calendar.json`)
 **NO-GO on both symbols. Every condition fails.**
 
 | Holdout 2011-04 → 2026-11 | SPY | QQQ |

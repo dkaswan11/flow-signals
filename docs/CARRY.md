@@ -1,6 +1,6 @@
 # Crypto funding carry (`carry_1d`, BTC and ETH)
 
-Plan: `../NEXT_RESEARCH.md` #4. Parameters: `preregister.CARRY`, frozen 2026-11-28 15:35 ET
+Plan: `../NEXT_RESEARCH.md` #4. Parameters: `preregister.CARRY`, frozen 2026-11-28 14:20 ET
 (commit 2556828), before any data for this test was fetched. Paper only: no account, no
 orders.
 

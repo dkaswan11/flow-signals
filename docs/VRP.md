@@ -60,7 +60,7 @@ step is a forward test of the unchanged rule. No broker and no orders: a local l
 - The frozen KEEP test treats weekly trades as independent, but 14-day holds overlap, so
   it is optimistic compared with the backtest's block bootstrap. Read a KEEP with that in mind.
 
-## Term-structure gate (`vrp_fly_ts`), frozen 2026-11-28 15:05 ET, run once 15:20 ET
+## Term-structure gate (`vrp_fly_ts`), frozen 2026-11-28 14:16 ET (9e00755), run once 14:18 ET
 - **Rule.**
   - The same book, holdout split, weekly series and costs as `vrp_fly_*` (`studies/vrp.py`
     unchanged).

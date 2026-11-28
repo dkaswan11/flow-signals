@@ -258,7 +258,7 @@ META_FILTER = {
     "min_dsr": 0.95,
 }
 
-# Turn of the month (docs/CALENDAR.md), frozen 2026-11-28 14:10 ET before any run.
+# Turn of the month (docs/CALENDAR.md), frozen 2026-11-28 14:03 ET before any run.
 # Window from McConnell & Xu (2008, sample 1926-2005): the last trading day of a month
 # through the third trading day of the next (days -1, +1, +2, +3). Long-flat, total-return
 # close-to-close: buy at the close of day -2, sell at the close of day +3 (MOC). The
@@ -283,7 +283,7 @@ CALENDAR_TOM = {
     "min_dsr": 0.95,
 }
 
-# Pre-FOMC drift (docs/CALENDAR.md), frozen 2026-11-28 14:35 ET, before the FOMC dates
+# Pre-FOMC drift (docs/CALENDAR.md), frozen 2026-11-28 14:09 ET, before the FOMC dates
 # were fetched and before any run. Lucca & Moench (2015, JF; sample 1994 - 2011-03): stocks
 # rise in the 24h before scheduled FOMC announcements. The daily version holds the
 # close-to-close total return of each scheduled announcement day (buy at the prior close,
@@ -302,7 +302,7 @@ CALENDAR_FOMC = {
     "min_dsr": 0.95,
 }
 
-# VRP fly, term-structure gate (docs/VRP.md, ../NEXT_RESEARCH.md #3), frozen 2026-11-28 15:05
+# VRP fly, term-structure gate (docs/VRP.md, ../NEXT_RESEARCH.md #3), frozen 2026-11-28 14:16
 # ET before VIX3M history was fetched or any run. Same book, split, weekly series and
 # costs as VRP_FLY. Only the gate is new: trade when the PRIOR session's VIX close /
 # VIX3M close < ts_max (contango, a calm regime). VIX3M is CBOE's public daily history.
@@ -319,7 +319,7 @@ VRP_FLY_TS = {
     "min_dsr": 0.95,
 }
 
-# Crypto funding carry (docs/CARRY.md, ../NEXT_RESEARCH.md #4), frozen 2026-11-28 15:35
+# Crypto funding carry (docs/CARRY.md, ../NEXT_RESEARCH.md #4), frozen 2026-11-28 14:20
 # ET, before any funding, perp or spot data for this test was fetched.
 # Position: long $10k spot + short $10k USD-M perp (delta-neutral) or flat. Decided at each
 # 00:00 UTC daily close from funding already paid:
@@ -415,15 +415,15 @@ PLANNED_TRIALS = (
     # AI decision layer baseline (docs/AI_DECISION_LAYER.md), frozen 2026-11-28 11:41 ET.
     ("meta_logit_tr", "SPY"),
     ("meta_gbm_tr", "SPY"),
-    # Calendar anomalies (docs/CALENDAR.md), frozen 2026-11-28 14:10 ET before any run.
+    # Calendar anomalies (docs/CALENDAR.md), frozen 2026-11-28 14:03 ET before any run.
     ("tom_1d", "SPY"),
     ("tom_1d", "QQQ"),
-    # Pre-FOMC drift, frozen 2026-11-28 14:35 ET before the dates were fetched.
+    # Pre-FOMC drift, frozen 2026-11-28 14:09 ET before the dates were fetched.
     ("fomc_1d", "SPY"),
     ("fomc_1d", "QQQ"),
-    # VRP fly term-structure gate, frozen 2026-11-28 15:05 ET before VIX3M was fetched.
+    # VRP fly term-structure gate, frozen 2026-11-28 14:16 ET before VIX3M was fetched.
     ("vrp_fly_ts", "SPY"),
-    # Crypto funding carry, frozen 2026-11-28 15:35 ET before its data was fetched.
+    # Crypto funding carry, frozen 2026-11-28 14:20 ET before its data was fetched.
     ("carry_1d", "BTCUSDT"),
     ("carry_1d", "ETHUSDT"),
 )
