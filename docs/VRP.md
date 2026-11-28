@@ -37,3 +37,16 @@ vol forecast is to sell options when the forecast is calm. This asks whether tha
 - The table's strike ladder is sparse (about $10 apart near the money in 2024), so the
   "2%" wing is approximate.
 - Early assignment and pin risk are ignored; SPY options are American.
+
+## Forward paper test (frozen 2026-11-27, before any forward quote was logged)
+`vrp_fly_vix` passed the holdout bar but not deflation or stability checks, so the next
+step is a forward test of the unchanged rule. No broker and no orders: a local ledger.
+- `scripts/paper_vrp.py`, run after 16:15 ET. On the first NYSE session of each ISO week it
+  logs the fly from Yahoo's closing quotes (free, research-only), gate on or off. Every run
+  settles expired rows on SPY's close. Ledger: `data/paper/vrp_ledger.csv`.
+- Tenor: the backtest's DoltHub table only lists expiries 10–18 days out (median 14), so
+  the paper test takes the expiry nearest 14 days within 10–18 (`VRP_PAPER`). Taking
+  Yahoo's nearest weekly (7 days) would test a different trade.
+- Verdict after 26 settled gated trades (about a year at the backtest's gate-on rate):
+  KEEP only if the mean 1× P&L per trade is > 0 and its one-sided 95% t lower bound > 0.
+- Runs as the Windows task "flow-signals VRP paper ledger" (weekdays 16:20 via `scripts/run_paper_vrp.ps1`; no-op except on entry days), approved by David 2026-11-27.
