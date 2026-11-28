@@ -302,6 +302,23 @@ CALENDAR_FOMC = {
     "min_dsr": 0.95,
 }
 
+# VRP fly, term-structure gate (docs/VRP.md, ../NEXT_RESEARCH.md #3), frozen 2026-11-28 15:05
+# ET before VIX3M history was fetched or any run. Same book, split, weekly series and
+# costs as VRP_FLY. Only the gate is new: trade when the PRIOR session's VIX close /
+# VIX3M close < ts_max (contango, a calm regime). VIX3M is CBOE's public daily history.
+# GO needs all of:
+#   - the VRP_FLY bar on the holdout (Sharpe >= 0.5, CI low > 0, >= 40 trades);
+#   - beats the ungated fly by >= 0.3 (paired, weekly);
+#   - DSR >= 0.95 over trial_count();
+#   - the paired edge vs ungated > 0 in both halves of the holdout.
+# The VIX-level gate is reported alongside but is not the benchmark: it was chosen
+# after its holdout was seen, so beating it is not required.
+VRP_FLY_TS = {
+    "ts_max": 1.0,
+    "vix3m_file": "data/processed/vix3m_1d.parquet",
+    "min_dsr": 0.95,
+}
+
 # Rules that are scored as alpha trials. GEX is attempted and counted, but a
 # snapshot with no forward path is not a pnl trial. Baselines are comparisons.
 SIGNAL_RULES = (
@@ -369,6 +386,8 @@ PLANNED_TRIALS = (
     # Pre-FOMC drift, frozen 2026-11-28 14:35 ET before the dates were fetched.
     ("fomc_1d", "SPY"),
     ("fomc_1d", "QQQ"),
+    # VRP fly term-structure gate, frozen 2026-11-28 15:05 ET before VIX3M was fetched.
+    ("vrp_fly_ts", "SPY"),
 )
 
 
