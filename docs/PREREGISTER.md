@@ -30,3 +30,14 @@ Constants: `flow_signals.preregister_adr` (own module so this branch, off main, 
 - **GO, per symbol, primary variant, lowcost, full sample.** All must hold: at least 200 trades; net Sharpe at least 1.0 (365-day); the 95% block-bootstrap CI of mean daily net return excludes 0; both halves positive; DSR at least 0.95 over 72 trials; beats the naive fade; net positive at 2x slippage. **KEEP** needs GO on both symbols and a net-positive us_retail result. **KEEP-AS-FILTER** applies if the standalone rule fails but the SPY confluence trial passes. **DROP** otherwise.
 - **Confluence trial.** PB-MR plus a 7th item, an `adr_2sd_tv` long on SPY 1-minute bars inside the 5-minute decision bar. Ungated; k in {4, 5}, picked by the existing walk-forward; holdout 2025-12-01..2026-11-26 run once. This adds 2 trials.
 - **Reported slices, not trials.** By year, by session block, 1SD vs 2SD setups, and the author's likely design window (2026-05..2026-10).
+
+## Axum ADD port (frozen 2026-12-01, before any ADD signal or backtest was computed)
+
+Constants: `flow_signals.preregister_add`. Source: Oncha1nd's open-source Pine script "Axum ADD — 1D + 2D Auction Sweep", v4.0, the latest public version (`research/oncha1nd/ADD_SecondaryDelta_v4.0.pine` in the trading folder; version history in `ADD_DIFF_NOTES.md`). Disclosure: the Binance data is the ADR study's, already on disk, and ADR's DROP was known.
+
+- **Method.** The ADR test's, unchanged: the same data, splits, costs, trade engine, naive-fade baseline, the 7 GO checks, DSR and the SPY confluence trial. Only the indicator and its levels differ.
+- **Parameters.** v4.0 input defaults: ±1 and ±2 SD on (2 SD takes priority), 50-bar percentiles (volume 95th, |delta| 90th), weakness 0.90, 60-bar primary expiry, sweep within 30 bars of the secondary bar by at least 1 tick, confirmation within 10 bars of the first sweep on a separate candle that closes back beyond the reference with a directional body, opposing delta not required, stop 1 tick beyond the deepest sweep extreme, target 2R, one trade at a time (the script's own TP/SL tracking blocks new setups), CVD off, session 00:00–16:00 America/Los_Angeles.
+- **Variants.** `add_v4_tv` (primary), `add_v4_taker` (Binance taker delta), `add_2sd_tv` (2 SD only, which is the v3.0 logic), each on BTCUSDT and ETHUSDT. With 2 confluence trials that makes 8 trials, for 85 program-wide.
+- **Trade.** Enter at the next open after the confirmation bar. Stop and target are the script's fixed levels. Stop first if both are touched in one bar. Time exit at the first bar out of session or on a new UTC day.
+- **Verdict.** As for ADR: KEEP, KEEP-AS-FILTER or DROP.
+- **Forward paper test.** Runs whatever the verdict, as decided in advance: the primary variant, daily, BTC and ETH, lowcost costs, `scripts/paper_add.py` → `data/paper/add_ledger.csv`.

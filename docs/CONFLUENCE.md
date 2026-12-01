@@ -51,3 +51,13 @@ Result:
 - Holdout Sharpe −7.08 vs −7.30. It is still negative, so it fails the bar.
 
 It is not added to the framework. Details: docs/ADR.md.
+
+## Candidate item tested: ADD v4.0 (2026-12-01, DROP)
+`add_long`: an Axum ADD v4.0 long (sweep and reclaim of the secondary-delta low; author defaults; candle-signed delta) confirmed on SPY 1-minute bars inside the 5-minute decision bar. It is added as a 7th equal-weight PB-MR item, ungated, with k in {4, 5}. Code: `studies/add_confluence.py`; frozen in `preregister_add.CONFLUENCE_ADD`.
+
+Result:
+- Fires on 3,229 of 213,075 decision bars.
+- Walk-forward Sharpe −7.08 vs −6.92 without the item.
+- Holdout Sharpe −7.53 vs −7.30. It fails the bar.
+
+It is not added to the framework. Details: docs/ADR.md.
