@@ -83,3 +83,7 @@ Constants and full definitions are in `flow_signals.preregister_add_variants`. T
 - holdout Sharpe > 0, and positive at 2× slippage.
 
 **Forward test.** The top 2 variants go into the ADD paper ledger whatever the verdict.
+
+## Exits round (frozen 2026-12-01 17:07 ET, before any config was computed)
+
+Constants: `flow_signals.preregister_exits`. Entries are each base strategy's frozen rule (ADD v4.0, ADR V7, weekly crypto TSMOM, SPY PB-TR k=5 + weekly trend). Exits: 25 configs. 20 brackets (k × ATR14 stop, k ∈ {0.5, 1, 1.5, 2, 3}, target R ∈ {1, 2, 3, 4}), 3 chandelier trails (k ∈ {1, 2, 3}) and 2 time stops (8 or 32 bars, with a 3 ATR stop); all exit at 200 bars at the latest. Crypto timeframes are 15m, 1h and 4h, at two fee tiers: taker (0.05% + 1 + 1 bp) and maker-entry (0.02%, filled only on a trade-through within 3 bars). That's 475 configs, for **580 trials** program-wide. Walk-forward picks the best train Sharpe each 6 months from 2022, or stays flat if none is positive. The holdout, 2025-11 to 2026-10, is one shot for these configs; the fresh month 2026-11 is reported for the pick. GO: walk-forward Sharpe ≥ 1 with its CI above 0, DSR ≥ 0.95, ≥ 200 trades, and a positive holdout at 2× slippage. Strictness study: DSR at bars 0.80, 0.90 and 0.95, with 200 sign-flip nulls.
