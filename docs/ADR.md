@@ -1,6 +1,6 @@
 # Oncha1nd's ADR V7 and ADD: ports and out-of-sample tests
 
-**Both are DROP.** Neither has an edge before costs, so neither survives fees. Each failed its standalone GO bar on BTC and ETH and its SPY confluence trial.
+**Both are DROP, and so is every one of 8 pre-registered ADD variants** (higher timeframes, wider stops, maker entries, context gates). Neither script has an edge before costs, so none survives fees. Each failed its standalone GO bar on BTC and ETH and its SPY confluence trial.
 
 ADD is the author's newer script, tested with the same frozen method as ADR: the same data, splits, costs, engine, baseline, GO checks, DSR and confluence trial.
 
@@ -32,6 +32,48 @@ Reading the table:
 - **Costs.** ADD's gross result is about zero (both 95% intervals span 0). Its stops are about half as far as ADR's (17–23 bp), and a round trip costs about 14 bp at the cheapest venue. So costs take nearly a whole R on every trade, and the net Sharpe is worse than ADR's even though the gross result is better.
 - **The naive fade.** ADD "beats" the naive ±2SD fade only by trading a third as often into the same costs.
 - **Cumulative loss.** Because results are not compounded (1× notional per trade), the cumulative net loss exceeds 100% of notional (BTC −1,535%, ETH −1,351%). The max-drawdown field in `reports/add.json` is therefore not meaningful.
+
+## ADD improvement round: 8 variants (2026-12-01, DROP)
+
+**Why this round.** David asked for iteration rather than one test. The diagnosis was that fees kill ADD: its stops sit 17–23 bp away against a ~14 bp round trip, and it is flat before costs. So the variants attack that cost-to-stop ratio, and the remaining slots go to context gates.
+
+**How it was run.**
+- **Frozen first.** `src/flow_signals/preregister_add_variants.py` (commit 0ce108e, 11:24 ET) was frozen before any variant was computed. Code is in 123c3fd, run once with `python -m flow_signals.studies.add_variants`, writing `reports/add_variants.json`.
+- **One change each.** Every variant changes one thing versus plain ADD v4.0 and is scored as a pooled 50/50 BTC/ETH book. 8 trials, 104 program-wide.
+- **Walk-forward.** Anchored, on 2020-01 → 2025-10, picking the best train Sharpe per 6-month block from 2022, or staying flat if that Sharpe ≤ 0.
+- **Holdout.** 2025-11 → 2026-10, scored once.
+- **Costs.** lowcost (0.05% taker + 2 bp per side). The maker variant pays 0.02% on its maker legs.
+
+| Variant (one change vs plain ADD) | Pooled net Sharpe, 2020-01..2025-10 | Gross bp/trade BTC / ETH | Net bp/trade BTC / ETH | Median stop BTC / ETH | Trades BTC / ETH | Holdout net Sharpe |
+| --- | --- | --- | --- | --- | --- | --- |
+| plain ADD v4.0 (reference, not a trial) | −12.17 | −0.4 / +0.4 | −14.1 / −13.3 | 18 / 24 bp | 9,230 / 8,933 | −14.21 |
+| (a) 5-minute bars | −3.28 | +1.6 / +0.4 | −12.2 / −13.4 | 41 / 53 bp | 2,274 / 2,097 | −4.69 |
+| (a) 15-minute bars | −1.44 | +0.3 / +3.3 | −13.5 / −10.4 | 69 / 88 bp | 1,072 / 1,055 | −2.59 |
+| (b) stop ≥ 4× round trip (56 bp) | −7.66 | −1.8 / −2.1 | −15.6 / −15.8 | 56 / 56 bp | 6,445 / 7,183 | −5.35 |
+| (c) maker entries, trade-through fills, maker target | −7.27 | −1.0 / −0.4 | −8.4 / −7.9 | 18 / 24 bp | 8,925 / 8,620 | −7.96 |
+| (d) weekly trend + daily breakout gate | −2.96 | +0.2 / +1.9 | −13.5 / −11.8 | 19 / 27 bp | 1,030 / 1,017 | −4.24 |
+| sweep of the prior day's low/high, made mechanical | −0.96 | −3.6 / +13.5 | −17.3 / −0.2 | 28 / 42 bp | 329 / 270 | −3.27 |
+| balance-day regime | −12.17 | −0.4 / +0.4 | −14.1 / −13.3 | 18 / 24 bp | 9,228 / 8,931 | −14.21 |
+| funding positioning gate | −8.95 | −0.2 / +0.4 | −13.9 / −13.3 | 17 / 23 bp | 5,227 / 5,373 | −9.00 |
+
+**Outcome.**
+- **Walk-forward: flat throughout.** Every train window's best variant had a negative Sharpe (−0.71 to −0.94), so the rule stayed flat in all 8 blocks.
+- **Holdout pick: none.** The best pre-holdout Sharpe was −0.96, so nothing was picked.
+- **GO checks: 0 of 4.** DSR is 0.00 for every variant. **Verdict: DROP.**
+
+**What the round shows.**
+- **Wider stops don't reveal a hidden edge.**
+  - At 15 minutes the stops are 69–88 bp, 5–6× the round-trip cost, yet gross profit per trade is still about zero (+0.3 / +3.3 bp).
+  - The forced 56 bp stop floor turns gross slightly negative.
+  - So costs were not hiding an edge; there is no edge to hide. Fewer, wider trades only lose less in total.
+- **Maker execution halves the cost but not the problem.**
+  - The net loss drops to about −8 bp per trade.
+  - Gross turns slightly negative: fills only arrive when price trades through the limit, which is adverse selection.
+- **Gates.** Every gate cuts trades without lifting gross profit per trade beyond noise.
+  - The mechanical prior-day sweep looked good on ETH before the holdout (+13.5 bp gross on 270 trades), but BTC was −3.6, and ETH's holdout was −8.2 bp on 56 trades. That is noise.
+- **A pre-registered rule that turned out vacuous.** Crypto trades around the clock, so each UTC day opens at the previous day's close, which is always inside the previous day's range. The balance-day filter therefore removed almost nothing. It is reported as frozen and not replaced after the fact.
+
+**Forward paper test** (decided in advance: the top 2 by pre-holdout Sharpe, whatever the verdict). `add_sweep_pd` and `add_15m` are logged daily in the ADD paper ledger next to plain `add_v4_tv`.
 
 ## ADD v4.0 ("Axum ADD — 1D + 2D Auction Sweep")
 

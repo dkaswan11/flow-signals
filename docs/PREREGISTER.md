@@ -56,3 +56,30 @@ Constants and full definitions: `flow_signals.preregister_srhtf`. These are two 
   - Standalone S/R: at least 100 out-of-sample trades, holdout Sharpe above 0 and above the VWAP fade's, and DSR ≥ 0.95.
   - Crypto filters: ADR's 7 GO checks, with the unfiltered rule as the baseline, passing on both symbols.
 - **Everything else is unchanged:** nogate, the sizer, costs and the holdout run once.
+
+## ADD improvement round (frozen 2026-12-01, before any variant was computed)
+
+Constants and full definitions are in `flow_signals.preregister_add_variants`. This follows BRIEF ADDENDUM and ADDENDUM 2: fees kill ADD, so the variants must attack the cost-to-stop ratio.
+
+**Disclosure.** The plain ADD, ADR and S/R-plus-weekly-trend results were known when this was frozen. Variant (e) is included because it was the closest call.
+
+**The variants.** Eight in all, counted as 8 trials (pooled BTC/ETH books), bringing the program total to 104. Each changes one thing versus plain ADD v4.0:
+- **(a)–(b)** The same logic on 5-minute and 15-minute bars.
+- **(c)** A stop floor of 4× the round-trip cost (56 bp).
+- **(d)** Maker limit entries, live for 5 bars. They fill only when price trades through, with the target as a maker limit and 0.02% maker fees.
+- **(e)** A gate: weekly trend plus a daily close beyond the prior day's high or low.
+- **(f)** A mechanical sweep and reclaim of the prior UTC day's low (high for shorts).
+- **(g)** Balance days only: the day opens inside the prior day's range.
+- **(h)** A funding-rate positioning gate: the last rate against the median of the previous 90.
+
+**Samples.**
+- Walk-forward: train anchored from 2020-01, with 6-month test blocks from 2022-01 to 2025-10. The best train Sharpe is picked each block, or the book stays flat if that Sharpe is ≤ 0.
+- Holdout: 2025-11 to 2026-10, scored once, for the variant picked on the whole pre-holdout period.
+
+**GO bar.** All of these must hold:
+- walk-forward net Sharpe ≥ 1.0, with the bootstrap CI above 0;
+- DSR ≥ 0.95;
+- at least 200 walk-forward trades;
+- holdout Sharpe > 0, and positive at 2× slippage.
+
+**Forward test.** The top 2 variants go into the ADD paper ledger whatever the verdict.
