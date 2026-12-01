@@ -18,3 +18,15 @@ Position is long or flat. A short book would need margin that is not in the reta
 Planned symbol cells are the 17 pairs in `PLANNED_TRIALS`. Baselines for Kronos (last-return sign, 20-bar moving-average sign, and a flat book) are comparisons, not extra rules that can be picked after the fact. Fee venue and the 0x/1x/2x slippage grid are cost sensitivities, not extra signal trials.
 
 `n_strategies_tried` in every market report is `len(PLANNED_TRIALS)`.
+
+## ADR V7 port (frozen 2026-11-30, before any ADR data was fetched)
+
+Constants: `flow_signals.preregister_adr` (own module so this branch, off main, doesn't conflict with drafts #9-#12). Source: Oncha1nd's open-source Pine script "Axum ADR V7", v2.0 (`research/oncha1nd/ADR_V7.pine` in the trading folder). v1.0 has the same detection logic and differs only in labels and alerts, so it adds no trial.
+
+- **Parameters.** The author's defaults with his stated settings: 1SD setups off, 2SD on, session 00:00-16:00 America/Los_Angeles, 50-bar percentiles (volume 95th, |delta| 90th), secondary ratio 0.90, 2 opposing bars in 5, 60-bar expiry, CVD filter off. Nothing is fit.
+- **Variants.** `adr_2sd_tv` (primary: TradingView candle-signed volume, which is what the author's 1-minute chart shows), `adr_2sd_taker` (Binance taker delta = 2 x taker buy - volume), and `adr_both_tv` (1SD and 2SD on, the script's raw input defaults). Each runs on BTCUSDT and ETHUSDT perps, 1-minute, 2020-01 to 2026-10, from data.binance.vision.
+- **Trade.** Enter at the next open. Target: the +/-1SD band at the signal bar. Stop: the auction extreme. Stop first if both are touched in one bar. Time exit at the first bar out of session or on a new UTC day. One position at a time, 1x notional.
+- **Costs per side.** lowcost: 0.05% taker + 1 bp half-spread + 1 bp slippage. us_retail: the COSTS.md Coinbase 0.90% taker. Gross is also reported.
+- **GO, per symbol, primary variant, lowcost, full sample.** All must hold: at least 200 trades; net Sharpe at least 1.0 (365-day); the 95% block-bootstrap CI of mean daily net return excludes 0; both halves positive; DSR at least 0.95 over 72 trials; beats the naive fade; net positive at 2x slippage. **KEEP** needs GO on both symbols and a net-positive us_retail result. **KEEP-AS-FILTER** applies if the standalone rule fails but the SPY confluence trial passes. **DROP** otherwise.
+- **Confluence trial.** PB-MR plus a 7th item, an `adr_2sd_tv` long on SPY 1-minute bars inside the 5-minute decision bar. Ungated; k in {4, 5}, picked by the existing walk-forward; holdout 2025-12-01..2026-11-26 run once. This adds 2 trials.
+- **Reported slices, not trials.** By year, by session block, 1SD vs 2SD setups, and the author's likely design window (2026-05..2026-10).

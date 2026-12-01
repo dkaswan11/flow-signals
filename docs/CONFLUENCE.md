@@ -41,3 +41,13 @@ One untouched holdout, 2025-12-01 → 2026-11-26, run once.
 Guards: deflated Sharpe, PBO (CSCV), drop-one ablation, placebo gate shuffle (500×), a k ± 1 / ORB 15-30-60 neighborhood check, and by-year PnL.
 Baselines: buy-and-hold, ORB-only, VWAP-fade-only, no-gate, VIX gate, random entries.
 GO bars are in the spec §4.7. The forward paper test must be ≥ 60 sessions. Real money is David's decision only.
+
+## Candidate item tested: ADR V7 (2026-11-30, DROP)
+`adr_long`: an ADR V7 2SD long (Oncha1nd's script, author defaults, candle-signed delta) confirmed on SPY 1-minute bars inside the 5-minute decision bar. It is added as a 7th equal-weight PB-MR item, ungated, with k in {4, 5} picked by the same walk-forward. Code: `studies/adr_confluence.py`; frozen in `preregister_adr.CONFLUENCE_ADR`.
+
+Result:
+- Fires on 1,593 of 213,075 decision bars.
+- Walk-forward Sharpe −7.01 vs −6.92 without the item.
+- Holdout Sharpe −7.08 vs −7.30. It is still negative, so it fails the bar.
+
+It is not added to the framework. Details: docs/ADR.md.
