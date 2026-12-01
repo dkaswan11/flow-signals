@@ -1,0 +1,4146 @@
+{
+ "study": "adr_v7",
+ "prereg": "flow_signals.preregister_adr",
+ "verdict": {
+  "n_trials": 72,
+  "family_per_day_sharpes": [
+   -0.34509613687293783,
+   -0.3700630126053649,
+   -0.5390243163140789,
+   -0.24927845920386038,
+   -0.24942118137594352,
+   -0.3938632283808467
+  ],
+  "BTCUSDT": {
+   "checks": {
+    "min_trades": true,
+    "min_sharpe": false,
+    "ci_excludes_zero": false,
+    "both_halves_positive": false,
+    "min_dsr": false,
+    "beats_baseline": true,
+    "positive_at_2x_slippage": false
+   },
+   "go": false,
+   "us_retail_positive": false
+  },
+  "ETHUSDT": {
+   "checks": {
+    "min_trades": true,
+    "min_sharpe": false,
+    "ci_excludes_zero": false,
+    "both_halves_positive": false,
+    "min_dsr": false,
+    "beats_baseline": true,
+    "positive_at_2x_slippage": false
+   },
+   "go": false,
+   "us_retail_positive": false
+  },
+  "standalone": "FAIL"
+ },
+ "results": [
+  {
+   "symbol": "BTCUSDT",
+   "variants": {
+    "adr_2sd_tv": {
+     "signals": 4617,
+     "primaries": 13586,
+     "secondaries": 13739,
+     "costs": {
+      "lowcost": {
+       "full": {
+        "trades": 4569,
+        "long": 2234,
+        "win_rate": 0.3552,
+        "avg_net_bp": -15.7,
+        "avg_gross_bp": -2.08,
+        "avg_R": -0.602,
+        "median_risk_bp": 32.7,
+        "profit_factor": 0.496,
+        "exits": {
+         "stop": 2639,
+         "target": 1720,
+         "time": 209,
+         "end": 1
+        },
+        "days": 2496,
+        "total_ret": -7.1733,
+        "ann_ret": -1.049,
+        "sharpe": -6.593,
+        "max_dd": 7.1084,
+        "mean_ci95_bp": [
+         -31.918,
+         -25.7
+        ]
+       },
+       "half_1": {
+        "trades": 2125,
+        "long": 1071,
+        "win_rate": 0.3628,
+        "avg_net_bp": -17.49,
+        "avg_gross_bp": -3.85,
+        "avg_R": -0.484,
+        "median_risk_bp": 41.8,
+        "profit_factor": 0.536,
+        "exits": {
+         "stop": 1234,
+         "target": 783,
+         "time": 107,
+         "end": 1
+        },
+        "days": 1247,
+        "total_ret": -3.7158,
+        "ann_ret": -1.0876,
+        "sharpe": -5.754,
+        "max_dd": 3.7096,
+        "mean_ci95_bp": [
+         -34.844,
+         -24.419
+        ]
+       },
+       "half_2": {
+        "trades": 2131,
+        "long": 1028,
+        "win_rate": 0.3524,
+        "avg_net_bp": -14.14,
+        "avg_gross_bp": -0.53,
+        "avg_R": -0.68,
+        "median_risk_bp": 26.9,
+        "profit_factor": 0.455,
+        "exits": {
+         "stop": 1216,
+         "target": 823,
+         "time": 92
+        },
+        "days": 1065,
+        "total_ret": -3.0132,
+        "ann_ret": -1.0327,
+        "sharpe": -8.102,
+        "max_dd": 3.0137,
+        "mean_ci95_bp": [
+         -31.928,
+         -24.757
+        ]
+       },
+       "author_window": {
+        "trades": 313,
+        "long": 135,
+        "win_rate": 0.3227,
+        "avg_net_bp": -14.2,
+        "avg_gross_bp": -0.56,
+        "avg_R": -0.877,
+        "median_risk_bp": 20.2,
+        "profit_factor": 0.357,
+        "exits": {
+         "stop": 189,
+         "target": 114,
+         "time": 10
+        },
+        "days": 184,
+        "total_ret": -0.4443,
+        "ann_ret": -0.8814,
+        "sharpe": -10.318,
+        "max_dd": 0.4452,
+        "mean_ci95_bp": [
+         -29.704,
+         -18.328
+        ]
+       }
+      },
+      "lowcost_2x": {
+       "full": {
+        "trades": 4569,
+        "long": 2234,
+        "win_rate": 0.3484,
+        "avg_net_bp": -17.32,
+        "avg_gross_bp": -2.08,
+        "avg_R": -0.672,
+        "median_risk_bp": 32.7,
+        "profit_factor": 0.465,
+        "exits": {
+         "stop": 2639,
+         "target": 1720,
+         "time": 209,
+         "end": 1
+        },
+        "days": 2496,
+        "total_ret": -7.9151,
+        "ann_ret": -1.1575,
+        "sharpe": -7.162,
+        "max_dd": 7.8598,
+        "mean_ci95_bp": [
+         -34.973,
+         -28.66
+        ]
+       },
+       "half_1": {
+        "trades": 2125,
+        "long": 1071,
+        "win_rate": 0.3591,
+        "avg_net_bp": -19.12,
+        "avg_gross_bp": -3.85,
+        "avg_R": -0.533,
+        "median_risk_bp": 41.8,
+        "profit_factor": 0.509,
+        "exits": {
+         "stop": 1234,
+         "target": 783,
+         "time": 107,
+         "end": 1
+        },
+        "days": 1247,
+        "total_ret": -4.0625,
+        "ann_ret": -1.1891,
+        "sharpe": -6.216,
+        "max_dd": 4.0546,
+        "mean_ci95_bp": [
+         -37.724,
+         -27.149
+        ]
+       },
+       "half_2": {
+        "trades": 2131,
+        "long": 1028,
+        "win_rate": 0.343,
+        "avg_net_bp": -15.75,
+        "avg_gross_bp": -0.53,
+        "avg_R": -0.766,
+        "median_risk_bp": 26.9,
+        "profit_factor": 0.42,
+        "exits": {
+         "stop": 1216,
+         "target": 823,
+         "time": 92
+        },
+        "days": 1065,
+        "total_ret": -3.3571,
+        "ann_ret": -1.1506,
+        "sharpe": -8.814,
+        "max_dd": 3.3575,
+        "mean_ci95_bp": [
+         -35.273,
+         -27.879
+        ]
+       },
+       "author_window": {
+        "trades": 313,
+        "long": 135,
+        "win_rate": 0.3131,
+        "avg_net_bp": -15.83,
+        "avg_gross_bp": -0.56,
+        "avg_R": -0.98,
+        "median_risk_bp": 20.2,
+        "profit_factor": 0.322,
+        "exits": {
+         "stop": 189,
+         "target": 114,
+         "time": 10
+        },
+        "days": 184,
+        "total_ret": -0.4955,
+        "ann_ret": -0.9829,
+        "sharpe": -11.115,
+        "max_dd": 0.4955,
+        "mean_ci95_bp": [
+         -32.722,
+         -20.904
+        ]
+       }
+      },
+      "us_retail": {
+       "full": {
+        "trades": 4569,
+        "long": 2234,
+        "win_rate": 0.009,
+        "avg_net_bp": -185.72,
+        "avg_gross_bp": -2.08,
+        "avg_R": -7.808,
+        "median_risk_bp": 32.7,
+        "profit_factor": 0.003,
+        "exits": {
+         "stop": 2639,
+         "target": 1720,
+         "time": 209,
+         "end": 1
+        },
+        "days": 2496,
+        "total_ret": -84.8541,
+        "ann_ret": -12.4085,
+        "sharpe": -22.55,
+        "max_dd": 84.8541,
+        "mean_ci95_bp": [
+         -351.695,
+         -328.308
+        ]
+       },
+       "half_1": {
+        "trades": 2125,
+        "long": 1071,
+        "win_rate": 0.0165,
+        "avg_net_bp": -187.51,
+        "avg_gross_bp": -3.85,
+        "avg_R": -5.554,
+        "median_risk_bp": 41.8,
+        "profit_factor": 0.007,
+        "exits": {
+         "stop": 1234,
+         "target": 783,
+         "time": 107,
+         "end": 1
+        },
+        "days": 1247,
+        "total_ret": -39.8465,
+        "ann_ret": -11.6632,
+        "sharpe": -21.521,
+        "max_dd": 39.8465,
+        "mean_ci95_bp": [
+         -337.196,
+         -301.896
+        ]
+       },
+       "half_2": {
+        "trades": 2131,
+        "long": 1028,
+        "win_rate": 0.0028,
+        "avg_net_bp": -184.15,
+        "avg_gross_bp": -0.53,
+        "avg_R": -9.541,
+        "median_risk_bp": 26.9,
+        "profit_factor": 0.0,
+        "exits": {
+         "stop": 1216,
+         "target": 823,
+         "time": 92
+        },
+        "days": 1065,
+        "total_ret": -39.2424,
+        "ann_ret": -13.4493,
+        "sharpe": -23.732,
+        "max_dd": 39.2424,
+        "mean_ci95_bp": [
+         -387.042,
+         -351.107
+        ]
+       },
+       "author_window": {
+        "trades": 313,
+        "long": 135,
+        "win_rate": 0.0,
+        "avg_net_bp": -184.19,
+        "avg_gross_bp": -0.56,
+        "avg_R": -11.313,
+        "median_risk_bp": 20.2,
+        "profit_factor": 0.0,
+        "exits": {
+         "stop": 189,
+         "target": 114,
+         "time": 10
+        },
+        "days": 184,
+        "total_ret": -5.7651,
+        "ann_ret": -11.4362,
+        "sharpe": -23.784,
+        "max_dd": 5.7651,
+        "mean_ci95_bp": [
+         -351.511,
+         -279.761
+        ]
+       }
+      },
+      "gross": {
+       "full": {
+        "trades": 4569,
+        "long": 2234,
+        "win_rate": 0.4077,
+        "avg_net_bp": -2.08,
+        "avg_gross_bp": -2.08,
+        "avg_R": -0.024,
+        "median_risk_bp": 32.7,
+        "profit_factor": 0.908,
+        "exits": {
+         "stop": 2639,
+         "target": 1720,
+         "time": 209,
+         "end": 1
+        },
+        "days": 2496,
+        "total_ret": -0.9482,
+        "ann_ret": -0.1387,
+        "sharpe": -0.928,
+        "max_dd": 1.0589,
+        "mean_ci95_bp": [
+         -6.81,
+         -0.99
+        ]
+       },
+       "half_1": {
+        "trades": 2125,
+        "long": 1071,
+        "win_rate": 0.4019,
+        "avg_net_bp": -3.85,
+        "avg_gross_bp": -3.85,
+        "avg_R": -0.077,
+        "median_risk_bp": 41.8,
+        "profit_factor": 0.868,
+        "exits": {
+         "stop": 1234,
+         "target": 783,
+         "time": 107,
+         "end": 1
+        },
+        "days": 1247,
+        "total_ret": -0.8187,
+        "ann_ret": -0.2396,
+        "sharpe": -1.329,
+        "max_dd": 0.9165,
+        "mean_ci95_bp": [
+         -11.47,
+         -1.286
+        ]
+       },
+       "half_2": {
+        "trades": 2131,
+        "long": 1028,
+        "win_rate": 0.4167,
+        "avg_net_bp": -0.53,
+        "avg_gross_bp": -0.53,
+        "avg_R": 0.031,
+        "median_risk_bp": 26.9,
+        "profit_factor": 0.97,
+        "exits": {
+         "stop": 1216,
+         "target": 823,
+         "time": 92
+        },
+        "days": 1065,
+        "total_ret": -0.1119,
+        "ann_ret": -0.0384,
+        "sharpe": -0.333,
+        "max_dd": 0.2514,
+        "mean_ci95_bp": [
+         -4.393,
+         2.152
+        ]
+       },
+       "author_window": {
+        "trades": 313,
+        "long": 135,
+        "win_rate": 0.3866,
+        "avg_net_bp": -0.56,
+        "avg_gross_bp": -0.56,
+        "avg_R": -0.038,
+        "median_risk_bp": 20.2,
+        "profit_factor": 0.958,
+        "exits": {
+         "stop": 189,
+         "target": 114,
+         "time": 10
+        },
+        "days": 184,
+        "total_ret": -0.0175,
+        "ann_ret": -0.0348,
+        "sharpe": -0.477,
+        "max_dd": 0.0584,
+        "mean_ci95_bp": [
+         -6.127,
+         4.349
+        ]
+       }
+      }
+     },
+     "by_year_lowcost": {
+      "2020": {
+       "trades": 607,
+       "ret": -0.9306,
+       "sharpe": -4.757
+      },
+      "2021": {
+       "trades": 673,
+       "ret": -1.3556,
+       "sharpe": -5.959
+      },
+      "2022": {
+       "trades": 635,
+       "ret": -1.1367,
+       "sharpe": -6.998
+      },
+      "2023": {
+       "trades": 582,
+       "ret": -0.8882,
+       "sharpe": -7.334
+      },
+      "2024": {
+       "trades": 777,
+       "ret": -1.1582,
+       "sharpe": -8.177
+      },
+      "2025": {
+       "trades": 741,
+       "ret": -0.9047,
+       "sharpe": -7.888
+      },
+      "2026": {
+       "trades": 554,
+       "ret": -0.7993,
+       "sharpe": -9.287
+      }
+     },
+     "by_session_block_lowcost": {
+      "pt_00_0630": {
+       "trades": 1984,
+       "long": 949,
+       "win_rate": 0.3453,
+       "avg_net_bp": -16.07,
+       "avg_gross_bp": -2.47,
+       "avg_R": -0.749,
+       "median_risk_bp": 26.4,
+       "profit_factor": 0.441,
+       "exits": {
+        "stop": 1179,
+        "target": 804,
+        "time": 1
+       }
+      },
+      "pt_0630_1300_us_cash": {
+       "trades": 2084,
+       "long": 1044,
+       "win_rate": 0.358,
+       "avg_net_bp": -17.02,
+       "avg_gross_bp": -3.4,
+       "avg_R": -0.517,
+       "median_risk_bp": 37.4,
+       "profit_factor": 0.503,
+       "exits": {
+        "stop": 1254,
+        "target": 779,
+        "time": 50,
+        "end": 1
+       }
+      },
+      "pt_1300_1600": {
+       "trades": 499,
+       "long": 240,
+       "win_rate": 0.3848,
+       "avg_net_bp": -8.72,
+       "avg_gross_bp": 5.01,
+       "avg_R": -0.378,
+       "median_risk_bp": 43.4,
+       "profit_factor": 0.688,
+       "exits": {
+        "stop": 206,
+        "time": 156,
+        "target": 137
+       }
+      }
+     },
+     "by_band_lowcost": {
+      "sd1": {
+       "trades": 0
+      },
+      "sd2": {
+       "trades": 4569,
+       "long": 2234,
+       "win_rate": 0.3552,
+       "avg_net_bp": -15.7,
+       "avg_gross_bp": -2.08,
+       "avg_R": -0.602,
+       "median_risk_bp": 32.7,
+       "profit_factor": 0.496,
+       "exits": {
+        "stop": 2639,
+        "target": 1720,
+        "time": 209,
+        "end": 1
+       }
+      }
+     },
+     "dsr_lowcost_full": 0.0,
+     "edge_vs_baseline": {
+      "point": 9.116156407095971,
+      "ci_low": 8.34368481235885,
+      "ci_high": 9.913030846394307
+     }
+    },
+    "adr_2sd_taker": {
+     "signals": 5407,
+     "primaries": 12844,
+     "secondaries": 16479,
+     "costs": {
+      "lowcost": {
+       "full": {
+        "trades": 5351,
+        "long": 2650,
+        "win_rate": 0.362,
+        "avg_net_bp": -16.04,
+        "avg_gross_bp": -2.43,
+        "avg_R": -0.602,
+        "median_risk_bp": 33.7,
+        "profit_factor": 0.487,
+        "exits": {
+         "stop": 3033,
+         "target": 2072,
+         "time": 245,
+         "end": 1
+        },
+        "days": 2496,
+        "total_ret": -8.5851,
+        "ann_ret": -1.2554,
+        "sharpe": -7.07,
+        "max_dd": 8.4982,
+        "mean_ci95_bp": [
+         -37.794,
+         -30.941
+        ]
+       },
+       "half_1": {
+        "trades": 2521,
+        "long": 1287,
+        "win_rate": 0.3697,
+        "avg_net_bp": -18.31,
+        "avg_gross_bp": -4.68,
+        "avg_R": -0.489,
+        "median_risk_bp": 42.8,
+        "profit_factor": 0.518,
+        "exits": {
+         "stop": 1438,
+         "target": 955,
+         "time": 127,
+         "end": 1
+        },
+        "days": 1247,
+        "total_ret": -4.615,
+        "ann_ret": -1.3508,
+        "sharpe": -6.392,
+        "max_dd": 4.571,
+        "mean_ci95_bp": [
+         -42.599,
+         -30.982
+        ]
+       },
+       "half_2": {
+        "trades": 2453,
+        "long": 1194,
+        "win_rate": 0.3575,
+        "avg_net_bp": -14.32,
+        "avg_gross_bp": -0.71,
+        "avg_R": -0.688,
+        "median_risk_bp": 28.0,
+        "profit_factor": 0.45,
+        "exits": {
+         "stop": 1384,
+         "target": 966,
+         "time": 103
+        },
+        "days": 1065,
+        "total_ret": -3.5118,
+        "ann_ret": -1.2036,
+        "sharpe": -8.558,
+        "max_dd": 3.5125,
+        "mean_ci95_bp": [
+         -37.319,
+         -28.895
+        ]
+       },
+       "author_window": {
+        "trades": 377,
+        "long": 169,
+        "win_rate": 0.3395,
+        "avg_net_bp": -12.16,
+        "avg_gross_bp": 1.44,
+        "avg_R": -0.8,
+        "median_risk_bp": 21.1,
+        "profit_factor": 0.417,
+        "exits": {
+         "stop": 211,
+         "target": 151,
+         "time": 15
+        },
+        "days": 184,
+        "total_ret": -0.4583,
+        "ann_ret": -0.9092,
+        "sharpe": -8.969,
+        "max_dd": 0.4701,
+        "mean_ci95_bp": [
+         -32.604,
+         -17.506
+        ]
+       }
+      },
+      "lowcost_2x": {
+       "full": {
+        "trades": 5351,
+        "long": 2650,
+        "win_rate": 0.3549,
+        "avg_net_bp": -17.66,
+        "avg_gross_bp": -2.43,
+        "avg_R": -0.669,
+        "median_risk_bp": 33.7,
+        "profit_factor": 0.457,
+        "exits": {
+         "stop": 3033,
+         "target": 2072,
+         "time": 245,
+         "end": 1
+        },
+        "days": 2496,
+        "total_ret": -9.4481,
+        "ann_ret": -1.3816,
+        "sharpe": -7.648,
+        "max_dd": 9.3711,
+        "mean_ci95_bp": [
+         -41.306,
+         -34.332
+        ]
+       },
+       "half_1": {
+        "trades": 2521,
+        "long": 1287,
+        "win_rate": 0.3645,
+        "avg_net_bp": -19.93,
+        "avg_gross_bp": -4.68,
+        "avg_R": -0.536,
+        "median_risk_bp": 42.8,
+        "profit_factor": 0.492,
+        "exits": {
+         "stop": 1438,
+         "target": 955,
+         "time": 127,
+         "end": 1
+        },
+        "days": 1247,
+        "total_ret": -5.0237,
+        "ann_ret": -1.4704,
+        "sharpe": -6.86,
+        "max_dd": 4.9846,
+        "mean_ci95_bp": [
+         -45.967,
+         -34.195
+        ]
+       },
+       "half_2": {
+        "trades": 2453,
+        "long": 1194,
+        "win_rate": 0.3481,
+        "avg_net_bp": -15.92,
+        "avg_gross_bp": -0.71,
+        "avg_R": -0.77,
+        "median_risk_bp": 28.0,
+        "profit_factor": 0.416,
+        "exits": {
+         "stop": 1384,
+         "target": 966,
+         "time": 103
+        },
+        "days": 1065,
+        "total_ret": -3.9058,
+        "ann_ret": -1.3386,
+        "sharpe": -9.293,
+        "max_dd": 3.9064,
+        "mean_ci95_bp": [
+         -41.205,
+         -32.558
+        ]
+       },
+       "author_window": {
+        "trades": 377,
+        "long": 169,
+        "win_rate": 0.3342,
+        "avg_net_bp": -13.76,
+        "avg_gross_bp": 1.44,
+        "avg_R": -0.902,
+        "median_risk_bp": 21.1,
+        "profit_factor": 0.377,
+        "exits": {
+         "stop": 211,
+         "target": 151,
+         "time": 15
+        },
+        "days": 184,
+        "total_ret": -0.5186,
+        "ann_ret": -1.0288,
+        "sharpe": -9.831,
+        "max_dd": 0.5286,
+        "mean_ci95_bp": [
+         -36.073,
+         -20.504
+        ]
+       }
+      },
+      "us_retail": {
+       "full": {
+        "trades": 5351,
+        "long": 2650,
+        "win_rate": 0.0088,
+        "avg_net_bp": -186.06,
+        "avg_gross_bp": -2.43,
+        "avg_R": -7.576,
+        "median_risk_bp": 33.7,
+        "profit_factor": 0.003,
+        "exits": {
+         "stop": 3033,
+         "target": 2072,
+         "time": 245,
+         "end": 1
+        },
+        "days": 2496,
+        "total_ret": -99.5589,
+        "ann_ret": -14.5589,
+        "sharpe": -23.637,
+        "max_dd": 99.5589,
+        "mean_ci95_bp": [
+         -411.875,
+         -385.72
+        ]
+       },
+       "half_1": {
+        "trades": 2521,
+        "long": 1287,
+        "win_rate": 0.0147,
+        "avg_net_bp": -188.33,
+        "avg_gross_bp": -4.68,
+        "avg_R": -5.368,
+        "median_risk_bp": 42.8,
+        "profit_factor": 0.006,
+        "exits": {
+         "stop": 1438,
+         "target": 955,
+         "time": 127,
+         "end": 1
+        },
+        "days": 1247,
+        "total_ret": -47.4774,
+        "ann_ret": -13.8968,
+        "sharpe": -22.306,
+        "max_dd": 47.4774,
+        "mean_ci95_bp": [
+         -400.632,
+         -360.952
+        ]
+       },
+       "half_2": {
+        "trades": 2453,
+        "long": 1194,
+        "win_rate": 0.0041,
+        "avg_net_bp": -184.32,
+        "avg_gross_bp": -0.71,
+        "avg_R": -9.251,
+        "median_risk_bp": 28.0,
+        "profit_factor": 0.001,
+        "exits": {
+         "stop": 1384,
+         "target": 966,
+         "time": 103
+        },
+        "days": 1065,
+        "total_ret": -45.2146,
+        "ann_ret": -15.4961,
+        "sharpe": -25.045,
+        "max_dd": 45.2146,
+        "mean_ci95_bp": [
+         -444.402,
+         -405.779
+        ]
+       },
+       "author_window": {
+        "trades": 377,
+        "long": 169,
+        "win_rate": 0.0,
+        "avg_net_bp": -182.14,
+        "avg_gross_bp": 1.44,
+        "avg_R": -11.445,
+        "median_risk_bp": 21.1,
+        "profit_factor": 0.0,
+        "exits": {
+         "stop": 211,
+         "target": 151,
+         "time": 15
+        },
+        "days": 184,
+        "total_ret": -6.8669,
+        "ann_ret": -13.6218,
+        "sharpe": -25.784,
+        "max_dd": 6.8669,
+        "mean_ci95_bp": [
+         -413.276,
+         -335.62
+        ]
+       }
+      },
+      "gross": {
+       "full": {
+        "trades": 5351,
+        "long": 2650,
+        "win_rate": 0.4179,
+        "avg_net_bp": -2.43,
+        "avg_gross_bp": -2.43,
+        "avg_R": -0.042,
+        "median_risk_bp": 33.7,
+        "profit_factor": 0.894,
+        "exits": {
+         "stop": 3033,
+         "target": 2072,
+         "time": 245,
+         "end": 1
+        },
+        "days": 2496,
+        "total_ret": -1.3004,
+        "ann_ret": -0.1902,
+        "sharpe": -1.158,
+        "max_dd": 1.3991,
+        "mean_ci95_bp": [
+         -8.376,
+         -2.043
+        ]
+       },
+       "half_1": {
+        "trades": 2521,
+        "long": 1287,
+        "win_rate": 0.4098,
+        "avg_net_bp": -4.68,
+        "avg_gross_bp": -4.68,
+        "avg_R": -0.097,
+        "median_risk_bp": 42.8,
+        "profit_factor": 0.841,
+        "exits": {
+         "stop": 1438,
+         "target": 955,
+         "time": 127,
+         "end": 1
+        },
+        "days": 1247,
+        "total_ret": -1.1808,
+        "ann_ret": -0.3456,
+        "sharpe": -1.749,
+        "max_dd": 1.2362,
+        "mean_ci95_bp": [
+         -14.727,
+         -4.176
+        ]
+       },
+       "half_2": {
+        "trades": 2453,
+        "long": 1194,
+        "win_rate": 0.4244,
+        "avg_net_bp": -0.71,
+        "avg_gross_bp": -0.71,
+        "avg_R": -0.001,
+        "median_risk_bp": 28.0,
+        "profit_factor": 0.96,
+        "exits": {
+         "stop": 1384,
+         "target": 966,
+         "time": 103
+        },
+        "days": 1065,
+        "total_ret": -0.174,
+        "ann_ret": -0.0596,
+        "sharpe": -0.471,
+        "max_dd": 0.2568,
+        "mean_ci95_bp": [
+         -5.495,
+         1.93
+        ]
+       },
+       "author_window": {
+        "trades": 377,
+        "long": 169,
+        "win_rate": 0.4297,
+        "avg_net_bp": 1.44,
+        "avg_gross_bp": 1.44,
+        "avg_R": 0.054,
+        "median_risk_bp": 21.1,
+        "profit_factor": 1.116,
+        "exits": {
+         "stop": 211,
+         "target": 151,
+         "time": 15
+        },
+        "days": 184,
+        "total_ret": 0.0543,
+        "ann_ret": 0.1078,
+        "sharpe": 1.226,
+        "max_dd": 0.0531,
+        "mean_ci95_bp": [
+         -3.942,
+         10.102
+        ]
+       }
+      }
+     },
+     "by_year_lowcost": {
+      "2020": {
+       "trades": 709,
+       "ret": -1.2334,
+       "sharpe": -5.848
+      },
+      "2021": {
+       "trades": 763,
+       "ret": -1.5441,
+       "sharpe": -6.074
+      },
+      "2022": {
+       "trades": 752,
+       "ret": -1.3696,
+       "sharpe": -7.419
+      },
+      "2023": {
+       "trades": 779,
+       "ret": -1.2787,
+       "sharpe": -8.644
+      },
+      "2024": {
+       "trades": 904,
+       "ret": -1.308,
+       "sharpe": -8.142
+      },
+      "2025": {
+       "trades": 801,
+       "ret": -0.9864,
+       "sharpe": -8.302
+      },
+      "2026": {
+       "trades": 643,
+       "ret": -0.8649,
+       "sharpe": -9.145
+      }
+     },
+     "by_session_block_lowcost": {
+      "pt_00_0630": {
+       "trades": 2320,
+       "long": 1131,
+       "win_rate": 0.3448,
+       "avg_net_bp": -16.69,
+       "avg_gross_bp": -3.1,
+       "avg_R": -0.758,
+       "median_risk_bp": 27.7,
+       "profit_factor": 0.422,
+       "exits": {
+        "stop": 1368,
+        "target": 951,
+        "time": 1
+       }
+      },
+      "pt_0630_1300_us_cash": {
+       "trades": 2444,
+       "long": 1229,
+       "win_rate": 0.3711,
+       "avg_net_bp": -16.84,
+       "avg_gross_bp": -3.23,
+       "avg_R": -0.508,
+       "median_risk_bp": 38.2,
+       "profit_factor": 0.506,
+       "exits": {
+        "stop": 1428,
+        "target": 952,
+        "time": 63,
+        "end": 1
+       }
+      },
+      "pt_1300_1600": {
+       "trades": 584,
+       "long": 289,
+       "win_rate": 0.3938,
+       "avg_net_bp": -10.15,
+       "avg_gross_bp": 3.56,
+       "avg_R": -0.376,
+       "median_risk_bp": 44.9,
+       "profit_factor": 0.651,
+       "exits": {
+        "stop": 237,
+        "time": 178,
+        "target": 169
+       }
+      }
+     },
+     "by_band_lowcost": {
+      "sd1": {
+       "trades": 0
+      },
+      "sd2": {
+       "trades": 5351,
+       "long": 2650,
+       "win_rate": 0.362,
+       "avg_net_bp": -16.04,
+       "avg_gross_bp": -2.43,
+       "avg_R": -0.602,
+       "median_risk_bp": 33.7,
+       "profit_factor": 0.487,
+       "exits": {
+        "stop": 3033,
+        "target": 2072,
+        "time": 245,
+        "end": 1
+       }
+      }
+     },
+     "dsr_lowcost_full": 0.0,
+     "edge_vs_baseline": {
+      "point": 8.639164915975808,
+      "ci_low": 7.9125995037313075,
+      "ci_high": 9.342934386605373
+     }
+    },
+    "adr_both_tv": {
+     "signals": 11051,
+     "primaries": 38839,
+     "secondaries": 43855,
+     "costs": {
+      "lowcost": {
+       "full": {
+        "trades": 10338,
+        "long": 5032,
+        "win_rate": 0.3371,
+        "avg_net_bp": -15.25,
+        "avg_gross_bp": -1.6,
+        "avg_R": -0.869,
+        "median_risk_bp": 28.4,
+        "profit_factor": 0.476,
+        "exits": {
+         "stop": 6092,
+         "target": 3634,
+         "time": 611,
+         "end": 1
+        },
+        "days": 2496,
+        "total_ret": -15.7665,
+        "ann_ret": -2.3056,
+        "sharpe": -10.298,
+        "max_dd": 15.7681,
+        "mean_ci95_bp": [
+         -67.449,
+         -59.11
+        ]
+       },
+       "half_1": {
+        "trades": 4836,
+        "long": 2367,
+        "win_rate": 0.3468,
+        "avg_net_bp": -16.23,
+        "avg_gross_bp": -2.58,
+        "avg_R": -0.587,
+        "median_risk_bp": 35.0,
+        "profit_factor": 0.529,
+        "exits": {
+         "stop": 2865,
+         "target": 1679,
+         "time": 291,
+         "end": 1
+        },
+        "days": 1247,
+        "total_ret": -7.8481,
+        "ann_ret": -2.2971,
+        "sharpe": -8.699,
+        "max_dd": 7.8548,
+        "mean_ci95_bp": [
+         -69.645,
+         -56.248
+        ]
+       },
+       "half_2": {
+        "trades": 4768,
+        "long": 2329,
+        "win_rate": 0.3305,
+        "avg_net_bp": -14.31,
+        "avg_gross_bp": -0.67,
+        "avg_R": -1.143,
+        "median_risk_bp": 23.5,
+        "profit_factor": 0.421,
+        "exits": {
+         "stop": 2785,
+         "target": 1701,
+         "time": 282
+        },
+        "days": 1065,
+        "total_ret": -6.8229,
+        "ann_ret": -2.3384,
+        "sharpe": -13.039,
+        "max_dd": 6.7816,
+        "mean_ci95_bp": [
+         -69.497,
+         -58.894
+        ]
+       },
+       "author_window": {
+        "trades": 734,
+        "long": 336,
+        "win_rate": 0.3161,
+        "avg_net_bp": -14.93,
+        "avg_gross_bp": -1.27,
+        "avg_R": -0.944,
+        "median_risk_bp": 19.3,
+        "profit_factor": 0.336,
+        "exits": {
+         "stop": 442,
+         "target": 254,
+         "time": 38
+        },
+        "days": 184,
+        "total_ret": -1.0956,
+        "ann_ret": -2.1732,
+        "sharpe": -14.808,
+        "max_dd": 1.097,
+        "mean_ci95_bp": [
+         -71.368,
+         -48.803
+        ]
+       }
+      },
+      "lowcost_2x": {
+       "full": {
+        "trades": 10338,
+        "long": 5032,
+        "win_rate": 0.3297,
+        "avg_net_bp": -16.9,
+        "avg_gross_bp": -1.6,
+        "avg_R": -0.975,
+        "median_risk_bp": 28.4,
+        "profit_factor": 0.444,
+        "exits": {
+         "stop": 6092,
+         "target": 3634,
+         "time": 611,
+         "end": 1
+        },
+        "days": 2496,
+        "total_ret": -17.4707,
+        "ann_ret": -2.5548,
+        "sharpe": -11.243,
+        "max_dd": 17.4707,
+        "mean_ci95_bp": [
+         -74.357,
+         -65.865
+        ]
+       },
+       "half_1": {
+        "trades": 4836,
+        "long": 2367,
+        "win_rate": 0.3424,
+        "avg_net_bp": -17.88,
+        "avg_gross_bp": -2.58,
+        "avg_R": -0.652,
+        "median_risk_bp": 35.0,
+        "profit_factor": 0.5,
+        "exits": {
+         "stop": 2865,
+         "target": 1679,
+         "time": 291,
+         "end": 1
+        },
+        "days": 1247,
+        "total_ret": -8.6474,
+        "ann_ret": -2.5311,
+        "sharpe": -9.474,
+        "max_dd": 8.654,
+        "mean_ci95_bp": [
+         -76.092,
+         -62.502
+        ]
+       },
+       "half_2": {
+        "trades": 4768,
+        "long": 2329,
+        "win_rate": 0.3205,
+        "avg_net_bp": -15.95,
+        "avg_gross_bp": -0.67,
+        "avg_R": -1.29,
+        "median_risk_bp": 23.5,
+        "profit_factor": 0.387,
+        "exits": {
+         "stop": 2785,
+         "target": 1701,
+         "time": 282
+        },
+        "days": 1065,
+        "total_ret": -7.6064,
+        "ann_ret": -2.6069,
+        "sharpe": -14.225,
+        "max_dd": 7.5602,
+        "mean_ci95_bp": [
+         -77.02,
+         -66.176
+        ]
+       },
+       "author_window": {
+        "trades": 734,
+        "long": 336,
+        "win_rate": 0.3052,
+        "avg_net_bp": -16.58,
+        "avg_gross_bp": -1.27,
+        "avg_R": -1.06,
+        "median_risk_bp": 19.3,
+        "profit_factor": 0.304,
+        "exits": {
+         "stop": 442,
+         "target": 254,
+         "time": 38
+        },
+        "days": 184,
+        "total_ret": -1.217,
+        "ann_ret": -2.4141,
+        "sharpe": -16.023,
+        "max_dd": 1.217,
+        "mean_ci95_bp": [
+         -78.285,
+         -55.172
+        ]
+       }
+      },
+      "us_retail": {
+       "full": {
+        "trades": 10338,
+        "long": 5032,
+        "win_rate": 0.0073,
+        "avg_net_bp": -185.25,
+        "avg_gross_bp": -1.6,
+        "avg_R": -11.352,
+        "median_risk_bp": 28.4,
+        "profit_factor": 0.003,
+        "exits": {
+         "stop": 6092,
+         "target": 3634,
+         "time": 611,
+         "end": 1
+        },
+        "days": 2496,
+        "total_ret": -191.5151,
+        "ann_ret": -28.006,
+        "sharpe": -37.67,
+        "max_dd": 191.5151,
+        "mean_ci95_bp": [
+         -783.69,
+         -750.995
+        ]
+       },
+       "half_1": {
+        "trades": 4836,
+        "long": 2367,
+        "win_rate": 0.0136,
+        "avg_net_bp": -186.23,
+        "avg_gross_bp": -2.58,
+        "avg_R": -7.218,
+        "median_risk_bp": 35.0,
+        "profit_factor": 0.006,
+        "exits": {
+         "stop": 2865,
+         "target": 1679,
+         "time": 291,
+         "end": 1
+        },
+        "days": 1247,
+        "total_ret": -90.0621,
+        "ann_ret": -26.3614,
+        "sharpe": -35.516,
+        "max_dd": 90.0621,
+        "mean_ci95_bp": [
+         -744.944,
+         -699.798
+        ]
+       },
+       "half_2": {
+        "trades": 4768,
+        "long": 2329,
+        "win_rate": 0.0019,
+        "avg_net_bp": -184.31,
+        "avg_gross_bp": -0.67,
+        "avg_R": -15.328,
+        "median_risk_bp": 23.5,
+        "profit_factor": 0.0,
+        "exits": {
+         "stop": 2785,
+         "target": 1701,
+         "time": 282
+        },
+        "days": 1065,
+        "total_ret": -87.8804,
+        "ann_ret": -30.1186,
+        "sharpe": -40.607,
+        "max_dd": 87.8804,
+        "mean_ci95_bp": [
+         -850.484,
+         -801.826
+        ]
+       },
+       "author_window": {
+        "trades": 734,
+        "long": 336,
+        "win_rate": 0.0,
+        "avg_net_bp": -184.91,
+        "avg_gross_bp": -1.27,
+        "avg_R": -12.761,
+        "median_risk_bp": 19.3,
+        "profit_factor": 0.0,
+        "exits": {
+         "stop": 442,
+         "target": 254,
+         "time": 38
+        },
+        "days": 184,
+        "total_ret": -13.5726,
+        "ann_ret": -26.9239,
+        "sharpe": -39.644,
+        "max_dd": 13.5726,
+        "mean_ci95_bp": [
+         -792.436,
+         -687.435
+        ]
+       }
+      },
+      "gross": {
+       "full": {
+        "trades": 10338,
+        "long": 5032,
+        "win_rate": 0.3928,
+        "avg_net_bp": -1.6,
+        "avg_gross_bp": -1.6,
+        "avg_R": -0.022,
+        "median_risk_bp": 28.4,
+        "profit_factor": 0.921,
+        "exits": {
+         "stop": 6092,
+         "target": 3634,
+         "time": 611,
+         "end": 1
+        },
+        "days": 2496,
+        "total_ret": -1.6566,
+        "ann_ret": -0.2422,
+        "sharpe": -1.143,
+        "max_dd": 1.6795,
+        "mean_ci95_bp": [
+         -10.736,
+         -2.802
+        ]
+       },
+       "half_1": {
+        "trades": 4836,
+        "long": 2367,
+        "win_rate": 0.3871,
+        "avg_net_bp": -2.58,
+        "avg_gross_bp": -2.58,
+        "avg_R": -0.053,
+        "median_risk_bp": 35.0,
+        "profit_factor": 0.9,
+        "exits": {
+         "stop": 2865,
+         "target": 1679,
+         "time": 291,
+         "end": 1
+        },
+        "days": 1247,
+        "total_ret": -1.2454,
+        "ann_ret": -0.3645,
+        "sharpe": -1.44,
+        "max_dd": 1.3599,
+        "mean_ci95_bp": [
+         -16.349,
+         -3.646
+        ]
+       },
+       "half_2": {
+        "trades": 4768,
+        "long": 2329,
+        "win_rate": 0.3997,
+        "avg_net_bp": -0.67,
+        "avg_gross_bp": -0.67,
+        "avg_R": 0.005,
+        "median_risk_bp": 23.5,
+        "profit_factor": 0.958,
+        "exits": {
+         "stop": 2785,
+         "target": 1701,
+         "time": 282
+        },
+        "days": 1065,
+        "total_ret": -0.3177,
+        "ann_ret": -0.1089,
+        "sharpe": -0.66,
+        "max_dd": 0.3861,
+        "mean_ci95_bp": [
+         -7.875,
+         1.816
+        ]
+       },
+       "author_window": {
+        "trades": 734,
+        "long": 336,
+        "win_rate": 0.3856,
+        "avg_net_bp": -1.27,
+        "avg_gross_bp": -1.27,
+        "avg_R": 0.007,
+        "median_risk_bp": 19.3,
+        "profit_factor": 0.906,
+        "exits": {
+         "stop": 442,
+         "target": 254,
+         "time": 38
+        },
+        "days": 184,
+        "total_ret": -0.0934,
+        "ann_ret": -0.1853,
+        "sharpe": -1.41,
+        "max_dd": 0.1374,
+        "mean_ci95_bp": [
+         -16.12,
+         5.214
+        ]
+       }
+      }
+     },
+     "by_year_lowcost": {
+      "2020": {
+       "trades": 1428,
+       "ret": -2.4633,
+       "sharpe": -10.246
+      },
+      "2021": {
+       "trades": 1517,
+       "ret": -2.4111,
+       "sharpe": -7.133
+      },
+      "2022": {
+       "trades": 1394,
+       "ret": -2.3026,
+       "sharpe": -9.971
+      },
+      "2023": {
+       "trades": 1359,
+       "ret": -1.8604,
+       "sharpe": -11.306
+      },
+      "2024": {
+       "trades": 1707,
+       "ret": -2.6338,
+       "sharpe": -13.06
+      },
+      "2025": {
+       "trades": 1650,
+       "ret": -2.1911,
+       "sharpe": -13.12
+      },
+      "2026": {
+       "trades": 1283,
+       "ret": -1.9043,
+       "sharpe": -14.103
+      }
+     },
+     "by_session_block_lowcost": {
+      "pt_00_0630": {
+       "trades": 4717,
+       "long": 2284,
+       "win_rate": 0.3246,
+       "avg_net_bp": -16.11,
+       "avg_gross_bp": -2.49,
+       "avg_R": -1.201,
+       "median_risk_bp": 22.8,
+       "profit_factor": 0.416,
+       "exits": {
+        "stop": 2924,
+        "target": 1788,
+        "time": 5
+       }
+      },
+      "pt_0630_1300_us_cash": {
+       "trades": 4276,
+       "long": 2106,
+       "win_rate": 0.3534,
+       "avg_net_bp": -15.15,
+       "avg_gross_bp": -1.51,
+       "avg_R": -0.598,
+       "median_risk_bp": 33.1,
+       "profit_factor": 0.524,
+       "exits": {
+        "stop": 2577,
+        "target": 1559,
+        "time": 139,
+        "end": 1
+       }
+      },
+      "pt_1300_1600": {
+       "trades": 1337,
+       "long": 638,
+       "win_rate": 0.3313,
+       "avg_net_bp": -12.55,
+       "avg_gross_bp": 1.24,
+       "avg_R": -0.564,
+       "median_risk_bp": 31.8,
+       "profit_factor": 0.52,
+       "exits": {
+        "stop": 591,
+        "time": 459,
+        "target": 287
+       }
+      }
+     },
+     "by_band_lowcost": {
+      "sd1": {
+       "trades": 4940,
+       "long": 2419,
+       "win_rate": 0.3271,
+       "avg_net_bp": -15.25,
+       "avg_gross_bp": -1.57,
+       "avg_R": -0.79,
+       "median_risk_bp": 25.8,
+       "profit_factor": 0.464,
+       "exits": {
+        "stop": 2977,
+        "target": 1582,
+        "time": 381
+       }
+      },
+      "sd2": {
+       "trades": 5398,
+       "long": 2613,
+       "win_rate": 0.3462,
+       "avg_net_bp": -15.25,
+       "avg_gross_bp": -1.63,
+       "avg_R": -0.941,
+       "median_risk_bp": 30.6,
+       "profit_factor": 0.487,
+       "exits": {
+        "stop": 3115,
+        "target": 2052,
+        "time": 230,
+        "end": 1
+       }
+      }
+     },
+     "dsr_lowcost_full": 0.0,
+     "edge_vs_baseline": {
+      "point": 5.411163741085048,
+      "ci_low": 4.521864984767415,
+      "ci_high": 6.202295447982097
+     }
+    }
+   },
+   "baseline_naive_fade": {
+    "signals": 0,
+    "primaries": 0,
+    "secondaries": 0,
+    "costs": {
+     "lowcost": {
+      "full": {
+       "trades": 30858,
+       "long": 14609,
+       "win_rate": 0.102,
+       "avg_net_bp": -13.57,
+       "avg_gross_bp": 0.34,
+       "avg_R": -57.674,
+       "median_risk_bp": 5.1,
+       "profit_factor": 0.326,
+       "exits": {
+        "stop": 27540,
+        "target": 2809,
+        "time": 508,
+        "end": 1
+       },
+       "days": 2496,
+       "total_ret": -41.8642,
+       "ann_ret": -6.122,
+       "sharpe": -15.709,
+       "max_dd": 41.8636,
+       "mean_ci95_bp": [
+        -175.509,
+        -160.022
+       ]
+      },
+      "half_1": {
+       "trades": 14135,
+       "long": 6776,
+       "win_rate": 0.1123,
+       "avg_net_bp": -13.82,
+       "avg_gross_bp": 0.08,
+       "avg_R": -44.171,
+       "median_risk_bp": 7.9,
+       "profit_factor": 0.393,
+       "exits": {
+        "stop": 12482,
+        "target": 1388,
+        "time": 264,
+        "end": 1
+       },
+       "days": 1247,
+       "total_ret": -19.5376,
+       "ann_ret": -5.7187,
+       "sharpe": -13.597,
+       "max_dd": 19.5374,
+       "mean_ci95_bp": [
+        -168.224,
+        -145.155
+       ]
+      },
+      "half_2": {
+       "trades": 14655,
+       "long": 6955,
+       "win_rate": 0.0935,
+       "avg_net_bp": -13.42,
+       "avg_gross_bp": 0.5,
+       "avg_R": -66.156,
+       "median_risk_bp": 3.8,
+       "profit_factor": 0.259,
+       "exits": {
+        "stop": 13202,
+        "target": 1239,
+        "time": 214
+       },
+       "days": 1065,
+       "total_ret": -19.661,
+       "ann_ret": -6.7383,
+       "sharpe": -18.244,
+       "max_dd": 19.661,
+       "mean_ci95_bp": [
+        -196.798,
+        -172.933
+       ]
+      },
+      "author_window": {
+       "trades": 2068,
+       "long": 878,
+       "win_rate": 0.0928,
+       "avg_net_bp": -12.89,
+       "avg_gross_bp": 1.02,
+       "avg_R": -93.891,
+       "median_risk_bp": 2.6,
+       "profit_factor": 0.211,
+       "exits": {
+        "stop": 1856,
+        "target": 182,
+        "time": 30
+       },
+       "days": 184,
+       "total_ret": -2.6655,
+       "ann_ret": -5.2875,
+       "sharpe": -21.241,
+       "max_dd": 2.6655,
+       "mean_ci95_bp": [
+        -163.843,
+        -125.551
+       ]
+      }
+     },
+     "lowcost_2x": {
+      "full": {
+       "trades": 30858,
+       "long": 14609,
+       "win_rate": 0.1013,
+       "avg_net_bp": -15.48,
+       "avg_gross_bp": 0.34,
+       "avg_R": -66.035,
+       "median_risk_bp": 5.1,
+       "profit_factor": 0.294,
+       "exits": {
+        "stop": 27540,
+        "target": 2809,
+        "time": 508,
+        "end": 1
+       },
+       "days": 2496,
+       "total_ret": -47.7548,
+       "ann_ret": -6.9834,
+       "sharpe": -16.629,
+       "max_dd": 47.7548,
+       "mean_ci95_bp": [
+        -199.856,
+        -182.925
+       ]
+      },
+      "half_1": {
+       "trades": 14135,
+       "long": 6776,
+       "win_rate": 0.112,
+       "avg_net_bp": -15.72,
+       "avg_gross_bp": 0.08,
+       "avg_R": -50.496,
+       "median_risk_bp": 7.9,
+       "profit_factor": 0.36,
+       "exits": {
+        "stop": 12482,
+        "target": 1388,
+        "time": 264,
+        "end": 1
+       },
+       "days": 1247,
+       "total_ret": -22.2258,
+       "ann_ret": -6.5055,
+       "sharpe": -14.556,
+       "max_dd": 22.2258,
+       "mean_ci95_bp": [
+        -190.721,
+        -166.003
+       ]
+      },
+      "half_2": {
+       "trades": 14655,
+       "long": 6955,
+       "win_rate": 0.0927,
+       "avg_net_bp": -15.33,
+       "avg_gross_bp": 0.5,
+       "avg_R": -75.837,
+       "median_risk_bp": 3.8,
+       "profit_factor": 0.23,
+       "exits": {
+        "stop": 13202,
+        "target": 1239,
+        "time": 214
+       },
+       "days": 1065,
+       "total_ret": -22.4681,
+       "ann_ret": -7.7003,
+       "sharpe": -19.024,
+       "max_dd": 22.4681,
+       "mean_ci95_bp": [
+        -224.395,
+        -197.946
+       ]
+      },
+      "author_window": {
+       "trades": 2068,
+       "long": 878,
+       "win_rate": 0.0895,
+       "avg_net_bp": -14.8,
+       "avg_gross_bp": 1.02,
+       "avg_R": -107.415,
+       "median_risk_bp": 2.6,
+       "profit_factor": 0.184,
+       "exits": {
+        "stop": 1856,
+        "target": 182,
+        "time": 30
+       },
+       "days": 184,
+       "total_ret": -3.0609,
+       "ann_ret": -6.0719,
+       "sharpe": -21.897,
+       "max_dd": 3.0609,
+       "mean_ci95_bp": [
+        -187.798,
+        -144.291
+       ]
+      }
+     },
+     "us_retail": {
+      "full": {
+       "trades": 30858,
+       "long": 14609,
+       "win_rate": 0.0052,
+       "avg_net_bp": -183.57,
+       "avg_gross_bp": 0.34,
+       "avg_R": -771.294,
+       "median_risk_bp": 5.1,
+       "profit_factor": 0.003,
+       "exits": {
+        "stop": 27540,
+        "target": 2809,
+        "time": 508,
+        "end": 1
+       },
+       "days": 2496,
+       "total_ret": -566.4599,
+       "ann_ret": -82.8357,
+       "sharpe": -24.046,
+       "max_dd": 566.4599,
+       "mean_ci95_bp": [
+        -2347.763,
+        -2193.963
+       ]
+      },
+      "half_1": {
+       "trades": 14135,
+       "long": 6776,
+       "win_rate": 0.0096,
+       "avg_net_bp": -183.83,
+       "avg_gross_bp": 0.08,
+       "avg_R": -583.419,
+       "median_risk_bp": 7.9,
+       "profit_factor": 0.006,
+       "exits": {
+        "stop": 12482,
+        "target": 1388,
+        "time": 264,
+        "end": 1
+       },
+       "days": 1247,
+       "total_ret": -259.8399,
+       "ann_ret": -76.0558,
+       "sharpe": -23.548,
+       "max_dd": 259.8399,
+       "mean_ci95_bp": [
+        -2187.639,
+        -1985.032
+       ]
+      },
+      "half_2": {
+       "trades": 14655,
+       "long": 6955,
+       "win_rate": 0.0015,
+       "avg_net_bp": -183.42,
+       "avg_gross_bp": 0.5,
+       "avg_R": -893.274,
+       "median_risk_bp": 3.8,
+       "profit_factor": 0.001,
+       "exits": {
+        "stop": 13202,
+        "target": 1239,
+        "time": 214
+       },
+       "days": 1065,
+       "total_ret": -268.7995,
+       "ann_ret": -92.1238,
+       "sharpe": -24.833,
+       "max_dd": 268.7995,
+       "mean_ci95_bp": [
+        -2654.619,
+        -2398.852
+       ]
+      },
+      "author_window": {
+       "trades": 2068,
+       "long": 878,
+       "win_rate": 0.001,
+       "avg_net_bp": -182.88,
+       "avg_gross_bp": 1.02,
+       "avg_R": -1246.504,
+       "median_risk_bp": 2.6,
+       "profit_factor": 0.0,
+       "exits": {
+        "stop": 1856,
+        "target": 182,
+        "time": 30
+       },
+       "days": 184,
+       "total_ret": -37.8205,
+       "ann_ret": -75.0243,
+       "sharpe": -25.96,
+       "max_dd": 37.8205,
+       "mean_ci95_bp": [
+        -2289.051,
+        -1821.126
+       ]
+      }
+     },
+     "gross": {
+      "full": {
+       "trades": 30858,
+       "long": 14609,
+       "win_rate": 0.1061,
+       "avg_net_bp": 0.34,
+       "avg_gross_bp": 0.34,
+       "avg_R": 1.061,
+       "median_risk_bp": 5.1,
+       "profit_factor": 1.045,
+       "exits": {
+        "stop": 27540,
+        "target": 2809,
+        "time": 508,
+        "end": 1
+       },
+       "days": 2496,
+       "total_ret": 1.0568,
+       "ann_ret": 0.1545,
+       "sharpe": 0.654,
+       "max_dd": 0.5004,
+       "mean_ci95_bp": [
+        -0.012,
+        8.485
+       ]
+      },
+      "half_1": {
+       "trades": 14135,
+       "long": 6776,
+       "win_rate": 0.1153,
+       "avg_net_bp": 0.08,
+       "avg_gross_bp": 0.08,
+       "avg_R": 0.219,
+       "median_risk_bp": 7.9,
+       "profit_factor": 1.008,
+       "exits": {
+        "stop": 12482,
+        "target": 1388,
+        "time": 264,
+        "end": 1
+       },
+       "days": 1247,
+       "total_ret": 0.1131,
+       "ann_ret": 0.0331,
+       "sharpe": 0.115,
+       "max_dd": 0.4779,
+       "mean_ci95_bp": [
+        -6.363,
+        8.499
+       ]
+      },
+      "half_2": {
+       "trades": 14655,
+       "long": 6955,
+       "win_rate": 0.0979,
+       "avg_net_bp": 0.5,
+       "avg_gross_bp": 0.5,
+       "avg_R": 1.911,
+       "median_risk_bp": 3.8,
+       "profit_factor": 1.092,
+       "exits": {
+        "stop": 13202,
+        "target": 1239,
+        "time": 214
+       },
+       "days": 1065,
+       "total_ret": 0.7323,
+       "ann_ret": 0.251,
+       "sharpe": 1.402,
+       "max_dd": 0.1473,
+       "mean_ci95_bp": [
+        1.605,
+        11.939
+       ]
+      },
+      "author_window": {
+       "trades": 2068,
+       "long": 878,
+       "win_rate": 0.1011,
+       "avg_net_bp": 1.02,
+       "avg_gross_bp": 1.02,
+       "avg_R": 0.994,
+       "median_risk_bp": 2.6,
+       "profit_factor": 1.275,
+       "exits": {
+        "stop": 1856,
+        "target": 182,
+        "time": 30
+       },
+       "days": 184,
+       "total_ret": 0.2114,
+       "ann_ret": 0.4194,
+       "sharpe": 4.044,
+       "max_dd": 0.0368,
+       "mean_ci95_bp": [
+        3.958,
+        19.646
+       ]
+      }
+     }
+    },
+    "by_year_lowcost": {
+     "2020": {
+      "trades": 3765,
+      "ret": -4.8809,
+      "sharpe": -12.702
+     },
+     "2021": {
+      "trades": 4468,
+      "ret": -6.3066,
+      "sharpe": -13.629
+     },
+     "2022": {
+      "trades": 4239,
+      "ret": -5.9718,
+      "sharpe": -13.898
+     },
+     "2023": {
+      "trades": 4247,
+      "ret": -5.9531,
+      "sharpe": -16.168
+     },
+     "2024": {
+      "trades": 5253,
+      "ret": -6.967,
+      "sharpe": -19.913
+     },
+     "2025": {
+      "trades": 5296,
+      "ret": -7.0225,
+      "sharpe": -18.25
+     },
+     "2026": {
+      "trades": 3590,
+      "ret": -4.7623,
+      "sharpe": -18.423
+     }
+    },
+    "by_session_block_lowcost": {
+     "pt_00_0630": {
+      "trades": 12009,
+      "long": 5585,
+      "win_rate": 0.0979,
+      "avg_net_bp": -14.15,
+      "avg_gross_bp": -0.25,
+      "avg_R": -70.935,
+      "median_risk_bp": 4.2,
+      "profit_factor": 0.275,
+      "exits": {
+       "stop": 10795,
+       "target": 1212,
+       "time": 2
+      }
+     },
+     "pt_0630_1300_us_cash": {
+      "trades": 14995,
+      "long": 7270,
+      "win_rate": 0.0956,
+      "avg_net_bp": -13.92,
+      "avg_gross_bp": -0.01,
+      "avg_R": -48.944,
+      "median_risk_bp": 5.7,
+      "profit_factor": 0.324,
+      "exits": {
+       "stop": 13546,
+       "target": 1345,
+       "time": 103,
+       "end": 1
+      }
+     },
+     "pt_1300_1600": {
+      "trades": 3841,
+      "long": 1751,
+      "win_rate": 0.1403,
+      "avg_net_bp": -10.38,
+      "avg_gross_bp": 3.55,
+      "avg_R": -50.892,
+      "median_risk_bp": 6.4,
+      "profit_factor": 0.486,
+      "exits": {
+       "stop": 3199,
+       "time": 390,
+       "target": 252
+      }
+     }
+    }
+   }
+  },
+  {
+   "symbol": "ETHUSDT",
+   "variants": {
+    "adr_2sd_tv": {
+     "signals": 4503,
+     "primaries": 13805,
+     "secondaries": 13500,
+     "costs": {
+      "lowcost": {
+       "full": {
+        "trades": 4423,
+        "long": 2098,
+        "win_rate": 0.3823,
+        "avg_net_bp": -15.34,
+        "avg_gross_bp": -1.71,
+        "avg_R": -0.405,
+        "median_risk_bp": 43.6,
+        "profit_factor": 0.605,
+        "exits": {
+         "stop": 2544,
+         "target": 1646,
+         "time": 233
+        },
+        "days": 2496,
+        "total_ret": -6.784,
+        "ann_ret": -0.9921,
+        "sharpe": -4.762,
+        "max_dd": 6.7857,
+        "mean_ci95_bp": [
+         -31.266,
+         -23.079
+        ]
+       },
+       "half_1": {
+        "trades": 2166,
+        "long": 1003,
+        "win_rate": 0.373,
+        "avg_net_bp": -18.06,
+        "avg_gross_bp": -4.42,
+        "avg_R": -0.348,
+        "median_risk_bp": 53.6,
+        "profit_factor": 0.616,
+        "exits": {
+         "stop": 1294,
+         "target": 768,
+         "time": 104
+        },
+        "days": 1247,
+        "total_ret": -3.9124,
+        "ann_ret": -1.1452,
+        "sharpe": -4.612,
+        "max_dd": 3.9134,
+        "mean_ci95_bp": [
+         -38.14,
+         -24.791
+        ]
+       },
+       "half_2": {
+        "trades": 1949,
+        "long": 963,
+        "win_rate": 0.3894,
+        "avg_net_bp": -13.45,
+        "avg_gross_bp": 0.16,
+        "avg_R": -0.45,
+        "median_risk_bp": 37.6,
+        "profit_factor": 0.579,
+        "exits": {
+         "stop": 1087,
+         "target": 750,
+         "time": 112
+        },
+        "days": 1065,
+        "total_ret": -2.6221,
+        "ann_ret": -0.8986,
+        "sharpe": -5.452,
+        "max_dd": 2.6245,
+        "mean_ci95_bp": [
+         -29.685,
+         -19.45
+        ]
+       },
+       "author_window": {
+        "trades": 308,
+        "long": 132,
+        "win_rate": 0.4026,
+        "avg_net_bp": -8.1,
+        "avg_gross_bp": 5.48,
+        "avg_R": -0.515,
+        "median_risk_bp": 33.0,
+        "profit_factor": 0.672,
+        "exits": {
+         "stop": 163,
+         "target": 128,
+         "time": 17
+        },
+        "days": 184,
+        "total_ret": -0.2495,
+        "ann_ret": -0.495,
+        "sharpe": -4.402,
+        "max_dd": 0.2536,
+        "mean_ci95_bp": [
+         -22.794,
+         -4.787
+        ]
+       }
+      },
+      "lowcost_2x": {
+       "full": {
+        "trades": 4423,
+        "long": 2098,
+        "win_rate": 0.3783,
+        "avg_net_bp": -16.97,
+        "avg_gross_bp": -1.71,
+        "avg_R": -0.455,
+        "median_risk_bp": 43.6,
+        "profit_factor": 0.577,
+        "exits": {
+         "stop": 2544,
+         "target": 1646,
+         "time": 233
+        },
+        "days": 2496,
+        "total_ret": -7.504,
+        "ann_ret": -1.0973,
+        "sharpe": -5.212,
+        "max_dd": 7.505,
+        "mean_ci95_bp": [
+         -34.184,
+         -25.915
+        ]
+       },
+       "half_1": {
+        "trades": 2166,
+        "long": 1003,
+        "win_rate": 0.3712,
+        "avg_net_bp": -19.71,
+        "avg_gross_bp": -4.42,
+        "avg_R": -0.387,
+        "median_risk_bp": 53.6,
+        "profit_factor": 0.592,
+        "exits": {
+         "stop": 1294,
+         "target": 768,
+         "time": 104
+        },
+        "days": 1247,
+        "total_ret": -4.2688,
+        "ann_ret": -1.2495,
+        "sharpe": -4.99,
+        "max_dd": 4.2695,
+        "mean_ci95_bp": [
+         -41.091,
+         -27.55
+        ]
+       },
+       "half_2": {
+        "trades": 1949,
+        "long": 963,
+        "win_rate": 0.3833,
+        "avg_net_bp": -15.07,
+        "avg_gross_bp": 0.16,
+        "avg_R": -0.51,
+        "median_risk_bp": 37.6,
+        "profit_factor": 0.546,
+        "exits": {
+         "stop": 1087,
+         "target": 750,
+         "time": 112
+        },
+        "days": 1065,
+        "total_ret": -2.9369,
+        "ann_ret": -1.0065,
+        "sharpe": -6.009,
+        "max_dd": 2.9369,
+        "mean_ci95_bp": [
+         -32.758,
+         -22.333
+        ]
+       },
+       "author_window": {
+        "trades": 308,
+        "long": 132,
+        "win_rate": 0.3961,
+        "avg_net_bp": -9.69,
+        "avg_gross_bp": 5.48,
+        "avg_R": -0.585,
+        "median_risk_bp": 33.0,
+        "profit_factor": 0.625,
+        "exits": {
+         "stop": 163,
+         "target": 128,
+         "time": 17
+        },
+        "days": 184,
+        "total_ret": -0.2983,
+        "ann_ret": -0.5918,
+        "sharpe": -5.16,
+        "max_dd": 0.301,
+        "mean_ci95_bp": [
+         -25.597,
+         -7.229
+        ]
+       }
+      },
+      "us_retail": {
+       "full": {
+        "trades": 4423,
+        "long": 2098,
+        "win_rate": 0.0183,
+        "avg_net_bp": -185.35,
+        "avg_gross_bp": -1.71,
+        "avg_R": -5.536,
+        "median_risk_bp": 43.6,
+        "profit_factor": 0.007,
+        "exits": {
+         "stop": 2544,
+         "target": 1646,
+         "time": 233
+        },
+        "days": 2496,
+        "total_ret": -81.9783,
+        "ann_ret": -11.988,
+        "sharpe": -21.58,
+        "max_dd": 81.9783,
+        "mean_ci95_bp": [
+         -341.552,
+         -315.874
+        ]
+       },
+       "half_1": {
+        "trades": 2166,
+        "long": 1003,
+        "win_rate": 0.0305,
+        "avg_net_bp": -188.08,
+        "avg_gross_bp": -4.42,
+        "avg_R": -4.26,
+        "median_risk_bp": 53.6,
+        "profit_factor": 0.012,
+        "exits": {
+         "stop": 1294,
+         "target": 768,
+         "time": 104
+        },
+        "days": 1247,
+        "total_ret": -40.7374,
+        "ann_ret": -11.9239,
+        "sharpe": -20.602,
+        "max_dd": 40.7374,
+        "mean_ci95_bp": [
+         -346.198,
+         -309.057
+        ]
+       },
+       "half_2": {
+        "trades": 1949,
+        "long": 963,
+        "win_rate": 0.0072,
+        "avg_net_bp": -183.45,
+        "avg_gross_bp": 0.16,
+        "avg_R": -6.609,
+        "median_risk_bp": 37.6,
+        "profit_factor": 0.002,
+        "exits": {
+         "stop": 1087,
+         "target": 750,
+         "time": 112
+        },
+        "days": 1065,
+        "total_ret": -35.7553,
+        "ann_ret": -12.2542,
+        "sharpe": -22.546,
+        "max_dd": 35.7553,
+        "mean_ci95_bp": [
+         -354.694,
+         -317.278
+        ]
+       },
+       "author_window": {
+        "trades": 308,
+        "long": 132,
+        "win_rate": 0.0032,
+        "avg_net_bp": -178.11,
+        "avg_gross_bp": 5.48,
+        "avg_R": -7.724,
+        "median_risk_bp": 33.0,
+        "profit_factor": 0.0,
+        "exits": {
+         "stop": 163,
+         "target": 128,
+         "time": 17
+        },
+        "days": 184,
+        "total_ret": -5.4856,
+        "ann_ret": -10.8818,
+        "sharpe": -24.065,
+        "max_dd": 5.4856,
+        "mean_ci95_bp": [
+         -333.771,
+         -264.685
+        ]
+       }
+      },
+      "gross": {
+       "full": {
+        "trades": 4423,
+        "long": 2098,
+        "win_rate": 0.4074,
+        "avg_net_bp": -1.71,
+        "avg_gross_bp": -1.71,
+        "avg_R": 0.007,
+        "median_risk_bp": 43.6,
+        "profit_factor": 0.944,
+        "exits": {
+         "stop": 2544,
+         "target": 1646,
+         "time": 233
+        },
+        "days": 2496,
+        "total_ret": -0.7563,
+        "ann_ret": -0.1106,
+        "sharpe": -0.553,
+        "max_dd": 1.0442,
+        "mean_ci95_bp": [
+         -6.891,
+         0.816
+        ]
+       },
+       "half_1": {
+        "trades": 2166,
+        "long": 1003,
+        "win_rate": 0.386,
+        "avg_net_bp": -4.42,
+        "avg_gross_bp": -4.42,
+        "avg_R": -0.034,
+        "median_risk_bp": 53.6,
+        "profit_factor": 0.885,
+        "exits": {
+         "stop": 1294,
+         "target": 768,
+         "time": 104
+        },
+        "days": 1247,
+        "total_ret": -0.9567,
+        "ann_ret": -0.28,
+        "sharpe": -1.166,
+        "max_dd": 1.0159,
+        "mean_ci95_bp": [
+         -14.186,
+         -1.476
+        ]
+       },
+       "half_2": {
+        "trades": 1949,
+        "long": 963,
+        "win_rate": 0.4233,
+        "avg_net_bp": 0.16,
+        "avg_gross_bp": 0.16,
+        "avg_R": 0.043,
+        "median_risk_bp": 37.6,
+        "profit_factor": 1.007,
+        "exits": {
+         "stop": 1087,
+         "target": 750,
+         "time": 112
+        },
+        "days": 1065,
+        "total_ret": 0.0315,
+        "ann_ret": 0.0108,
+        "sharpe": 0.07,
+        "max_dd": 0.2104,
+        "mean_ci95_bp": [
+         -4.309,
+         5.149
+        ]
+       },
+       "author_window": {
+        "trades": 308,
+        "long": 132,
+        "win_rate": 0.4578,
+        "avg_net_bp": 5.48,
+        "avg_gross_bp": 5.48,
+        "avg_R": 0.063,
+        "median_risk_bp": 33.0,
+        "profit_factor": 1.325,
+        "exits": {
+         "stop": 163,
+         "target": 128,
+         "time": 17
+        },
+        "days": 184,
+        "total_ret": 0.1689,
+        "ann_ret": 0.335,
+        "sharpe": 3.172,
+        "max_dd": 0.0337,
+        "mean_ci95_bp": [
+         0.732,
+         17.242
+        ]
+       }
+      }
+     },
+     "by_year_lowcost": {
+      "2020": {
+       "trades": 585,
+       "ret": -0.966,
+       "sharpe": -3.82
+      },
+      "2021": {
+       "trades": 744,
+       "ret": -1.5862,
+       "sharpe": -5.252
+      },
+      "2022": {
+       "trades": 643,
+       "ret": -1.0195,
+       "sharpe": -4.743
+      },
+      "2023": {
+       "trades": 543,
+       "ret": -0.6727,
+       "sharpe": -5.528
+      },
+      "2024": {
+       "trades": 666,
+       "ret": -0.9662,
+       "sharpe": -6.316
+      },
+      "2025": {
+       "trades": 703,
+       "ret": -1.0798,
+       "sharpe": -5.552
+      },
+      "2026": {
+       "trades": 539,
+       "ret": -0.4937,
+       "sharpe": -3.959
+      }
+     },
+     "by_session_block_lowcost": {
+      "pt_00_0630": {
+       "trades": 1945,
+       "long": 899,
+       "win_rate": 0.3609,
+       "avg_net_bp": -19.31,
+       "avg_gross_bp": -5.7,
+       "avg_R": -0.547,
+       "median_risk_bp": 36.7,
+       "profit_factor": 0.482,
+       "exits": {
+        "stop": 1195,
+        "target": 748,
+        "time": 2
+       }
+      },
+      "pt_0630_1300_us_cash": {
+       "trades": 1995,
+       "long": 979,
+       "win_rate": 0.389,
+       "avg_net_bp": -14.21,
+       "avg_gross_bp": -0.59,
+       "avg_R": -0.328,
+       "median_risk_bp": 49.2,
+       "profit_factor": 0.66,
+       "exits": {
+        "stop": 1169,
+        "target": 764,
+        "time": 62
+       }
+      },
+      "pt_1300_1600": {
+       "trades": 480,
+       "long": 220,
+       "win_rate": 0.4437,
+       "avg_net_bp": -3.93,
+       "avg_gross_bp": 9.79,
+       "avg_R": -0.148,
+       "median_risk_bp": 58.4,
+       "profit_factor": 0.882,
+       "exits": {
+        "stop": 180,
+        "time": 166,
+        "target": 134
+       }
+      }
+     },
+     "by_band_lowcost": {
+      "sd1": {
+       "trades": 0
+      },
+      "sd2": {
+       "trades": 4423,
+       "long": 2098,
+       "win_rate": 0.3823,
+       "avg_net_bp": -15.34,
+       "avg_gross_bp": -1.71,
+       "avg_R": -0.405,
+       "median_risk_bp": 43.6,
+       "profit_factor": 0.605,
+       "exits": {
+        "stop": 2544,
+        "target": 1646,
+        "time": 233
+       }
+      }
+     },
+     "dsr_lowcost_full": 0.0,
+     "edge_vs_baseline": {
+      "point": 8.594899426264366,
+      "ci_low": 7.760351685934237,
+      "ci_high": 9.450575260500127
+     }
+    },
+    "adr_2sd_taker": {
+     "signals": 5228,
+     "primaries": 12567,
+     "secondaries": 15855,
+     "costs": {
+      "lowcost": {
+       "full": {
+        "trades": 5131,
+        "long": 2557,
+        "win_rate": 0.3925,
+        "avg_net_bp": -15.34,
+        "avg_gross_bp": -1.73,
+        "avg_R": -0.392,
+        "median_risk_bp": 45.5,
+        "profit_factor": 0.604,
+        "exits": {
+         "stop": 2863,
+         "target": 2020,
+         "time": 248
+        },
+        "days": 2496,
+        "total_ret": -7.8689,
+        "ann_ret": -1.1507,
+        "sharpe": -4.765,
+        "max_dd": 7.8696,
+        "mean_ci95_bp": [
+         -35.94,
+         -27.162
+        ]
+       },
+       "half_1": {
+        "trades": 2486,
+        "long": 1214,
+        "win_rate": 0.387,
+        "avg_net_bp": -17.29,
+        "avg_gross_bp": -3.67,
+        "avg_R": -0.345,
+        "median_risk_bp": 54.7,
+        "profit_factor": 0.627,
+        "exits": {
+         "stop": 1437,
+         "target": 937,
+         "time": 112
+        },
+        "days": 1247,
+        "total_ret": -4.2991,
+        "ann_ret": -1.2584,
+        "sharpe": -4.395,
+        "max_dd": 4.3018,
+        "mean_ci95_bp": [
+         -42.162,
+         -27.072
+        ]
+       },
+       "half_2": {
+        "trades": 2265,
+        "long": 1166,
+        "win_rate": 0.3921,
+        "avg_net_bp": -14.38,
+        "avg_gross_bp": -0.78,
+        "avg_R": -0.437,
+        "median_risk_bp": 39.1,
+        "profit_factor": 0.562,
+        "exits": {
+         "stop": 1238,
+         "target": 910,
+         "time": 117
+        },
+        "days": 1065,
+        "total_ret": -3.2571,
+        "ann_ret": -1.1163,
+        "sharpe": -5.767,
+        "max_dd": 3.2571,
+        "mean_ci95_bp": [
+         -36.36,
+         -24.994
+        ]
+       },
+       "author_window": {
+        "trades": 380,
+        "long": 177,
+        "win_rate": 0.4316,
+        "avg_net_bp": -8.23,
+        "avg_gross_bp": 5.32,
+        "avg_R": -0.432,
+        "median_risk_bp": 33.1,
+        "profit_factor": 0.661,
+        "exits": {
+         "stop": 188,
+         "target": 173,
+         "time": 19
+        },
+        "days": 184,
+        "total_ret": -0.3127,
+        "ann_ret": -0.6203,
+        "sharpe": -4.616,
+        "max_dd": 0.3139,
+        "mean_ci95_bp": [
+         -27.809,
+         -6.498
+        ]
+       }
+      },
+      "lowcost_2x": {
+       "full": {
+        "trades": 5131,
+        "long": 2557,
+        "win_rate": 0.388,
+        "avg_net_bp": -16.94,
+        "avg_gross_bp": -1.73,
+        "avg_R": -0.439,
+        "median_risk_bp": 45.5,
+        "profit_factor": 0.576,
+        "exits": {
+         "stop": 2863,
+         "target": 2020,
+         "time": 248
+        },
+        "days": 2496,
+        "total_ret": -8.693,
+        "ann_ret": -1.2712,
+        "sharpe": -5.213,
+        "max_dd": 8.693,
+        "mean_ci95_bp": [
+         -39.268,
+         -30.373
+        ]
+       },
+       "half_1": {
+        "trades": 2486,
+        "long": 1214,
+        "win_rate": 0.3846,
+        "avg_net_bp": -18.92,
+        "avg_gross_bp": -3.67,
+        "avg_R": -0.382,
+        "median_risk_bp": 54.7,
+        "profit_factor": 0.602,
+        "exits": {
+         "stop": 1437,
+         "target": 937,
+         "time": 112
+        },
+        "days": 1247,
+        "total_ret": -4.7025,
+        "ann_ret": -1.3764,
+        "sharpe": -4.773,
+        "max_dd": 4.7046,
+        "mean_ci95_bp": [
+         -45.45,
+         -30.27
+        ]
+       },
+       "half_2": {
+        "trades": 2265,
+        "long": 1166,
+        "win_rate": 0.3859,
+        "avg_net_bp": -15.98,
+        "avg_gross_bp": -0.78,
+        "avg_R": -0.491,
+        "median_risk_bp": 39.1,
+        "profit_factor": 0.53,
+        "exits": {
+         "stop": 1238,
+         "target": 910,
+         "time": 117
+        },
+        "days": 1065,
+        "total_ret": -3.6191,
+        "ann_ret": -1.2403,
+        "sharpe": -6.309,
+        "max_dd": 3.6191,
+        "mean_ci95_bp": [
+         -39.851,
+         -28.309
+        ]
+       },
+       "author_window": {
+        "trades": 380,
+        "long": 177,
+        "win_rate": 0.4237,
+        "avg_net_bp": -9.77,
+        "avg_gross_bp": 5.32,
+        "avg_R": -0.495,
+        "median_risk_bp": 33.1,
+        "profit_factor": 0.615,
+        "exits": {
+         "stop": 188,
+         "target": 173,
+         "time": 19
+        },
+        "days": 184,
+        "total_ret": -0.3714,
+        "ann_ret": -0.7367,
+        "sharpe": -5.374,
+        "max_dd": 0.3714,
+        "mean_ci95_bp": [
+         -31.276,
+         -9.554
+        ]
+       }
+      },
+      "us_retail": {
+       "full": {
+        "trades": 5131,
+        "long": 2557,
+        "win_rate": 0.0187,
+        "avg_net_bp": -185.36,
+        "avg_gross_bp": -1.73,
+        "avg_R": -5.275,
+        "median_risk_bp": 45.5,
+        "profit_factor": 0.008,
+        "exits": {
+         "stop": 2863,
+         "target": 2020,
+         "time": 248
+        },
+        "days": 2496,
+        "total_ret": -95.1059,
+        "ann_ret": -13.9077,
+        "sharpe": -23.021,
+        "max_dd": 95.1059,
+        "mean_ci95_bp": [
+         -393.793,
+         -367.968
+        ]
+       },
+       "half_1": {
+        "trades": 2486,
+        "long": 1214,
+        "win_rate": 0.0306,
+        "avg_net_bp": -187.32,
+        "avg_gross_bp": -3.67,
+        "avg_R": -4.176,
+        "median_risk_bp": 54.7,
+        "profit_factor": 0.014,
+        "exits": {
+         "stop": 1437,
+         "target": 937,
+         "time": 112
+        },
+        "days": 1247,
+        "total_ret": -46.5675,
+        "ann_ret": -13.6304,
+        "sharpe": -21.944,
+        "max_dd": 46.5675,
+        "mean_ci95_bp": [
+         -393.183,
+         -354.778
+        ]
+       },
+       "half_2": {
+        "trades": 2265,
+        "long": 1166,
+        "win_rate": 0.0079,
+        "avg_net_bp": -184.39,
+        "avg_gross_bp": -0.78,
+        "avg_R": -6.15,
+        "median_risk_bp": 39.1,
+        "profit_factor": 0.003,
+        "exits": {
+         "stop": 1238,
+         "target": 910,
+         "time": 117
+        },
+        "days": 1065,
+        "total_ret": -41.7642,
+        "ann_ret": -14.3136,
+        "sharpe": -24.094,
+        "max_dd": 41.7642,
+        "mean_ci95_bp": [
+         -411.604,
+         -373.887
+        ]
+       },
+       "author_window": {
+        "trades": 380,
+        "long": 177,
+        "win_rate": 0.0053,
+        "avg_net_bp": -178.27,
+        "avg_gross_bp": 5.32,
+        "avg_R": -7.248,
+        "median_risk_bp": 33.1,
+        "profit_factor": 0.001,
+        "exits": {
+         "stop": 188,
+         "target": 173,
+         "time": 19
+        },
+        "days": 184,
+        "total_ret": -6.7741,
+        "ann_ret": -13.4378,
+        "sharpe": -24.858,
+        "max_dd": 6.7741,
+        "mean_ci95_bp": [
+         -406.646,
+         -333.743
+        ]
+       }
+      },
+      "gross": {
+       "full": {
+        "trades": 5131,
+        "long": 2557,
+        "win_rate": 0.4255,
+        "avg_net_bp": -1.73,
+        "avg_gross_bp": -1.73,
+        "avg_R": -0.001,
+        "median_risk_bp": 45.5,
+        "profit_factor": 0.943,
+        "exits": {
+         "stop": 2863,
+         "target": 2020,
+         "time": 248
+        },
+        "days": 2496,
+        "total_ret": -0.8869,
+        "ann_ret": -0.1297,
+        "sharpe": -0.559,
+        "max_dd": 1.1556,
+        "mean_ci95_bp": [
+         -7.79,
+         0.492
+        ]
+       },
+       "half_1": {
+        "trades": 2486,
+        "long": 1214,
+        "win_rate": 0.4071,
+        "avg_net_bp": -3.67,
+        "avg_gross_bp": -3.67,
+        "avg_R": -0.038,
+        "median_risk_bp": 54.7,
+        "profit_factor": 0.903,
+        "exits": {
+         "stop": 1437,
+         "target": 937,
+         "time": 112
+        },
+        "days": 1247,
+        "total_ret": -0.912,
+        "ann_ret": -0.2669,
+        "sharpe": -0.959,
+        "max_dd": 1.0252,
+        "mean_ci95_bp": [
+         -14.679,
+         0.256
+        ]
+       },
+       "half_2": {
+        "trades": 2265,
+        "long": 1166,
+        "win_rate": 0.434,
+        "avg_net_bp": -0.78,
+        "avg_gross_bp": -0.78,
+        "avg_R": 0.02,
+        "median_risk_bp": 39.1,
+        "profit_factor": 0.968,
+        "exits": {
+         "stop": 1238,
+         "target": 910,
+         "time": 117
+        },
+        "days": 1065,
+        "total_ret": -0.177,
+        "ann_ret": -0.0607,
+        "sharpe": -0.335,
+        "max_dd": 0.3235,
+        "mean_ci95_bp": [
+         -6.861,
+         3.451
+        ]
+       },
+       "author_window": {
+        "trades": 380,
+        "long": 177,
+        "win_rate": 0.4947,
+        "avg_net_bp": 5.32,
+        "avg_gross_bp": 5.32,
+        "avg_R": 0.112,
+        "median_risk_bp": 33.1,
+        "profit_factor": 1.313,
+        "exits": {
+         "stop": 188,
+         "target": 173,
+         "time": 19
+        },
+        "days": 184,
+        "total_ret": 0.2021,
+        "ann_ret": 0.401,
+        "sharpe": 3.225,
+        "max_dd": 0.0439,
+        "mean_ci95_bp": [
+         0.879,
+         21.246
+        ]
+       }
+      }
+     },
+     "by_year_lowcost": {
+      "2020": {
+       "trades": 675,
+       "ret": -1.1622,
+       "sharpe": -4.598
+      },
+      "2021": {
+       "trades": 788,
+       "ret": -1.558,
+       "sharpe": -4.077
+      },
+      "2022": {
+       "trades": 752,
+       "ret": -1.2206,
+       "sharpe": -4.972
+      },
+      "2023": {
+       "trades": 712,
+       "ret": -0.9143,
+       "sharpe": -6.162
+      },
+      "2024": {
+       "trades": 778,
+       "ret": -1.0458,
+       "sharpe": -5.812
+      },
+      "2025": {
+       "trades": 789,
+       "ret": -1.3054,
+       "sharpe": -5.874
+      },
+      "2026": {
+       "trades": 637,
+       "ret": -0.6627,
+       "sharpe": -4.59
+      }
+     },
+     "by_session_block_lowcost": {
+      "pt_00_0630": {
+       "trades": 2290,
+       "long": 1103,
+       "win_rate": 0.3843,
+       "avg_net_bp": -17.17,
+       "avg_gross_bp": -3.59,
+       "avg_R": -0.501,
+       "median_risk_bp": 38.2,
+       "profit_factor": 0.516,
+       "exits": {
+        "stop": 1332,
+        "target": 956,
+        "time": 2
+       }
+      },
+      "pt_0630_1300_us_cash": {
+       "trades": 2309,
+       "long": 1186,
+       "win_rate": 0.3872,
+       "avg_net_bp": -16.1,
+       "avg_gross_bp": -2.5,
+       "avg_R": -0.343,
+       "median_risk_bp": 50.9,
+       "profit_factor": 0.623,
+       "exits": {
+        "stop": 1340,
+        "target": 908,
+        "time": 61
+       }
+      },
+      "pt_1300_1600": {
+       "trades": 530,
+       "long": 268,
+       "win_rate": 0.4528,
+       "avg_net_bp": -4.08,
+       "avg_gross_bp": 9.63,
+       "avg_R": -0.134,
+       "median_risk_bp": 62.7,
+       "profit_factor": 0.886,
+       "exits": {
+        "stop": 191,
+        "time": 183,
+        "target": 156
+       }
+      }
+     },
+     "by_band_lowcost": {
+      "sd1": {
+       "trades": 0
+      },
+      "sd2": {
+       "trades": 5131,
+       "long": 2557,
+       "win_rate": 0.3925,
+       "avg_net_bp": -15.34,
+       "avg_gross_bp": -1.73,
+       "avg_R": -0.392,
+       "median_risk_bp": 45.5,
+       "profit_factor": 0.604,
+       "exits": {
+        "stop": 2863,
+        "target": 2020,
+        "time": 248
+       }
+      }
+     },
+     "dsr_lowcost_full": 0.0,
+     "edge_vs_baseline": {
+      "point": 8.592172722995304,
+      "ci_low": 7.814700084023944,
+      "ci_high": 9.34177185501293
+     }
+    },
+    "adr_both_tv": {
+     "signals": 10636,
+     "primaries": 38754,
+     "secondaries": 42827,
+     "costs": {
+      "lowcost": {
+       "full": {
+        "trades": 9903,
+        "long": 4721,
+        "win_rate": 0.3594,
+        "avg_net_bp": -15.35,
+        "avg_gross_bp": -1.7,
+        "avg_R": -0.504,
+        "median_risk_bp": 38.1,
+        "profit_factor": 0.576,
+        "exits": {
+         "stop": 5840,
+         "target": 3459,
+         "time": 604
+        },
+        "days": 2496,
+        "total_ret": -15.2046,
+        "ann_ret": -2.2234,
+        "sharpe": -7.525,
+        "max_dd": 15.2103,
+        "mean_ci95_bp": [
+         -67.252,
+         -54.884
+        ]
+       },
+       "half_1": {
+        "trades": 4964,
+        "long": 2290,
+        "win_rate": 0.3513,
+        "avg_net_bp": -17.38,
+        "avg_gross_bp": -3.71,
+        "avg_R": -0.438,
+        "median_risk_bp": 45.4,
+        "profit_factor": 0.595,
+        "exits": {
+         "stop": 3008,
+         "target": 1661,
+         "time": 295
+        },
+        "days": 1247,
+        "total_ret": -8.6265,
+        "ann_ret": -2.525,
+        "sharpe": -7.181,
+        "max_dd": 8.6265,
+        "mean_ci95_bp": [
+         -79.813,
+         -58.896
+        ]
+       },
+       "half_2": {
+        "trades": 4231,
+        "long": 2120,
+        "win_rate": 0.3675,
+        "avg_net_bp": -13.55,
+        "avg_gross_bp": 0.08,
+        "avg_R": -0.544,
+        "median_risk_bp": 33.4,
+        "profit_factor": 0.553,
+        "exits": {
+         "stop": 2426,
+         "target": 1532,
+         "time": 273
+        },
+        "days": 1065,
+        "total_ret": -5.7347,
+        "ann_ret": -1.9654,
+        "sharpe": -8.4,
+        "max_dd": 5.717,
+        "mean_ci95_bp": [
+         -61.2,
+         -46.693
+        ]
+       },
+       "author_window": {
+        "trades": 708,
+        "long": 311,
+        "win_rate": 0.3672,
+        "avg_net_bp": -11.91,
+        "avg_gross_bp": 1.71,
+        "avg_R": -0.723,
+        "median_risk_bp": 25.9,
+        "profit_factor": 0.515,
+        "exits": {
+         "stop": 406,
+         "target": 266,
+         "time": 36
+        },
+        "days": 184,
+        "total_ret": -0.8434,
+        "ann_ret": -1.673,
+        "sharpe": -10.256,
+        "max_dd": 0.8503,
+        "mean_ci95_bp": [
+         -58.394,
+         -33.378
+        ]
+       }
+      },
+      "lowcost_2x": {
+       "full": {
+        "trades": 9903,
+        "long": 4721,
+        "win_rate": 0.355,
+        "avg_net_bp": -17.0,
+        "avg_gross_bp": -1.7,
+        "avg_R": -0.565,
+        "median_risk_bp": 38.1,
+        "profit_factor": 0.546,
+        "exits": {
+         "stop": 5840,
+         "target": 3459,
+         "time": 604
+        },
+        "days": 2496,
+        "total_ret": -16.8393,
+        "ann_ret": -2.4625,
+        "sharpe": -8.254,
+        "max_dd": 16.8442,
+        "mean_ci95_bp": [
+         -73.859,
+         -61.362
+        ]
+       },
+       "half_1": {
+        "trades": 4964,
+        "long": 2290,
+        "win_rate": 0.3491,
+        "avg_net_bp": -19.04,
+        "avg_gross_bp": -3.71,
+        "avg_R": -0.488,
+        "median_risk_bp": 45.4,
+        "profit_factor": 0.569,
+        "exits": {
+         "stop": 3008,
+         "target": 1661,
+         "time": 295
+        },
+        "days": 1247,
+        "total_ret": -9.4532,
+        "ann_ret": -2.767,
+        "sharpe": -7.81,
+        "max_dd": 9.4532,
+        "mean_ci95_bp": [
+         -86.498,
+         -65.47
+        ]
+       },
+       "half_2": {
+        "trades": 4231,
+        "long": 2120,
+        "win_rate": 0.3619,
+        "avg_net_bp": -15.19,
+        "avg_gross_bp": 0.08,
+        "avg_R": -0.613,
+        "median_risk_bp": 33.4,
+        "profit_factor": 0.519,
+        "exits": {
+         "stop": 2426,
+         "target": 1532,
+         "time": 273
+        },
+        "days": 1065,
+        "total_ret": -6.4277,
+        "ann_ret": -2.2029,
+        "sharpe": -9.282,
+        "max_dd": 6.4075,
+        "mean_ci95_bp": [
+         -67.78,
+         -53.179
+        ]
+       },
+       "author_window": {
+        "trades": 708,
+        "long": 311,
+        "win_rate": 0.3559,
+        "avg_net_bp": -13.54,
+        "avg_gross_bp": 1.71,
+        "avg_R": -0.813,
+        "median_risk_bp": 25.9,
+        "profit_factor": 0.475,
+        "exits": {
+         "stop": 406,
+         "target": 266,
+         "time": 36
+        },
+        "days": 184,
+        "total_ret": -0.9584,
+        "ann_ret": -1.9011,
+        "sharpe": -11.411,
+        "max_dd": 0.9635,
+        "mean_ci95_bp": [
+         -64.965,
+         -39.319
+        ]
+       }
+      },
+      "us_retail": {
+       "full": {
+        "trades": 9903,
+        "long": 4721,
+        "win_rate": 0.0156,
+        "avg_net_bp": -185.36,
+        "avg_gross_bp": -1.7,
+        "avg_R": -6.669,
+        "median_risk_bp": 38.1,
+        "profit_factor": 0.007,
+        "exits": {
+         "stop": 5840,
+         "target": 3459,
+         "time": 604
+        },
+        "days": 2496,
+        "total_ret": -183.559,
+        "ann_ret": -26.8426,
+        "sharpe": -35.52,
+        "max_dd": 183.559,
+        "mean_ci95_bp": [
+         -753.732,
+         -717.671
+        ]
+       },
+       "half_1": {
+        "trades": 4964,
+        "long": 2290,
+        "win_rate": 0.0254,
+        "avg_net_bp": -187.39,
+        "avg_gross_bp": -3.71,
+        "avg_R": -5.379,
+        "median_risk_bp": 45.4,
+        "profit_factor": 0.012,
+        "exits": {
+         "stop": 3008,
+         "target": 1661,
+         "time": 295
+        },
+        "days": 1247,
+        "total_ret": -93.0183,
+        "ann_ret": -27.2267,
+        "sharpe": -34.191,
+        "max_dd": 93.0183,
+        "mean_ci95_bp": [
+         -772.655,
+         -719.727
+        ]
+       },
+       "half_2": {
+        "trades": 4231,
+        "long": 2120,
+        "win_rate": 0.0064,
+        "avg_net_bp": -183.55,
+        "avg_gross_bp": 0.08,
+        "avg_R": -7.657,
+        "median_risk_bp": 33.4,
+        "profit_factor": 0.002,
+        "exits": {
+         "stop": 2426,
+         "target": 1532,
+         "time": 273
+        },
+        "days": 1065,
+        "total_ret": -77.6615,
+        "ann_ret": -26.6164,
+        "sharpe": -36.803,
+        "max_dd": 77.6615,
+        "mean_ci95_bp": [
+         -751.98,
+         -705.519
+        ]
+       },
+       "author_window": {
+        "trades": 708,
+        "long": 311,
+        "win_rate": 0.0014,
+        "avg_net_bp": -181.91,
+        "avg_gross_bp": 1.71,
+        "avg_R": -9.807,
+        "median_risk_bp": 25.9,
+        "profit_factor": 0.0,
+        "exits": {
+         "stop": 406,
+         "target": 266,
+         "time": 36
+        },
+        "days": 184,
+        "total_ret": -12.8792,
+        "ann_ret": -25.5484,
+        "sharpe": -39.456,
+        "max_dd": 12.8792,
+        "mean_ci95_bp": [
+         -749.997,
+         -653.295
+        ]
+       }
+      },
+      "gross": {
+       "full": {
+        "trades": 9903,
+        "long": 4721,
+        "win_rate": 0.3895,
+        "avg_net_bp": -1.7,
+        "avg_gross_bp": -1.7,
+        "avg_R": -0.008,
+        "median_risk_bp": 38.1,
+        "profit_factor": 0.938,
+        "exits": {
+         "stop": 5840,
+         "target": 3459,
+         "time": 604
+        },
+        "days": 2496,
+        "total_ret": -1.6861,
+        "ann_ret": -0.2466,
+        "sharpe": -0.862,
+        "max_dd": 1.9753,
+        "mean_ci95_bp": [
+         -12.934,
+         -1.002
+        ]
+       },
+       "half_1": {
+        "trades": 4964,
+        "long": 2290,
+        "win_rate": 0.3713,
+        "avg_net_bp": -3.71,
+        "avg_gross_bp": -3.71,
+        "avg_R": -0.041,
+        "median_risk_bp": 45.4,
+        "profit_factor": 0.891,
+        "exits": {
+         "stop": 3008,
+         "target": 1661,
+         "time": 295
+        },
+        "days": 1247,
+        "total_ret": -1.8427,
+        "ann_ret": -0.5394,
+        "sharpe": -1.572,
+        "max_dd": 1.8977,
+        "mean_ci95_bp": [
+         -25.185,
+         -4.625
+        ]
+       },
+       "half_2": {
+        "trades": 4231,
+        "long": 2120,
+        "win_rate": 0.4065,
+        "avg_net_bp": 0.08,
+        "avg_gross_bp": 0.08,
+        "avg_R": 0.028,
+        "median_risk_bp": 33.4,
+        "profit_factor": 1.004,
+        "exits": {
+         "stop": 2426,
+         "target": 1532,
+         "time": 273
+        },
+        "days": 1065,
+        "total_ret": 0.0354,
+        "ann_ret": 0.0121,
+        "sharpe": 0.055,
+        "max_dd": 0.3072,
+        "mean_ci95_bp": [
+         -6.619,
+         7.303
+        ]
+       },
+       "author_window": {
+        "trades": 708,
+        "long": 311,
+        "win_rate": 0.4153,
+        "avg_net_bp": 1.71,
+        "avg_gross_bp": 1.71,
+        "avg_R": 0.009,
+        "median_risk_bp": 25.9,
+        "profit_factor": 1.106,
+        "exits": {
+         "stop": 406,
+         "target": 266,
+         "time": 36
+        },
+        "days": 184,
+        "total_ret": 0.1212,
+        "ann_ret": 0.2405,
+        "sharpe": 1.589,
+        "max_dd": 0.058,
+        "mean_ci95_bp": [
+         -5.026,
+         18.228
+        ]
+       }
+      }
+     },
+     "by_year_lowcost": {
+      "2020": {
+       "trades": 1417,
+       "ret": -2.564,
+       "sharpe": -6.639
+      },
+      "2021": {
+       "trades": 1609,
+       "ret": -2.7243,
+       "sharpe": -6.819
+      },
+      "2022": {
+       "trades": 1442,
+       "ret": -2.4897,
+       "sharpe": -7.816
+      },
+      "2023": {
+       "trades": 1278,
+       "ret": -1.7683,
+       "sharpe": -11.271
+      },
+      "2024": {
+       "trades": 1506,
+       "ret": -2.0986,
+       "sharpe": -9.024
+      },
+      "2025": {
+       "trades": 1469,
+       "ret": -2.1586,
+       "sharpe": -8.101
+      },
+      "2026": {
+       "trades": 1182,
+       "ret": -1.4011,
+       "sharpe": -8.022
+      }
+     },
+     "by_session_block_lowcost": {
+      "pt_00_0630": {
+       "trades": 4431,
+       "long": 2080,
+       "win_rate": 0.3462,
+       "avg_net_bp": -17.46,
+       "avg_gross_bp": -3.83,
+       "avg_R": -0.63,
+       "median_risk_bp": 32.0,
+       "profit_factor": 0.489,
+       "exits": {
+        "stop": 2764,
+        "target": 1661,
+        "time": 6
+       }
+      },
+      "pt_0630_1300_us_cash": {
+       "trades": 4165,
+       "long": 2054,
+       "win_rate": 0.3695,
+       "avg_net_bp": -14.72,
+       "avg_gross_bp": -1.08,
+       "avg_R": -0.42,
+       "median_risk_bp": 43.9,
+       "profit_factor": 0.632,
+       "exits": {
+        "stop": 2512,
+        "target": 1514,
+        "time": 139
+       }
+      },
+      "pt_1300_1600": {
+       "trades": 1303,
+       "long": 587,
+       "win_rate": 0.373,
+       "avg_net_bp": -10.25,
+       "avg_gross_bp": 3.54,
+       "avg_R": -0.341,
+       "median_risk_bp": 43.1,
+       "profit_factor": 0.673,
+       "exits": {
+        "stop": 564,
+        "time": 455,
+        "target": 284
+       }
+      }
+     },
+     "by_band_lowcost": {
+      "sd1": {
+       "trades": 4688,
+       "long": 2246,
+       "win_rate": 0.3432,
+       "avg_net_bp": -15.31,
+       "avg_gross_bp": -1.63,
+       "avg_R": -0.576,
+       "median_risk_bp": 34.5,
+       "profit_factor": 0.563,
+       "exits": {
+        "stop": 2833,
+        "target": 1508,
+        "time": 347
+       }
+      },
+      "sd2": {
+       "trades": 5215,
+       "long": 2475,
+       "win_rate": 0.3739,
+       "avg_net_bp": -15.39,
+       "avg_gross_bp": -1.76,
+       "avg_R": -0.439,
+       "median_risk_bp": 41.1,
+       "profit_factor": 0.587,
+       "exits": {
+        "stop": 3007,
+        "target": 1951,
+        "time": 257
+       }
+      }
+     },
+     "dsr_lowcost_full": 0.0,
+     "edge_vs_baseline": {
+      "point": 5.83261128969058,
+      "ci_low": 4.901414844580681,
+      "ci_high": 6.749991276798345
+     }
+    }
+   },
+   "baseline_naive_fade": {
+    "signals": 0,
+    "primaries": 0,
+    "secondaries": 0,
+    "costs": {
+     "lowcost": {
+      "full": {
+       "trades": 29840,
+       "long": 13742,
+       "win_rate": 0.1041,
+       "avg_net_bp": -13.59,
+       "avg_gross_bp": 0.32,
+       "avg_R": -12.53,
+       "median_risk_bp": 8.0,
+       "profit_factor": 0.41,
+       "exits": {
+        "stop": 26594,
+        "target": 2681,
+        "time": 564,
+        "end": 1
+       },
+       "days": 2496,
+       "total_ret": -40.5674,
+       "ann_ret": -5.9323,
+       "sharpe": -13.357,
+       "max_dd": 40.5674,
+       "mean_ci95_bp": [
+        -172.099,
+        -153.155
+       ]
+      },
+      "half_1": {
+       "trades": 15221,
+       "long": 6917,
+       "win_rate": 0.1028,
+       "avg_net_bp": -13.62,
+       "avg_gross_bp": 0.29,
+       "avg_R": -7.701,
+       "median_risk_bp": 9.9,
+       "profit_factor": 0.456,
+       "exits": {
+        "stop": 13591,
+        "target": 1340,
+        "time": 290
+       },
+       "days": 1247,
+       "total_ret": -20.7284,
+       "ann_ret": -6.0673,
+       "sharpe": -12.086,
+       "max_dd": 20.7294,
+       "mean_ci95_bp": [
+        -181.873,
+        -151.212
+       ]
+      },
+      "half_2": {
+       "trades": 12783,
+       "long": 6045,
+       "win_rate": 0.1039,
+       "avg_net_bp": -13.64,
+       "avg_gross_bp": 0.27,
+       "avg_R": -17.327,
+       "median_risk_bp": 6.6,
+       "profit_factor": 0.357,
+       "exits": {
+        "stop": 11388,
+        "target": 1153,
+        "time": 241,
+        "end": 1
+       },
+       "days": 1065,
+       "total_ret": -17.4318,
+       "ann_ret": -5.9743,
+       "sharpe": -15.365,
+       "max_dd": 17.4318,
+       "mean_ci95_bp": [
+        -176.194,
+        -151.493
+       ]
+      },
+      "author_window": {
+       "trades": 1836,
+       "long": 780,
+       "win_rate": 0.1155,
+       "avg_net_bp": -13.11,
+       "avg_gross_bp": 0.79,
+       "avg_R": -19.649,
+       "median_risk_bp": 5.5,
+       "profit_factor": 0.326,
+       "exits": {
+        "stop": 1615,
+        "target": 188,
+        "time": 33
+       },
+       "days": 184,
+       "total_ret": -2.4072,
+       "ann_ret": -4.7752,
+       "sharpe": -15.901,
+       "max_dd": 2.4072,
+       "mean_ci95_bp": [
+        -155.109,
+        -108.304
+       ]
+      }
+     },
+     "lowcost_2x": {
+      "full": {
+       "trades": 29840,
+       "long": 13742,
+       "win_rate": 0.1036,
+       "avg_net_bp": -15.51,
+       "avg_gross_bp": 0.32,
+       "avg_R": -14.355,
+       "median_risk_bp": 8.0,
+       "profit_factor": 0.376,
+       "exits": {
+        "stop": 26594,
+        "target": 2681,
+        "time": 564,
+        "end": 1
+       },
+       "days": 2496,
+       "total_ret": -46.2672,
+       "ann_ret": -6.7658,
+       "sharpe": -14.351,
+       "max_dd": 46.2672,
+       "mean_ci95_bp": [
+        -195.712,
+        -175.446
+       ]
+      },
+      "half_1": {
+       "trades": 15221,
+       "long": 6917,
+       "win_rate": 0.1024,
+       "avg_net_bp": -15.53,
+       "avg_gross_bp": 0.29,
+       "avg_R": -8.813,
+       "median_risk_bp": 9.9,
+       "profit_factor": 0.421,
+       "exits": {
+        "stop": 13591,
+        "target": 1340,
+        "time": 290
+       },
+       "days": 1247,
+       "total_ret": -23.6386,
+       "ann_ret": -6.9191,
+       "sharpe": -13.079,
+       "max_dd": 23.6393,
+       "mean_ci95_bp": [
+        -206.215,
+        -173.909
+       ]
+      },
+      "half_2": {
+       "trades": 12783,
+       "long": 6045,
+       "win_rate": 0.1034,
+       "avg_net_bp": -15.55,
+       "avg_gross_bp": 0.27,
+       "avg_R": -19.87,
+       "median_risk_bp": 6.6,
+       "profit_factor": 0.324,
+       "exits": {
+        "stop": 11388,
+        "target": 1153,
+        "time": 241,
+        "end": 1
+       },
+       "days": 1065,
+       "total_ret": -19.873,
+       "ann_ret": -6.8109,
+       "sharpe": -16.31,
+       "max_dd": 19.873,
+       "mean_ci95_bp": [
+        -200.058,
+        -173.38
+       ]
+      },
+      "author_window": {
+       "trades": 1836,
+       "long": 780,
+       "win_rate": 0.1144,
+       "avg_net_bp": -15.01,
+       "avg_gross_bp": 0.79,
+       "avg_R": -22.452,
+       "median_risk_bp": 5.5,
+       "profit_factor": 0.293,
+       "exits": {
+        "stop": 1615,
+        "target": 188,
+        "time": 33
+       },
+       "days": 184,
+       "total_ret": -2.7556,
+       "ann_ret": -5.4664,
+       "sharpe": -16.811,
+       "max_dd": 2.7556,
+       "mean_ci95_bp": [
+        -176.34,
+        -125.238
+       ]
+      }
+     },
+     "us_retail": {
+      "full": {
+       "trades": 29840,
+       "long": 13742,
+       "win_rate": 0.0116,
+       "avg_net_bp": -183.6,
+       "avg_gross_bp": 0.32,
+       "avg_R": -169.046,
+       "median_risk_bp": 8.0,
+       "profit_factor": 0.007,
+       "exits": {
+        "stop": 26594,
+        "target": 2681,
+        "time": 564,
+        "end": 1
+       },
+       "days": 2496,
+       "total_ret": -547.8687,
+       "ann_ret": -80.117,
+       "sharpe": -24.02,
+       "max_dd": 547.8687,
+       "mean_ci95_bp": [
+        -2274.5,
+        -2115.964
+       ]
+      },
+      "half_1": {
+       "trades": 15221,
+       "long": 6917,
+       "win_rate": 0.0171,
+       "avg_net_bp": -183.63,
+       "avg_gross_bp": 0.29,
+       "avg_R": -103.131,
+       "median_risk_bp": 9.9,
+       "profit_factor": 0.011,
+       "exits": {
+        "stop": 13591,
+        "target": 1340,
+        "time": 290
+       },
+       "days": 1247,
+       "total_ret": -279.5043,
+       "ann_ret": -81.8116,
+       "sharpe": -23.677,
+       "max_dd": 279.5043,
+       "mean_ci95_bp": [
+        -2358.026,
+        -2123.98
+       ]
+      },
+      "half_2": {
+       "trades": 12783,
+       "long": 6045,
+       "win_rate": 0.0063,
+       "avg_net_bp": -183.64,
+       "avg_gross_bp": 0.27,
+       "avg_R": -235.489,
+       "median_risk_bp": 6.6,
+       "profit_factor": 0.003,
+       "exits": {
+        "stop": 11388,
+        "target": 1153,
+        "time": 241,
+        "end": 1
+       },
+       "days": 1065,
+       "total_ret": -234.7459,
+       "ann_ret": -80.4528,
+       "sharpe": -24.594,
+       "max_dd": 234.7459,
+       "mean_ci95_bp": [
+        -2313.698,
+        -2096.896
+       ]
+      },
+      "author_window": {
+       "trades": 1836,
+       "long": 780,
+       "win_rate": 0.0022,
+       "avg_net_bp": -183.11,
+       "avg_gross_bp": 0.79,
+       "avg_R": -259.345,
+       "median_risk_bp": 5.5,
+       "profit_factor": 0.001,
+       "exits": {
+        "stop": 1615,
+        "target": 188,
+        "time": 33
+       },
+       "days": 184,
+       "total_ret": -33.6185,
+       "ann_ret": -66.6889,
+       "sharpe": -24.168,
+       "max_dd": 33.6185,
+       "mean_ci95_bp": [
+        -2070.638,
+        -1602.377
+       ]
+      }
+     },
+     "gross": {
+      "full": {
+       "trades": 29840,
+       "long": 13742,
+       "win_rate": 0.1069,
+       "avg_net_bp": 0.32,
+       "avg_gross_bp": 0.32,
+       "avg_R": 0.343,
+       "median_risk_bp": 8.0,
+       "profit_factor": 1.03,
+       "exits": {
+        "stop": 26594,
+        "target": 2681,
+        "time": 564,
+        "end": 1
+       },
+       "days": 2496,
+       "total_ret": 0.9419,
+       "ann_ret": 0.1377,
+       "sharpe": 0.454,
+       "max_dd": 0.3528,
+       "mean_ci95_bp": [
+        -2.325,
+        10.128
+       ]
+      },
+      "half_1": {
+       "trades": 15221,
+       "long": 6917,
+       "win_rate": 0.1052,
+       "avg_net_bp": 0.29,
+       "avg_gross_bp": 0.29,
+       "avg_R": 0.147,
+       "median_risk_bp": 9.9,
+       "profit_factor": 1.024,
+       "exits": {
+        "stop": 13591,
+        "target": 1340,
+        "time": 290
+       },
+       "days": 1247,
+       "total_ret": 0.4483,
+       "ann_ret": 0.1312,
+       "sharpe": 0.361,
+       "max_dd": 0.3528,
+       "mean_ci95_bp": [
+        -6.832,
+        14.063
+       ]
+      },
+      "half_2": {
+       "trades": 12783,
+       "long": 6045,
+       "win_rate": 0.1072,
+       "avg_net_bp": 0.27,
+       "avg_gross_bp": 0.27,
+       "avg_R": 0.617,
+       "median_risk_bp": 6.6,
+       "profit_factor": 1.031,
+       "exits": {
+        "stop": 11388,
+        "target": 1153,
+        "time": 241,
+        "end": 1
+       },
+       "days": 1065,
+       "total_ret": 0.3493,
+       "ann_ret": 0.1197,
+       "sharpe": 0.505,
+       "max_dd": 0.2129,
+       "mean_ci95_bp": [
+        -3.418,
+        9.852
+       ]
+      },
+      "author_window": {
+       "trades": 1836,
+       "long": 780,
+       "win_rate": 0.1182,
+       "avg_net_bp": 0.79,
+       "avg_gross_bp": 0.79,
+       "avg_R": 0.073,
+       "median_risk_bp": 5.5,
+       "profit_factor": 1.111,
+       "exits": {
+        "stop": 1615,
+        "target": 188,
+        "time": 33
+       },
+       "days": 184,
+       "total_ret": 0.1443,
+       "ann_ret": 0.2863,
+       "sharpe": 1.651,
+       "max_dd": 0.0636,
+       "mean_ci95_bp": [
+        -5.706,
+        22.177
+       ]
+      }
+     }
+    },
+    "by_year_lowcost": {
+     "2020": {
+      "trades": 3912,
+      "ret": -5.2976,
+      "sharpe": -10.96
+     },
+     "2021": {
+      "trades": 5199,
+      "ret": -6.6142,
+      "sharpe": -11.361
+     },
+     "2022": {
+      "trades": 4550,
+      "ret": -6.5257,
+      "sharpe": -13.345
+     },
+     "2023": {
+      "trades": 4053,
+      "ret": -5.758,
+      "sharpe": -17.36
+     },
+     "2024": {
+      "trades": 4443,
+      "ret": -5.958,
+      "sharpe": -16.948
+     },
+     "2025": {
+      "trades": 4531,
+      "ret": -6.2569,
+      "sharpe": -13.777
+     },
+     "2026": {
+      "trades": 3152,
+      "ret": -4.1569,
+      "sharpe": -14.725
+     }
+    },
+    "by_session_block_lowcost": {
+     "pt_00_0630": {
+      "trades": 11743,
+      "long": 5291,
+      "win_rate": 0.1054,
+      "avg_net_bp": -13.72,
+      "avg_gross_bp": 0.17,
+      "avg_R": -15.225,
+      "median_risk_bp": 6.7,
+      "profit_factor": 0.372,
+      "exits": {
+       "stop": 10494,
+       "target": 1246,
+       "time": 3
+      }
+     },
+     "pt_0630_1300_us_cash": {
+      "trades": 14171,
+      "long": 6800,
+      "win_rate": 0.0938,
+      "avg_net_bp": -14.55,
+      "avg_gross_bp": -0.63,
+      "avg_R": -10.889,
+      "median_risk_bp": 8.8,
+      "profit_factor": 0.394,
+      "exits": {
+       "stop": 12825,
+       "target": 1223,
+       "time": 123
+      }
+     },
+     "pt_1300_1600": {
+      "trades": 3910,
+      "long": 1646,
+      "win_rate": 0.1376,
+      "avg_net_bp": -9.76,
+      "avg_gross_bp": 4.19,
+      "avg_R": -10.483,
+      "median_risk_bp": 9.3,
+      "profit_factor": 0.578,
+      "exits": {
+       "stop": 3275,
+       "time": 422,
+       "target": 212,
+       "end": 1
+      }
+     }
+    }
+   }
+  }
+ ]
+}
