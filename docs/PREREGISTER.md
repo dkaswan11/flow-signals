@@ -34,3 +34,17 @@ Constants: `flow_signals.preregister_trend`. Rule: Moskowitz, Ooi & Pedersen (20
   - The edge is still ≥ 0.10 at 2× slippage.
   - The edge is positive in both halves.
 - **Trial count.** +1 trial (72 → 73).
+
+## CBOE PutWrite and BuyWrite vs SPY (frozen 2026-11-30 23:25 ET, before downloading either index)
+Constants: `flow_signals.preregister_cboe`.
+
+- **What is tested.** PUT and BXM as published, minus a 1%/yr retail drag (2%/yr stress), against SPY total return.
+- **Measure.** Sharpe of daily excess over 13-week T-bills, 252-day annualisation.
+- **Samples.** Out of sample 2007-07 → 2026-11, after PUT's launch, with halves 2007-07–2016 and 2017–2026. 1988–2007-06 is back-filled context only.
+- **GO per index (all must hold).**
+  - Sharpe(index − drag) − Sharpe(SPY) ≥ 0.10.
+  - The paired block-bootstrap CI's lower bound is above 0.
+  - DSR ≥ 0.95 over 75 trials.
+  - The edge is still ≥ 0.10 at a 2% drag.
+  - The edge is positive in both halves.
+- **Trial count.** +2 trials (73 → 75).
