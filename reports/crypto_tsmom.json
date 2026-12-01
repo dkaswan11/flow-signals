@@ -1,0 +1,420 @@
+{
+ "study": "crypto_tsmom",
+ "n_trials": 77,
+ "books": {
+  "tsmom_etf": {
+   "context": {
+    "days": 470,
+    "cagr": 0.054,
+    "vol": 0.5857,
+    "sharpe_excess": 0.353,
+    "max_dd": 0.7214
+   },
+   "oos": {
+    "days": 2861,
+    "cagr": 0.7878,
+    "vol": 0.4779,
+    "sharpe_excess": 1.396,
+    "max_dd": 0.484
+   },
+   "half_1": {
+    "days": 1461,
+    "cagr": 1.1961,
+    "vol": 0.5725,
+    "sharpe_excess": 1.642,
+    "max_dd": 0.484
+   },
+   "half_2": {
+    "days": 1400,
+    "cagr": 0.4424,
+    "vol": 0.3527,
+    "sharpe_excess": 1.083,
+    "max_dd": 0.3964
+   },
+   "by_year": {
+    "2018": {
+     "days": 365,
+     "cagr": -0.5746,
+     "vol": 0.5071,
+     "sharpe_excess": -1.466,
+     "max_dd": 0.7214
+    },
+    "2019": {
+     "days": 365,
+     "cagr": 0.4377,
+     "vol": 0.5673,
+     "sharpe_excess": 0.888,
+     "max_dd": 0.484
+    },
+    "2020": {
+     "days": 366,
+     "cagr": 3.7337,
+     "vol": 0.5754,
+     "sharpe_excess": 2.987,
+     "max_dd": 0.2369
+    },
+    "2021": {
+     "days": 365,
+     "cagr": 2.8917,
+     "vol": 0.6868,
+     "sharpe_excess": 2.325,
+     "max_dd": 0.2706
+    },
+    "2022": {
+     "days": 365,
+     "cagr": -0.1236,
+     "vol": 0.4278,
+     "sharpe_excess": -0.141,
+     "max_dd": 0.3185
+    },
+    "2023": {
+     "days": 365,
+     "cagr": 0.7485,
+     "vol": 0.3405,
+     "sharpe_excess": 1.657,
+     "max_dd": 0.2352
+    },
+    "2024": {
+     "days": 366,
+     "cagr": 0.6172,
+     "vol": 0.4116,
+     "sharpe_excess": 1.248,
+     "max_dd": 0.3256
+    },
+    "2025": {
+     "days": 365,
+     "cagr": 0.4176,
+     "vol": 0.3352,
+     "sharpe_excess": 1.082,
+     "max_dd": 0.2466
+    },
+    "2026": {
+     "days": 304,
+     "cagr": 0.0186,
+     "vol": 0.309,
+     "sharpe_excess": 0.089,
+     "max_dd": 0.2311
+    }
+   }
+  },
+  "tsmom_coinbase": {
+   "context": {
+    "days": 470,
+    "cagr": -0.06,
+    "vol": 0.5879,
+    "sharpe_excess": 0.159,
+    "max_dd": 0.7533
+   },
+   "oos": {
+    "days": 2861,
+    "cagr": 0.6167,
+    "vol": 0.478,
+    "sharpe_excess": 1.185,
+    "max_dd": 0.5063
+   },
+   "half_1": {
+    "days": 1461,
+    "cagr": 1.0115,
+    "vol": 0.5722,
+    "sharpe_excess": 1.489,
+    "max_dd": 0.5063
+   },
+   "half_2": {
+    "days": 1400,
+    "cagr": 0.2871,
+    "vol": 0.3534,
+    "sharpe_excess": 0.759,
+    "max_dd": 0.4484
+   },
+   "by_year": {
+    "2018": {
+     "days": 365,
+     "cagr": -0.6239,
+     "vol": 0.5102,
+     "sharpe_excess": -1.695,
+     "max_dd": 0.7533
+    },
+    "2019": {
+     "days": 365,
+     "cagr": 0.3057,
+     "vol": 0.5661,
+     "sharpe_excess": 0.719,
+     "max_dd": 0.5063
+    },
+    "2020": {
+     "days": 366,
+     "cagr": 3.3783,
+     "vol": 0.5751,
+     "sharpe_excess": 2.852,
+     "max_dd": 0.2507
+    },
+    "2021": {
+     "days": 365,
+     "cagr": 2.5645,
+     "vol": 0.6881,
+     "sharpe_excess": 2.193,
+     "max_dd": 0.2709
+    },
+    "2022": {
+     "days": 365,
+     "cagr": -0.1983,
+     "vol": 0.4261,
+     "sharpe_excess": -0.352,
+     "max_dd": 0.338
+    },
+    "2023": {
+     "days": 365,
+     "cagr": 0.5669,
+     "vol": 0.3415,
+     "sharpe_excess": 1.332,
+     "max_dd": 0.2759
+    },
+    "2024": {
+     "days": 366,
+     "cagr": 0.4491,
+     "vol": 0.4117,
+     "sharpe_excess": 0.981,
+     "max_dd": 0.355
+    },
+    "2025": {
+     "days": 365,
+     "cagr": 0.2474,
+     "vol": 0.338,
+     "sharpe_excess": 0.697,
+     "max_dd": 0.2891
+    },
+    "2026": {
+     "days": 304,
+     "cagr": -0.0852,
+     "vol": 0.3079,
+     "sharpe_excess": -0.26,
+     "max_dd": 0.2445
+    }
+   }
+  },
+  "hold_etf": {
+   "context": {
+    "days": 470,
+    "cagr": -0.2267,
+    "vol": 0.9111,
+    "sharpe_excess": 0.159,
+    "max_dd": 0.8782
+   },
+   "oos": {
+    "days": 2861,
+    "cagr": 0.4888,
+    "vol": 0.6754,
+    "sharpe_excess": 0.892,
+    "max_dd": 0.7627
+   },
+   "half_1": {
+    "days": 1461,
+    "cagr": 0.6408,
+    "vol": 0.7974,
+    "sharpe_excess": 1.018,
+    "max_dd": 0.7627
+   },
+   "half_2": {
+    "days": 1400,
+    "cagr": 0.3453,
+    "vol": 0.5184,
+    "sharpe_excess": 0.741,
+    "max_dd": 0.6019
+   },
+   "by_year": {
+    "2018": {
+     "days": 365,
+     "cagr": -0.7643,
+     "vol": 0.9195,
+     "sharpe_excess": -1.125,
+     "max_dd": 0.8782
+    },
+    "2019": {
+     "days": 365,
+     "cagr": 0.4224,
+     "vol": 0.7108,
+     "sharpe_excess": 0.822,
+     "max_dd": 0.569
+    },
+    "2020": {
+     "days": 366,
+     "cagr": 3.9197,
+     "vol": 0.8382,
+     "sharpe_excess": 2.358,
+     "max_dd": 0.5802
+    },
+    "2021": {
+     "days": 365,
+     "cagr": 1.9652,
+     "vol": 0.8899,
+     "sharpe_excess": 1.67,
+     "max_dd": 0.5216
+    },
+    "2022": {
+     "days": 365,
+     "cagr": -0.6518,
+     "vol": 0.7327,
+     "sharpe_excess": -1.096,
+     "max_dd": 0.683
+    },
+    "2023": {
+     "days": 365,
+     "cagr": 1.218,
+     "vol": 0.4343,
+     "sharpe_excess": 1.931,
+     "max_dd": 0.2195
+    },
+    "2024": {
+     "days": 366,
+     "cagr": 0.8246,
+     "vol": 0.5582,
+     "sharpe_excess": 1.262,
+     "max_dd": 0.3561
+    },
+    "2025": {
+     "days": 365,
+     "cagr": -0.0643,
+     "vol": 0.5579,
+     "sharpe_excess": 0.084,
+     "max_dd": 0.4503
+    },
+    "2026": {
+     "days": 304,
+     "cagr": -0.2093,
+     "vol": 0.5125,
+     "sharpe_excess": -0.277,
+     "max_dd": 0.4663
+    }
+   }
+  },
+  "hold_coinbase": {
+   "context": {
+    "days": 470,
+    "cagr": -0.2457,
+    "vol": 0.9111,
+    "sharpe_excess": 0.131,
+    "max_dd": 0.8797
+   },
+   "oos": {
+    "days": 2861,
+    "cagr": 0.4775,
+    "vol": 0.6753,
+    "sharpe_excess": 0.881,
+    "max_dd": 0.7645
+   },
+   "half_1": {
+    "days": 1461,
+    "cagr": 0.6247,
+    "vol": 0.7973,
+    "sharpe_excess": 1.006,
+    "max_dd": 0.7645
+   },
+   "half_2": {
+    "days": 1400,
+    "cagr": 0.338,
+    "vol": 0.5183,
+    "sharpe_excess": 0.731,
+    "max_dd": 0.6031
+   },
+   "by_year": {
+    "2018": {
+     "days": 365,
+     "cagr": -0.7679,
+     "vol": 0.9197,
+     "sharpe_excess": -1.141,
+     "max_dd": 0.8797
+    },
+    "2019": {
+     "days": 365,
+     "cagr": 0.4096,
+     "vol": 0.7106,
+     "sharpe_excess": 0.81,
+     "max_dd": 0.5708
+    },
+    "2020": {
+     "days": 366,
+     "cagr": 3.8706,
+     "vol": 0.8381,
+     "sharpe_excess": 2.346,
+     "max_dd": 0.5806
+    },
+    "2021": {
+     "days": 365,
+     "cagr": 1.9262,
+     "vol": 0.8897,
+     "sharpe_excess": 1.656,
+     "max_dd": 0.523
+    },
+    "2022": {
+     "days": 365,
+     "cagr": -0.6542,
+     "vol": 0.7325,
+     "sharpe_excess": -1.106,
+     "max_dd": 0.6852
+    },
+    "2023": {
+     "days": 365,
+     "cagr": 1.2109,
+     "vol": 0.4344,
+     "sharpe_excess": 1.923,
+     "max_dd": 0.2205
+    },
+    "2024": {
+     "days": 366,
+     "cagr": 0.8114,
+     "vol": 0.558,
+     "sharpe_excess": 1.25,
+     "max_dd": 0.3581
+    },
+    "2025": {
+     "days": 365,
+     "cagr": -0.0715,
+     "vol": 0.5581,
+     "sharpe_excess": 0.07,
+     "max_dd": 0.4519
+    },
+    "2026": {
+     "days": 304,
+     "cagr": -0.2116,
+     "vol": 0.5123,
+     "sharpe_excess": -0.283,
+     "max_dd": 0.4672
+    }
+   }
+  }
+ },
+ "go": {
+  "edge": {
+   "point": 0.504,
+   "ci_low": 0.025,
+   "ci_high": 1.008
+  },
+  "edge_coinbase": {
+   "point": 0.304,
+   "ci_low": -0.176,
+   "ci_high": 0.806
+  },
+  "halves": {
+   "half_1": {
+    "point": 0.624,
+    "ci_low": -0.057,
+    "ci_high": 1.299
+   },
+   "half_2": {
+    "point": 0.342,
+    "ci_low": -0.387,
+    "ci_high": 1.053
+   }
+  },
+  "dsr": 0.9292,
+  "weeks_with_position_change": 152,
+  "checks": {
+   "edge": true,
+   "ci_low_above_zero": true,
+   "dsr": false,
+   "edge_positive_at_coinbase": true,
+   "both_halves_positive": true
+  },
+  "verdict": "NO-GO"
+ }
+}
