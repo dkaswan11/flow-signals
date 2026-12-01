@@ -41,3 +41,18 @@ Constants: `flow_signals.preregister_add`. Source: Oncha1nd's open-source Pine s
 - **Trade.** Enter at the next open after the confirmation bar. Stop and target are the script's fixed levels. Stop first if both are touched in one bar. Time exit at the first bar out of session or on a new UTC day.
 - **Verdict.** As for ADR: KEEP, KEEP-AS-FILTER or DROP.
 - **Forward paper test.** Runs whatever the verdict, as decided in advance: the primary variant, daily, BTC and ETH, lowcost costs, `scripts/paper_add.py` → `data/paper/add_ledger.csv`.
+
+## Close-confirmed S/R and a higher-timeframe trend filter (frozen 2026-12-01, before either feature was computed)
+
+Constants and full definitions: `flow_signals.preregister_srhtf`. These are two generic public rules, named and implemented independently, inspired by the plain-language advice in a commercial indicator guide that David bought (docs/STARTUPIO_RULES.md). They are not a reconstruction of any proprietary indicator.
+- **`htf_trend`.** The last completed weekly close against its 10-week SMA: up or down, and unknown until 10 weeks exist.
+- **`sr_close_confirm`.** A 5-minute bar whose low comes within 0.25 ATR5 of a support (PDL, prior VAL or POC, ORB low, prior-week low) and whose close holds at or above it.
+- **11 trials, 96 program-wide.**
+  - PB-MR with the HTF filter, PB-TR with the HTF filter, and PB-MR with item 2 replaced by `sr_close_confirm`, each at k ∈ {4, 5} picked per walk-forward train window (6 trials).
+  - A standalone S/R bounce on SPY (1 trial).
+  - ADR V7 and ADD v4.0 on BTC and ETH, taking only the labels that agree with `htf_trend` (4 trials).
+- **Bars.**
+  - SPY add-ons: holdout net Sharpe above the unchanged playbook's and above 0, and walk-forward DSR ≥ 0.95.
+  - Standalone S/R: at least 100 out-of-sample trades, holdout Sharpe above 0 and above the VWAP fade's, and DSR ≥ 0.95.
+  - Crypto filters: ADR's 7 GO checks, with the unfiltered rule as the baseline, passing on both symbols.
+- **Everything else is unchanged:** nogate, the sizer, costs and the holdout run once.
