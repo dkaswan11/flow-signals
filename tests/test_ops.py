@@ -120,3 +120,22 @@ def test_task_wrappers_go_through_the_pinned_runner(name: str) -> None:
     assert "ops_run.ps1" in text and "$args" in text
     runner = (ROOT / "scripts" / "ops_run.ps1").read_text(encoding="utf-8")
     assert "PYTHONPATH" in runner and "PREFLIGHT FAILED" in runner
+
+
+def test_weekly_task_uses_a_longer_staleness_limit() -> None:
+    now = datetime(2026, 12, 14, 12, 0)
+    status = {"exit": 0, "finished": "2026-12-07T09:00:30", "note": ""}
+    assert status_problems(status, "paper_crypto", now) != []  # 7 days > default 4
+    assert status_problems(status, "paper_crypto", now, max_age_days=9) == []
+
+
+def test_crypto_ledger_last_sunday() -> None:
+    path = Path(__file__).parents[1] / "scripts" / "paper_crypto_tsmom.py"
+    spec = importlib.util.spec_from_file_location("paper_crypto_tsmom", path)
+    assert spec is not None and spec.loader is not None
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    from datetime import date
+
+    assert mod.last_sunday(date(2026, 11, 30)) == date(2026, 11, 29)
+    assert mod.last_sunday(date(2026, 12, 1)) == date(2026, 11, 29)
