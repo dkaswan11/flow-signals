@@ -1,0 +1,162 @@
+{
+ "notes": {
+  "add_long_rows": 3229,
+  "rows": 213075
+ },
+ "n_trials": 85,
+ "1x": {
+  "mr_add": {
+   "wf_oos": {
+    "trades": 2289,
+    "net_pnl": -5225.44,
+    "gross_pnl": -1133.15,
+    "sharpe": -7.083313457911612,
+    "max_dd": 0.5225
+   },
+   "picks": [
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5
+   ],
+   "final_k": 5,
+   "holdout": {
+    "trades": 268,
+    "net_pnl": -1208.49,
+    "gross_pnl": -229.77,
+    "sharpe": -7.532196490227742,
+    "max_dd": 0.1208
+   },
+   "fixed_k_oos": {
+    "4": {
+     "trades": 3955,
+     "net_pnl": -5143.09,
+     "gross_pnl": -679.21,
+     "sharpe": -9.927618551290902,
+     "max_dd": 0.5143
+    },
+    "5": {
+     "trades": 2289,
+     "net_pnl": -5225.44,
+     "gross_pnl": -1133.15,
+     "sharpe": -7.083313457911612,
+     "max_dd": 0.5225
+    }
+   },
+   "dsr_wf_oos": 0.0
+  },
+  "mr_without": {
+   "wf_oos": {
+    "trades": 2203,
+    "net_pnl": -5104.11,
+    "gross_pnl": -1043.01,
+    "sharpe": -6.922108711379935,
+    "max_dd": 0.5104
+   },
+   "final_k": 5,
+   "holdout": {
+    "trades": 258,
+    "net_pnl": -1165.6,
+    "gross_pnl": -215.65,
+    "sharpe": -7.300020628587317,
+    "max_dd": 0.1166
+   }
+  },
+  "checks": {
+   "holdout_sharpe_above_without": false,
+   "holdout_sharpe_positive": false,
+   "wf_dsr": false
+  },
+  "pass": false
+ },
+ "2x": {
+  "mr_add": {
+   "wf_oos": {
+    "trades": 2289,
+    "net_pnl": -5481.69,
+    "gross_pnl": -838.68,
+    "sharpe": -8.769185393235261,
+    "max_dd": 0.5482
+   },
+   "picks": [
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5
+   ],
+   "final_k": 5,
+   "holdout": {
+    "trades": 268,
+    "net_pnl": -1656.15,
+    "gross_pnl": -224.86,
+    "sharpe": -9.677324802459085,
+    "max_dd": 0.1656
+   },
+   "fixed_k_oos": {
+    "4": {
+     "trades": 3955,
+     "net_pnl": -4866.56,
+     "gross_pnl": -449.3,
+     "sharpe": -12.043058172813831,
+     "max_dd": 0.4867
+    },
+    "5": {
+     "trades": 2289,
+     "net_pnl": -5481.69,
+     "gross_pnl": -838.68,
+     "sharpe": -8.769185393235261,
+     "max_dd": 0.5482
+    }
+   },
+   "dsr_wf_oos": 0.0
+  },
+  "mr_without": {
+   "wf_oos": {
+    "trades": 2203,
+    "net_pnl": -5410.37,
+    "gross_pnl": -773.05,
+    "sharpe": -8.626028492939248,
+    "max_dd": 0.541
+   },
+   "final_k": 5,
+   "holdout": {
+    "trades": 258,
+    "net_pnl": -1601.24,
+    "gross_pnl": -210.9,
+    "sharpe": -9.367603024278411,
+    "max_dd": 0.1601
+   }
+  },
+  "checks": {
+   "holdout_sharpe_above_without": false,
+   "holdout_sharpe_positive": false,
+   "wf_dsr": false
+  },
+  "pass": false
+ },
+ "verdict": "FAIL"
+}

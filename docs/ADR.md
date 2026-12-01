@@ -1,4 +1,87 @@
-# ADR V7 (Auction Delta Reversal): port and out-of-sample test
+# Oncha1nd's ADR V7 and ADD: ports and out-of-sample tests
+
+**Both are DROP.** Neither has an edge before costs, so neither survives fees. Each failed its standalone GO bar on BTC and ETH and its SPY confluence trial.
+
+ADD is the author's newer script, tested with the same frozen method as ADR: the same data, splits, costs, engine, baseline, GO checks, DSR and confluence trial.
+
+## Side by side (primary variants, Binance perps 1m, 2020-01 → 2026-10, lowcost venue: 0.05% taker + 1 bp half-spread + 1 bp slippage per side)
+
+| | ADR V7 (`adr_2sd_tv`) BTC | ADR V7 ETH | **ADD v4.0 (`add_v4_tv`) BTC** | **ADD v4.0 ETH** |
+| --- | --- | --- | --- | --- |
+| Entry idea | 2 opposing bars + reclaim of the band | | sweep of the secondary-delta extreme + reclaim | |
+| Exits | target ±1SD, stop at the auction extreme | | stop 1 tick beyond the sweep, target 2R | |
+| Trades | 4,569 | 4,423 | 10,985 | 10,358 |
+| Win rate, gross | 40.8% | 40.7% | 34.8% | 34.8% |
+| Avg per trade, **gross** | **−2.1 bp** | **−1.7 bp** | **−0.3 bp** | **+0.6 bp** |
+| Gross mean/day, 95% CI | [−6.8, −1.0] bp | [−6.9, +0.8] bp | [−5.2, +2.6] bp | [−1.9, +7.1] bp |
+| Avg per trade, net | −15.7 bp | −15.3 bp | −14.0 bp | −13.0 bp |
+| Median risk (entry to stop) | 33 bp | 44 bp | 17 bp | 23 bp |
+| Sharpe, gross / net (daily, 365) | −0.93 / −6.59 | −0.55 / −4.76 | −0.25 / **−10.80** | +0.41 / **−7.96** |
+| Net mean/day, 95% CI | [−31.9, −25.7] bp | [−31.3, −23.1] bp | [−65.9, −57.2] bp | [−59.0, −49.1] bp |
+| Net, 2× slippage (Sharpe) | −7.16 | −5.21 | −11.83 | −8.84 |
+| Net, US retail 0.90% taker | −186 bp/trade | −185 bp/trade | −184 bp/trade | −183 bp/trade |
+| Halves, net Sharpe (20-01..23-05 / 23-06..26-04) | both < 0 | both < 0 | −9.0 / −13.8 | −7.1 / −9.6 |
+| Author's design window 2026-05..10 (gross bp) | −0.6 | +5.5 | +1.4 | +2.4 |
+| Years with net Sharpe > 0 | 0 of 7 | 0 of 7 | 0 of 7 | 0 of 7 |
+| DSR | 0.00 (72 trials) | 0.00 | 0.00 (85 trials) | 0.00 |
+| GO checks passed (of 7) | 2 | 2 | 2 (trade count, beats naive fade) | 2 |
+| SPY confluence, holdout net Sharpe (with / without) | −7.08 / −7.30 | | −7.53 / −7.30 | |
+| **Verdict** | **DROP** | | **DROP** | |
+
+Reading the table:
+- **Costs.** ADD's gross result is about zero (both 95% intervals span 0). Its stops are about half as far as ADR's (17–23 bp), and a round trip costs about 14 bp at the cheapest venue. So costs take nearly a whole R on every trade, and the net Sharpe is worse than ADR's even though the gross result is better.
+- **The naive fade.** ADD "beats" the naive ±2SD fade only by trading a third as often into the same costs.
+- **Cumulative loss.** Because results are not compounded (1× notional per trade), the cumulative net loss exceeds 100% of notional (BTC −1,535%, ETH −1,351%). The max-drawdown field in `reports/add.json` is therefore not meaningful.
+
+## ADD v4.0 ("Axum ADD — 1D + 2D Auction Sweep")
+
+The rules were frozen in `src/flow_signals/preregister_add.py` (commit 85b0c56, 2026-12-01 10:42 ET) before any ADD signal was computed. The port and study were committed in 0dbea0e (10:45 ET), and each test was then run once.
+- **Disclosure.** The Binance data is the ADR study's, already on disk, and ADR's DROP was known before the freeze.
+- **Program-wide trials.** 77 before ADD; ADD adds 8, for 85.
+
+Reproduce with:
+- `python -m flow_signals.studies.add` (writes `reports/add.json`)
+- `python -m flow_signals.studies.add_confluence` (writes `reports/add_confluence.json`)
+
+**Source.** The latest public version, v4.0, published on TradingView 2026-12-01 04:28 UTC (11-30 23:28 ET). It was read from the public script page and the pine-facade endpoint, with no account. It is saved as `research/oncha1nd/ADD_SecondaryDelta_v4.0.pine`, with v1.0–v3.0 alongside and a diff note in `ADD_DIFF_NOTES.md` (trading folder). v1.0 entered immediately on the secondary-delta bar. From v3.0 on, that bar only sets a reference level that price must sweep and then reclaim.
+
+**Logic** (`src/flow_signals/signals/add.py`, which shares ADR's delta, session, VWAP-band and percentile code):
+1. **Primary delta.** The same as ADR: an in-session bar with volume at or above the 95th percentile and |delta| at or above the 90th percentile of the previous 50 bars, selling below −1SD/−2SD (long setup) or buying above +1SD/+2SD (short setup). 2 SD takes priority, and both bands are on by default in v4.0.
+2. **Secondary delta.** A new auction extreme beyond the primary's price, still beyond the setup band, with |delta| no more than 0.9 × the primary's. That bar's low (long) or high (short) becomes the reference.
+3. **Sweep.** Within 30 bars, price trades at least 1 tick beyond the reference, and the deepest extreme is tracked from there.
+4. **Confirm.** Within 10 bars of the first sweep, a later candle (not the one that made the deepest extreme) closes back beyond the reference with a directional body.
+5. **Trade levels.** Entry at that close (in our test, the next open). The stop is 1 tick beyond the deepest extreme; the target is 2R. One trade at a time: the script's own TP/SL tracking blocks new setups until the stop or target is hit, and that state carries across days.
+
+**Variants** (DSR over 85 trials):
+
+| Variant | BTC trades / gross bp / net Sharpe | ETH trades / gross bp / net Sharpe |
+| --- | --- | --- |
+| `add_v4_tv` (primary: v4.0 as published, candle-signed delta) | 10,985 / −0.3 / −10.80 | 10,358 / +0.6 / −7.96 |
+| `add_v4_taker` (Binance taker delta) | 10,609 / −0.7 / −11.28 | 9,750 / +0.9 / −7.51 |
+| `add_2sd_tv` (2 SD only = the v3.0 logic) | 3,937 / −2.2 / −5.97 | 3,634 / +0.1 / −4.02 |
+
+**Slices** (reported only, not trials; lowcost, gross bp per trade):
+- **By band.** In `add_v4_tv`, 1SD setups made +0.2 (BTC) and +0.8 (ETH); 2SD setups made −1.3 and +0.3.
+- **By session block** (Pacific time):
+  - 00:00–06:30: −1.0 / −1.0.
+  - 06:30–13:00: −0.5 / +0.9.
+  - 13:00–16:00: +2.2 / +3.7 on about 1,700 trades each, still net −11.5 / −10.0.
+- **The 13:00–16:00 pattern.** That block is positive before costs for ADR and for every ADD variant. It is still net negative everywhere. It was seen after the fact for both studies, so it is not acted on. Testing it would need its own pre-registration and a new trial.
+
+**Confluence (SPY, PB-MR + `add_long` as a 7th item, ungated, k ∈ {4, 5}):**
+- **Signal rate.** ADD fired a long in 3,229 of 213,075 five-minute decision bars.
+- **Walk-forward 2018-01 → 2025-11.** k = 5 was picked in every block. 2,289 trades against 2,203 without the item; net −$5,225 against −$5,104; Sharpe −7.08 against −6.92.
+- **Holdout 2025-12-01 → 2026-11-26, run once.** Net −$1,208 against −$1,166; Sharpe −7.53 against −7.30. It fails all three checks: not above the comparison, not above 0, and DSR 0.00. So it is not KEEP-AS-FILTER.
+
+**Forward paper test.** The brief asks for one whatever the verdict, and it was decided in advance in `preregister_add.FORWARD`. `scripts/paper_add.py` logs each UTC day's `add_v4_tv` signals and paper fills on BTC and ETH to `data/paper/add_ledger.csv`.
+
+**Caveats.**
+- **Discretion.** The author presents ADD as a confluence "for exhaustion … at daily extremities" and says "you need your own HTF context". The mechanical rule can't test discretion; it does show that the mechanical signal has no edge before costs.
+- **Tick sizes.** Binance's current ones are used for the whole sample: BTCUSDT 0.1, ETHUSDT 0.01. They only move the 1-tick sweep distance and the stop buffer.
+
+---
+
+# ADR V7 (Auction Delta Reversal)
 
 **Verdict: DROP.** It loses money before costs, on both coins, in every year, and in every variant. It doesn't help as a confluence either.
 
