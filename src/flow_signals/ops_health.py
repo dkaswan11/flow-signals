@@ -37,16 +37,19 @@ def archive_gaps(root: Path, first: str, now: datetime) -> list[str]:
     return missing
 
 
-def status_problems(status: dict[str, Any] | None, name: str, now: datetime) -> list[str]:
-    """Last run must have exited 0 and be recent enough (4 days covers a long weekend)."""
+def status_problems(
+    status: dict[str, Any] | None, name: str, now: datetime, max_age_days: int = 4
+) -> list[str]:
+    """Last run must have exited 0 and be recent enough (4 days covers a long weekend;
+    weekly tasks pass a longer limit)."""
     if status is None:
         return [f"{name}: no status file yet (task has not run from this checkout)"]
     problems = []
     if int(status.get("exit", 1)) != 0:
         problems.append(f"{name}: last run exited {status.get('exit')} ({status.get('note')})")
     finished = pd.Timestamp(status.get("finished"))
-    if (pd.Timestamp(now.replace(tzinfo=None)) - finished) > pd.Timedelta(days=4):
-        problems.append(f"{name}: last run finished {finished}, more than 4 days ago")
+    if (pd.Timestamp(now.replace(tzinfo=None)) - finished) > pd.Timedelta(days=max_age_days):
+        problems.append(f"{name}: last run finished {finished}, more than {max_age_days} days ago")
     return problems
 
 
