@@ -61,3 +61,13 @@ Result:
 - Holdout Sharpe −7.53 vs −7.30. It fails the bar.
 
 It is not added to the framework. Details: docs/ADR.md.
+
+## Candidate add-ons tested: weekly trend filter and close-confirmed S/R (2026-12-01, DROP)
+These are generic rules (`htf_trend`, `sr_close_confirm`), frozen in `preregister_srhtf` and implemented in `features/srhtf.py`. Ungated, k ∈ {4, 5}, picked by the same walk-forward.
+
+Holdout net Sharpe, with the add-on vs without:
+- PB-MR + weekly trend up: −6.31 vs −7.30.
+- PB-TR + weekly trend up: −0.15 vs −0.77.
+- PB-MR with item 2 replaced by the close-confirmed S/R test: −8.51 vs −7.30.
+
+All three fail the bar (holdout above 0, DSR ≥ 0.95). The filter cuts trades without improving gross profit per trade. Nothing is added to the framework. Details: docs/STARTUPIO_RULES.md.
