@@ -304,6 +304,12 @@ def daily_count(trades: Iterable[tuple[str, float, float]]) -> pd.Series:
 # ---------------------------------------------------------------- SPY
 
 
+def epoch_ms(col: pd.Series) -> np.ndarray:
+    """Epoch milliseconds whatever the column's stored unit (pandas may keep s or us)."""
+
+    return np.asarray(pd.to_datetime(col, utc=True).dt.as_unit("ms").astype("int64"))
+
+
 def spy_case(root: Path) -> tuple[Bars, Entries]:
     from flow_signals.features.intraday import aggregate, prepare_1m
     from flow_signals.intraday_backtest import run_backtest
@@ -314,7 +320,7 @@ def spy_case(root: Path) -> tuple[Bars, Entries]:
                        gate_name="nogate")  # fmt: skip
     m1 = prepare_1m(pd.read_parquet(root / "spy_1m.parquet"))
     m5 = aggregate(m1, 5)
-    ts = pd.to_datetime(m5["ts"]).astype("int64").to_numpy() // 10**6
+    ts = epoch_ms(m5["ts"])
     o, h, lo, c = (m5[k].to_numpy(dtype=float) for k in ("open", "high", "low", "close"))
     sess = m5["session"].astype(str).to_numpy()
     bars = Bars(ts, o, h, lo, c, atr(h, lo, c), sess)
@@ -485,6 +491,9 @@ def evaluate(res: dict[str, dict[str, Any]], seed: int = 11) -> dict[str, Any]:
         "wf_trades": wf_trades >= GO["min_wf_trades"],
         "holdout": pick is not None and hp["hold_sharpe"] > 0 and hp["hold_ret_2x"] > 0,
     }
+    lenient = {c: round(_dsr(pre[c], 0.0), 4) for c in ids}  # var floored at 1/n only
+    for c in ids:
+        table[c]["pre_dsr_lenient"] = lenient[c]
     strict = strictness(
         np.column_stack([pre[c] for c in ids]), [table[c]["pre_dsr"] for c in ids], seed
     )
@@ -529,6 +538,8 @@ def strictness(mat: np.ndarray, dsrs: list[float], seed: int) -> dict[str, Any]:
     rng = np.random.default_rng(seed)
     n_days, n_cfg = mat.shape
     passing = {f"{b:.2f}": int(sum(d >= b for d in dsrs)) for b in STRICTNESS_BARS}
+    lenient = [_dsr(mat[:, j], 0.0) for j in range(n_cfg)]
+    passing_lenient = {f"{b:.2f}": int(sum(d >= b for d in lenient)) for b in STRICTNESS_BARS}
     max_null = np.empty(NULL_SIMS)
     any_cfg_rate = {f"{b:.2f}": 0.0 for b in STRICTNESS_BARS}
     for k in range(NULL_SIMS):
@@ -543,6 +554,11 @@ def strictness(mat: np.ndarray, dsrs: list[float], seed: int) -> dict[str, Any]:
     fpr = {f"{b:.2f}": round(float((max_null >= b).mean()), 4) for b in STRICTNESS_BARS}
     return {
         "configs_passing_pre_holdout_dsr": passing,
+        "diagnostic_added_after_first_run": {
+            "note": "lenient DSR: trial-Sharpe variance = 1/n (independent zero-mean trials)",
+            "configs_passing_pre_holdout_dsr_lenient": passing_lenient,
+            "max_lenient_dsr": round(max(lenient), 4),
+        },
         "family_false_positive_rate": fpr,
         "per_config_false_positive_rate": {k: round(v, 5) for k, v in any_cfg_rate.items()},
         "null_max_dsr_quantiles": [

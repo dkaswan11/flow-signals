@@ -109,3 +109,10 @@ def test_tsmom_entries_on_mondays_and_exit_on_off_signal() -> None:
 def test_wf_blocks() -> None:
     b = xs.wf_blocks()
     assert b[0] == ("2022-01-01", "2022-06-30") and b[-1] == ("2025-07-01", "2025-10-31")
+
+
+def test_epoch_ms_handles_any_stored_unit() -> None:
+    ts = pd.Series(pd.to_datetime(["2016-01-04 09:30"]).tz_localize("America/New_York"))
+    want = 1451917800000
+    for unit in ("s", "ms", "us", "ns"):
+        assert xs.epoch_ms(ts.dt.as_unit(unit))[0] == want
