@@ -85,9 +85,8 @@ def test_run_once_logs_each_day_and_symbol_once() -> None:
     fetch = _fake_fetch()
     ledger, notes = pa.run_once(now, pa.load_ledger(Path("nope.csv")), fetch)
     keys = pa.logged_keys(ledger)
-    want = {
-        (d, s) for d in ("2026-12-01", "2026-12-02", "2026-12-03") for s in pa.FORWARD["symbols"]
-    }
+    days = ("2026-12-01", "2026-12-02", "2026-12-03")
+    want = {(d, s, v) for d in days for s in pa.FORWARD["symbols"] for v in pa.FORWARD_VARIANTS}
     assert keys == want
     assert tuple(ledger.columns) == pa.COLUMNS
     again, notes2 = pa.run_once(now, ledger, _fake_fetch())
@@ -99,10 +98,10 @@ def test_unpublished_day_is_skipped_and_retried_later() -> None:
     ledger, notes = pa.run_once(
         now, pa.load_ledger(Path("nope.csv")), _fake_fetch({date(2026, 12, 2)})
     )
-    assert {d for d, _ in pa.logged_keys(ledger)} == {"2026-12-01"}
+    assert {k[0] for k in pa.logged_keys(ledger)} == {"2026-12-01"}
     assert any(n.startswith("DUE BUT SKIPPED 2026-12-02") for n in notes)
     ledger2, _ = pa.run_once(now, ledger, _fake_fetch())
-    assert {d for d, _ in pa.logged_keys(ledger2)} == {"2026-12-01", "2026-12-02"}
+    assert {k[0] for k in pa.logged_keys(ledger2)} == {"2026-12-01", "2026-12-02"}
     # The earlier rows are untouched.
     old = ledger2[ledger2["day"] == "2026-12-01"].reset_index(drop=True)
     pd.testing.assert_frame_equal(old, ledger.reset_index(drop=True), check_dtype=False)
@@ -112,7 +111,7 @@ def test_day_rows_match_the_backtest_engine() -> None:
     day = date(2026, 12, 1)
     for seed in range(6):
         prev, cur = _day_frame(day - timedelta(days=1), seed), _day_frame(day, seed + 100)
-        rows = pa.day_rows(day, "BTCUSDT", prev, cur, "x")
+        rows = pa.day_rows(day, "BTCUSDT", prev, cur, "x", ("add_v4_tv",))
         carry = pa._signals(prev, 0.1, None).carry
         out = pa._signals(cur, 0.1, carry)
         bars = pa._bars_with_close_bar(cur)
@@ -174,13 +173,14 @@ def test_save_ledger_is_atomic(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) 
 def test_summary_counts_trades_only() -> None:
     ledger = pd.DataFrame(
         [
-            {"day": "2026-12-01", "symbol": "BTCUSDT", "side": 0, "net_bp": None},
-            {"day": "2026-12-01", "symbol": "ETHUSDT", "side": 1, "net_bp": -12.0},
-            {"day": "2026-12-02", "symbol": "ETHUSDT", "side": -1, "net_bp": 30.0},
+            {"day": "2026-12-01", "symbol": "BTCUSDT", "variant": "a", "side": 0, "net_bp": None},
+            {"day": "2026-12-01", "symbol": "ETHUSDT", "variant": "a", "side": 1, "net_bp": -12.0},
+            {"day": "2026-12-02", "symbol": "ETHUSDT", "variant": "b", "side": -1, "net_bp": 30.0},
         ]
     )
     assert pa.summary(ledger) == {
         "days_logged": 3,
+        "net_bp_by_variant": {"a": -12.0, "b": 30.0},
         "trades": 2,
         "avg_net_bp": 9.0,
         "sum_net_bp": 18.0,
@@ -190,3 +190,37 @@ def test_summary_counts_trades_only() -> None:
 def test_forward_variant_is_the_primary() -> None:
     assert pa.FORWARD["variant"] == "add_v4_tv"
     assert isinstance(add.Carry(), add.Carry)
+
+
+def test_three_forward_variants_and_partial_catch_up() -> None:
+    assert pa.FORWARD_VARIANTS == ("add_v4_tv", "add_sweep_pd", "add_15m")
+    now = datetime(2026, 12, 2, 9, 0, tzinfo=UTC)
+    full, _ = pa.run_once(now, pa.load_ledger(Path("nope.csv")), _fake_fetch())
+    assert set(full["variant"]) == set(pa.FORWARD_VARIANTS)
+    plain_only = full[full["variant"] == "add_v4_tv"].reset_index(drop=True)
+    topped, notes = pa.run_once(now, plain_only, _fake_fetch())
+    assert len(topped) == len(full) and not any("SKIPPED" in n for n in notes)
+
+
+def test_sweep_pd_keeps_only_labels_that_swept_the_prior_day() -> None:
+    day = date(2026, 12, 1)
+    for seed in range(6):
+        prev, cur = _day_frame(day - timedelta(days=1), seed), _day_frame(day, seed + 100)
+        out = pa._signals(cur, 0.1, pa._signals(prev, 0.1, None).carry)
+        kept = pa._sweep_pd(out, cur, prev, 0.1)
+        assert set(np.flatnonzero(kept)) <= set(np.flatnonzero(out.signal))
+        pdl, pdh = prev["low"].min(), prev["high"].max()
+        for i in np.flatnonzero(kept):
+            ext = out.stop[i] + kept[i] * 0.1
+            assert ext < pdl if kept[i] == 1 else ext > pdh
+        assert not pa._sweep_pd(out, cur, None, 0.1).any()
+
+
+def test_15m_logs_only_this_days_labels() -> None:
+    day = date(2026, 12, 1)
+    first = pd.Timestamp("2026-12-01", tz="UTC")
+    for seed in range(4):
+        prev, cur = _day_frame(day - timedelta(days=1), seed), _day_frame(day, seed + 100)
+        rows = pa._rows_15m(day, "BTCUSDT", prev, cur, 0.1, "x")
+        assert rows and all(r["variant"] == "add_15m" for r in rows)
+        assert all(pd.Timestamp(r["signal_ts"]) >= first for r in rows if r["side"] != 0)

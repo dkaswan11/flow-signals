@@ -31,9 +31,13 @@ import pandas as pd
 from flow_signals.preregister_add import ADD, COSTS, FORWARD, TICK, VARIANTS
 from flow_signals.signals import add
 from flow_signals.signals.adr import in_session, utc_day
+from flow_signals.studies import add_variant_engine as eng
 from flow_signals.studies import adr_trades as at
 
 LEDGER = Path("data/paper/add_ledger.csv")
+# Plain ADD v4.0 plus the top 2 of the improvement round by pre-holdout Sharpe
+# (preregister_add_variants.FORWARD_TOP_N; reports/add_variants.json "forward_test").
+FORWARD_VARIANTS = ("add_v4_tv", "add_sweep_pd", "add_15m")
 START_DAY = date(2026, 12, 1)  # the first UTC day after the 2026-12-01 freeze
 CATCH_UP_DAYS = 10  # how far back a run fills missing days
 COLUMNS = (
@@ -122,41 +126,17 @@ def _bars_with_close_bar(frame: pd.DataFrame) -> at.Bars:
     return at.Bars(ts, o, h, lo, c, utc_day(ts), sess)
 
 
-def day_rows(
-    day: date, symbol: str, prev: pd.DataFrame | None, cur: pd.DataFrame, logged_at: str
+def _trade_rows(
+    base: dict[str, Any], trades: list[dict[str, Any]], band: np.ndarray, ts: np.ndarray
 ) -> list[dict[str, Any]]:
-    """The ledger rows for one UTC day of one symbol."""
-
-    tick = float(TICK[symbol])
-    carry = _signals(prev, tick, None).carry if prev is not None and len(prev) else None
-    out = _signals(cur, tick, carry)
-    bars = _bars_with_close_bar(cur)
-    pad = lambda x, fill: np.append(x, fill)  # noqa: E731
-    trades = at.simulate(
-        bars,
-        pad(out.signal, 0),
-        pad(out.target, np.nan),
-        pad(out.stop, np.nan),
-        COSTS[str(FORWARD["cost"])],
-    )
-    base = {
-        "day": day.isoformat(),
-        "symbol": symbol,
-        "variant": str(FORWARD["variant"]),
-        "logged_at_utc": logged_at,
-        "primaries": out.n_primary,
-        "secondaries": out.n_secondary,
-        "sweeps": out.n_sweeps,
-        "signals": int((out.signal != 0).sum()),
-    }
     if not trades:
         return [{**base, "side": 0}]
     return [
         {
             **base,
-            "signal_ts": _iso(bars.ts[t["signal_bar"]]),
+            "signal_ts": _iso(ts[t["signal_bar"]]),
             "side": t["side"],
-            "band": int(out.band[t["signal_bar"]]),
+            "band": int(band[t["signal_bar"]]),
             "entry_ts": _iso(t["entry_ts"]),
             "entry_px": round(t["entry_px"], 8),
             "stop": round(t["stop"], 8),
@@ -169,6 +149,105 @@ def day_rows(
         }
         for t in trades
     ]
+
+
+def _sim(
+    bars: at.Bars, sig: np.ndarray, target: np.ndarray, stop: np.ndarray
+) -> list[dict[str, Any]]:
+    """Simulate on bars that end with the synthetic close bar (one more than the signals)."""
+
+    cost = COSTS[str(FORWARD["cost"])]
+    return at.simulate(
+        bars, np.append(sig, 0), np.append(target, np.nan), np.append(stop, np.nan), cost
+    )
+
+
+def _base(day: date, symbol: str, variant: str, logged_at: str, **counts: Any) -> dict[str, Any]:
+    return {
+        "day": day.isoformat(),
+        "symbol": symbol,
+        "variant": variant,
+        "logged_at_utc": logged_at,
+        **counts,
+    }
+
+
+def day_rows(
+    day: date,
+    symbol: str,
+    prev: pd.DataFrame | None,
+    cur: pd.DataFrame,
+    logged_at: str,
+    variants: Iterable[str] = FORWARD_VARIANTS,
+) -> list[dict[str, Any]]:
+    """The ledger rows for one UTC day of one symbol, for each forward variant."""
+
+    tick = float(TICK[symbol])
+    carry = _signals(prev, tick, None).carry if prev is not None and len(prev) else None
+    out = _signals(cur, tick, carry)
+    bars = _bars_with_close_bar(cur)
+    counts = {"primaries": out.n_primary, "secondaries": out.n_secondary, "sweeps": out.n_sweeps}
+    rows: list[dict[str, Any]] = []
+    for v in variants:
+        if v == "add_15m":
+            rows += _rows_15m(day, symbol, prev, cur, tick, logged_at)
+            continue
+        if v == "add_v4_tv":
+            sig = out.signal
+        elif v == "add_sweep_pd":
+            sig = _sweep_pd(out, cur, prev, tick)
+        else:
+            raise ValueError(v)
+        trades = _sim(bars, sig, out.target, out.stop)
+        base = _base(day, symbol, v, logged_at, **counts, signals=int((sig != 0).sum()))
+        rows += _trade_rows(base, trades, out.band, bars.ts)
+    return rows
+
+
+def _sweep_pd(
+    out: add.AddOutput, cur: pd.DataFrame, prev: pd.DataFrame | None, tick: float
+) -> np.ndarray:
+    """add_sweep_pd: keep a label only if its sweep extreme went beyond the prior UTC day's
+    low (high for shorts) and the signal close is back inside it. No prior day, no labels."""
+
+    if prev is None or not len(prev):
+        return np.zeros_like(out.signal)
+    pdl, pdh = float(prev["low"].min()), float(prev["high"].max())
+    sig, close = out.signal, cur["close"].to_numpy(dtype=float)
+    ext = out.stop + sig * tick  # the script's stop is 1 tick beyond the sweep extreme
+    with np.errstate(invalid="ignore"):
+        long_ok = (sig == 1) & (ext < pdl) & (close > pdl)
+        short_ok = (sig == -1) & (ext > pdh) & (close < pdh)
+    return np.where(long_ok | short_ok, sig, 0).astype(sig.dtype)
+
+
+def _rows_15m(
+    day: date,
+    symbol: str,
+    prev: pd.DataFrame | None,
+    cur: pd.DataFrame,
+    tick: float,
+    logged_at: str,
+) -> list[dict[str, Any]]:
+    """add_15m: ADD logic on 15-minute bars of the previous day plus this day (the previous
+    day warms up the 50-bar percentiles); only this day's labels are logged."""
+
+    frame = cur if prev is None or not len(prev) else pd.concat([prev, cur], ignore_index=True)
+    ts, o, h, lo, c, v = _arrays(frame)
+    agg = eng.aggregate_bars(ts, o, h, lo, c, v, add.tv_delta(o, c, v), 15)
+    out = add.compute(
+        agg["ts"], agg["open"], agg["high"], agg["low"], agg["close"], agg["volume"],
+        agg["delta"], tick, ADD,
+    )  # fmt: skip
+    t15 = np.append(agg["ts"], agg["ts"][-1] + 15 * 60_000)
+    px = {k: np.append(agg[k], agg["close"][-1]) for k in ("open", "high", "low", "close")}
+    sess = np.append(in_session(agg["ts"]), False)
+    bars = at.Bars(t15, px["open"], px["high"], px["low"], px["close"], utc_day(t15), sess)
+    first = int(pd.Timestamp(day.isoformat(), tz="UTC").value // 10**6)
+    sig = np.where(agg["ts"] >= first, out.signal, 0).astype(out.signal.dtype)
+    trades = _sim(bars, sig, out.target, out.stop)
+    base = _base(day, symbol, "add_15m", logged_at, signals=int((sig != 0).sum()))
+    return _trade_rows(base, trades, out.band, bars.ts)
 
 
 def _iso(ms: int) -> str:
@@ -198,8 +277,9 @@ def save_ledger(ledger: pd.DataFrame, path: Path = LEDGER) -> None:
     os.replace(tmp, path)
 
 
-def logged_keys(ledger: pd.DataFrame) -> set[tuple[str, str]]:
-    return set(zip(ledger["day"].astype(str), ledger["symbol"].astype(str), strict=True))
+def logged_keys(ledger: pd.DataFrame) -> set[tuple[str, str, str]]:
+    cols = (ledger[k].astype(str) for k in ("day", "symbol", "variant"))
+    return set(zip(*cols, strict=True))
 
 
 def run_once(
@@ -208,7 +288,7 @@ def run_once(
     fetch: Fetch,
     symbols: Iterable[str] = tuple(FORWARD["symbols"]),
 ) -> tuple[pd.DataFrame, list[str]]:
-    """Log every missing (day, symbol). Rows already in the ledger are never rewritten. A
+    """Log every missing (day, symbol, variant). Rows already in the ledger are never rewritten. A
     day whose file isn't published yet is skipped with a note and retried next run."""
 
     done = logged_keys(ledger)
@@ -217,7 +297,8 @@ def run_once(
     stamp = now_utc.isoformat(timespec="seconds")
     for day in due_days(now_utc.date()):
         for sym in symbols:
-            if (day.isoformat(), sym) in done:
+            todo = [v for v in FORWARD_VARIANTS if (day.isoformat(), sym, v) not in done]
+            if not todo:
                 continue
             try:
                 cur = fetch(sym, day)
@@ -229,14 +310,15 @@ def run_once(
             except (OSError, ValueError) as exc:
                 notes.append(f"{day} {sym}: previous day unavailable ({exc}); no carry")
                 prev = None
-            rows = day_rows(day, sym, prev, cur, stamp)
+            rows = day_rows(day, sym, prev, cur, stamp, todo)
             new.extend(rows)
             notes.append(f"logged {day} {sym}: {sum(r['side'] != 0 for r in rows)} trade(s)")
     if not new:
         return ledger, notes or ["nothing due"]
     frame = pd.DataFrame(new, columns=list(COLUMNS))
     merged = frame if ledger.empty else pd.concat([ledger, frame], ignore_index=True)
-    return merged.sort_values(["day", "symbol"], kind="stable").reset_index(drop=True), notes
+    order = ["day", "symbol", "variant"]
+    return merged.sort_values(order, kind="stable").reset_index(drop=True), notes
 
 
 def summary(ledger: pd.DataFrame) -> dict[str, Any]:
@@ -244,6 +326,10 @@ def summary(ledger: pd.DataFrame) -> dict[str, Any]:
     net = pd.to_numeric(trades["net_bp"], errors="coerce").dropna()
     return {
         "days_logged": int(ledger[["day", "symbol"]].drop_duplicates().shape[0]),
+        "net_bp_by_variant": {
+            str(v): round(float(pd.to_numeric(g["net_bp"], errors="coerce").sum()), 2)
+            for v, g in trades.groupby("variant")
+        },
         "trades": len(net),
         "avg_net_bp": round(float(net.mean()), 2) if len(net) else None,
         "sum_net_bp": round(float(net.sum()), 2),
