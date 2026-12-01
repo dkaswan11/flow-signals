@@ -1,4 +1,4 @@
-"""Health report for the scheduled OCC archive and the VRP and crypto paper ledgers. Read-only.
+"""Health report for the scheduled OCC archive and the VRP, crypto and ADD paper ledgers. Read-only.
 
 Usage (from the ops checkout, see docs/OPS.md):  python scripts/ops_check.py
 Exit 0 = healthy, 1 = something needs a look (each problem is printed).
@@ -38,6 +38,7 @@ def main() -> int:
         status_problems(_status("occ_archive"), "occ_archive", now)
         + status_problems(_status("paper_vrp"), "paper_vrp", now)
         + status_problems(_status("paper_crypto"), "paper_crypto", now, max_age_days=9)
+        + status_problems(_status("paper_add"), "paper_add", now, max_age_days=3)
         + archive_gaps(ARCHIVE, FIRST_ARCHIVE_DAY, now)
         + ledger_problems(ledger, now)
         + calendar_problems(now)

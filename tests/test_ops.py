@@ -114,7 +114,10 @@ def test_calendar_warns_before_holiday_table_runs_out() -> None:
     assert calendar_problems(datetime(2027, 11, 15))
 
 
-@pytest.mark.parametrize("name", ["run_occ_archive.ps1", "run_paper_vrp.ps1"])
+@pytest.mark.parametrize(
+    "name",
+    ["run_occ_archive.ps1", "run_paper_vrp.ps1", "run_paper_crypto.ps1", "run_paper_add.ps1"],
+)
 def test_task_wrappers_go_through_the_pinned_runner(name: str) -> None:
     text = (ROOT / "scripts" / name).read_text(encoding="utf-8")
     assert "ops_run.ps1" in text and "$args" in text
@@ -139,3 +142,9 @@ def test_crypto_ledger_last_sunday() -> None:
 
     assert mod.last_sunday(date(2026, 11, 30)) == date(2026, 11, 29)
     assert mod.last_sunday(date(2026, 12, 1)) == date(2026, 11, 29)
+
+
+def test_daily_add_ledger_goes_stale_after_three_days() -> None:
+    status = {"exit": 0, "finished": "2026-12-02T09:15:30", "note": ""}
+    assert status_problems(status, "paper_add", datetime(2026, 12, 5, 9, 0), max_age_days=3) == []
+    assert status_problems(status, "paper_add", datetime(2026, 12, 6, 9, 0), max_age_days=3)

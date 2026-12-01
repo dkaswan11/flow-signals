@@ -1,12 +1,14 @@
 # Scheduled local tasks (paper only)
 
-Two Windows tasks run under David's user account. Both write local files only: no broker,
+Four Windows tasks run under David's user account. All write local files only: no broker,
 no orders, no accounts, no keys.
 
 | Task | When (ET) | Wrapper | Writes |
 | --- | --- | --- | --- |
 | flow-signals OCC archive | weekdays 08:30 | `scripts/run_occ_archive.ps1` | `data/archive/occ/<day>/{SPY,QQQ}.parquet` |
 | flow-signals VRP paper ledger | weekdays 16:20, 19:00 backstop | `scripts/run_paper_vrp.ps1` | `data/paper/vrp_ledger.csv` |
+| flow-signals crypto TSMOM ledger | Mondays 09:00 | `scripts/run_paper_crypto.ps1` | `data/paper/crypto_tsmom_ledger.csv` |
+| flow-signals ADD paper ledger | daily 09:15 | `scripts/run_paper_add.ps1` | `data/paper/add_ledger.csv` (each finished UTC day's ADD v4.0 signals and paper fills, BTC and ETH) |
 
 ## Where the tasks run: a pinned worktree
 The tasks run from `C:\Users\kaswa\dev\trading\flow-signals-ops`. That's a git worktree
