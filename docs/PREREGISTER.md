@@ -48,3 +48,22 @@ Constants: `flow_signals.preregister_cboe`.
   - The edge is still ≥ 0.10 at a 2% drag.
   - The edge is positive in both halves.
 - **Trial count.** +2 trials (73 → 75).
+
+## Weekly crypto time-series momentum (frozen 2026-11-30, before fetching the 2017–2022 history)
+Constants: `flow_signals.preregister_crypto_tsmom`. Rule from Liu & Tsyvinski (RFS 2021; SSRN 2018).
+
+- **Rule.** BTC and ETH, 50% sleeves. Each sleeve is long when its 28-day return is above 0, otherwise it holds 0%-yield cash.
+- **Timing.** Decide at Sunday's UTC close; trade at the next day's close.
+- **Benchmark.** 50/50 buy-and-hold, rebalanced weekly.
+- **Costs.**
+  - Primary: spot-ETF-like, with $0 commission, 2 bp half-spread, 1 bp slippage and a 0.25%/yr expense.
+  - Stress: Coinbase 0.90% taker.
+- **Samples.** Out of sample is 2019-01 → 2026-10, with halves 2019–22 and 2023–26. 2017-09 → 2018 is context only.
+- **GO (all must hold; Sharpe of daily excess over T-bills, 365-day).**
+  - Edge versus the benchmark ≥ 0.10.
+  - The paired block-bootstrap CI's lower bound is above 0.
+  - DSR ≥ 0.95 over 77 trials.
+  - The edge is still > 0 at Coinbase costs.
+  - The edge is positive in both halves.
+- **Trial count.** +1 (76 → 77).
+- **Disclosure.** Kronos's daily MA-20 baseline on BTC/ETH (2024-07 onward) was seen before this; it is a different rule.
