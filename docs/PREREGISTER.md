@@ -18,3 +18,19 @@ Position is long or flat. A short book would need margin that is not in the reta
 Planned symbol cells are the 17 pairs in `PLANNED_TRIALS`. Baselines for Kronos (last-return sign, 20-bar moving-average sign, and a flat book) are comparisons, not extra rules that can be picked after the fact. Fee venue and the 0x/1x/2x slippage grid are cost sensitivities, not extra signal trials.
 
 `n_strategies_tried` in every market report is `len(PLANNED_TRIALS)`.
+
+## Monthly multi-asset trend (frozen 2026-11-30 23:21 ET, before fetching the ETFs or pre-2023 T-bills)
+Constants: `flow_signals.preregister_trend`. Rule: Moskowitz, Ooi & Pedersen (2012) 12-month time-series momentum, long-only for retail. Nothing is fit.
+
+- **Universe and weights.** SPY, EFA, EEM, TLT, IEF, GLD, DBC and VNQ. Each is long when its 12-month total return beats T-bills over the same 252 days, otherwise its slice sits in T-bills. Weights are inverse 63-day volatility across all 8, with no leverage and no shorts.
+- **Timing.** Decide at the month-end close; trade at the next day's close.
+- **Costs.** $0 commission. Half-spread 1 bp for SPY and 2 bp for the others, plus 1 bp slippage per side; 2× slippage stress.
+- **Benchmarks.** Static equal weight across the 8 (primary), static inverse-vol, SPY buy-and-hold, and 60/40 SPY/IEF.
+- **Samples.** Out of sample is post-publication, 2010-01 → 2026-11, with halves 2010–17 and 2018–26. 2007-06 → 2009 is in the paper's sample and is context only.
+- **GO (all must hold, OOS, net, Sharpe of excess over T-bills).**
+  - Sharpe(trend) − Sharpe(static EW) ≥ 0.10.
+  - The paired block-bootstrap CI's lower bound is above 0.
+  - DSR ≥ 0.95 over 73 trials.
+  - The edge is still ≥ 0.10 at 2× slippage.
+  - The edge is positive in both halves.
+- **Trial count.** +1 trial (72 → 73).
