@@ -58,4 +58,64 @@ A wider R:R just trades win rate for payoff, and the product stays the same: zer
 3. **Cheaper fills.** Patient limit orders (maker) halve the fee. But we found the fills you get are the bad ones (adverse selection), which ate the saving for ADD.
 
 ## So what did the exits round find?
-See the "Results" section below. It's filled in from `reports/exit_sweep.json` after the single frozen run.
+The results are below.
+
+## Results of the exits round (frozen grid, one harness, 475 configs)
+
+**Frozen and counted.**
+- Frozen in `src/flow_signals/preregister_exits.py` (commit dc9ddcf, 17:07 ET) before any config was computed. Harness in 1a13fe0. Every config counts as a trial, so the program total is **580 trials**.
+- Reproduce with `python -m flow_signals.studies.exit_sweep`, which writes `reports/exit_sweep.json`.
+
+**One bug, disclosed.**
+- In the first run, all 25 SPY configs had zero trades: a timestamp-unit bug mapped every entry onto the last bar.
+- It was fixed with a test (c93220a), and the whole sweep was rerun once. The crypto numbers were identical in both runs.
+- The buggy report is kept as `reports/exit_sweep_run1_spy_bug.json`.
+
+**Verdict: DROP.** It fails all 4 GO checks. No exit setting turns any of these signals into a robust edge.
+
+| | Result |
+| --- | --- |
+| Best config before the holdout | weekly crypto momentum (TSMOM), 4-hour bars, stop 3 × ATR, target 3R, patient limit (maker) entries |
+| Its numbers, 2020-01..2025-10 | Sharpe 1.21 net; **+242 bp per trade net** (+249 gross); 219 trades |
+| Its holdout, 2025-11..2026-10 (one shot) | **Sharpe −0.46**, −5.3% (21 trades) |
+| Its fresh month, 2026-11 | no trades: the momentum signal was off all month |
+| Its deflated Sharpe (580 trials) | **0.00** as pre-registered (0.42 with the lenient method, see below) |
+| Walk-forward (the honest out-of-sample test) | it picked TSMOM 4h, 3 × ATR stop / 2R maker in every block. OOS Sharpe **0.42**, 95% interval of the daily mean −3.2 to +8.6 bp (includes zero), only 162 trades (bar: 200) |
+
+**What each strategy family showed.**
+- **ADD:**
+  - Even with wider ATR stops and every R:R, gross stays at about zero. The median 15-minute config makes −2 bp per trade before costs.
+  - Its best config, ADD on 4-hour bars, made only 2 trades in 6 years.
+  - This is the textbook result above: exits can't create an edge.
+- **ADR:** every one of its 150 configs is negative even before costs. The 15-minute median is −14 bp per trade gross, on about 1,600 trades.
+- **SPY breakout + weekly trend (the startup.io closest call):**
+  - Positive before costs in 23 of 25 exit configs (median gross Sharpe 0.63).
+  - Positive after costs in **0** of 25. The best, a 1.5 × ATR stop with a 4R target, makes +3.7 bp per trade gross and −0.2 net; its holdout Sharpe is −0.61.
+  - A real but tiny edge that costs swallow.
+- **Weekly crypto momentum:**
+  - The only family where exits produce positive net results: 91 of 150 configs (4-hour bars best).
+  - But the best ones failed the holdout, and the walk-forward version is weak.
+  - Tight brackets cut trends short. The original rule, which holds until the weekly signal turns off, is still the strongest version we have, and it's the one on forward paper.
+
+## "Are we too strict?" (numbers)
+- **Luck benchmark.** With 580 tries on about 5.8 years of daily data, the best of 580 *coin-flip* strategies would be expected to show a Sharpe of about **1.28** by luck alone. Our best config showed **1.21**. That's indistinguishable from the luckiest of 580 coin flips, and its holdout went negative, which is what luck does.
+- **Which configs pass at a looser bar:**
+
+| DSR bar | Configs passing (pre-registered DSR) | Configs passing (lenient DSR, diagnostic) | Family false-positive rate (200 null simulations) |
+| --- | --- | --- | --- |
+| 0.95 (ours) | 0 | 0 | 0% (< 0.5%) |
+| 0.90 | 0 | 0 | 0% (< 0.5%) |
+| 0.80 | 0 | 0 | 0% here; 0.5% in run 1 |
+
+- **About the two DSR columns:**
+  - **Pre-registered:** the pre-registered DSR measures the spread of Sharpe across all 475 configs. Very bad configs (ADR, Sharpe down to −8) widen that spread, which pushes every DSR to 0.
+  - **Lenient diagnostic:** added after run 1 and labelled as such. It assumes each trial is pure noise, the friendliest defensible version. Even then, the highest DSR is 0.42.
+- **How the false-positive rate was measured:**
+  - Every day's returns were multiplied by the same random ±1 across all configs. That keeps the configs' correlation but makes every true edge zero.
+  - In those null worlds, the best of 475 configs reached a DSR of 0.21 (median), 0.47 (90th percentile) and 0.71 (99th).
+  - So a DSR bar of 0.80 already lets through fewer than 1 in 100 pure-luck families. 0.90 and 0.95 are stricter still.
+
+**Plain-English answer.**
+- **No, the bar isn't what's killing these ideas.** Nothing in this round passes even at 0.80, and lowering the bar to 0.80 wouldn't change any verdict this round.
+- **The bar is what protects us from luck.** With 580 tries, a Sharpe of 1.2 is what luck alone produces, and the holdout confirmed it here.
+- **One place where 0.95 vs 0.90 did matter:** the original weekly crypto momentum test (DSR 0.93 when it was trial 77). That's why it's on forward paper, which is the right next step: forward data costs no extra trials. The ladder in docs/GO_LIVE_LADDER.md lets a documented near miss like that go to paper, never straight to money.

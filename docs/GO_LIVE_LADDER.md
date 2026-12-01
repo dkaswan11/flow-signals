@@ -58,7 +58,7 @@
 | Low-VIX SPY butterfly | 1 (paper ledger, weekly, since 11-30) | Holdout 1.65, but DSR 0.77, and it lost in 2023-24. |
 | ADD v4 and the 2 best variants | 1 (paper ledger, daily, from 12-02) | Kept running at David's request. The backtest says no edge before costs, so promotion is unlikely. |
 | Polymarket / Kalshi arb monitor | 1 (paper monitor, since 12-01) | Its day-14 kill rule decides. Any real arb would also need two funded venue accounts (David's decision). |
-| Exits round | see `docs/EXPECTANCY.md` (results) | |
+| Exits round (475 configs) | 0 (DROP) | No config clears even DSR 0.80. The best TSMOM bracket's holdout went negative. Nothing to promote; the plain weekly TSMOM rule stays on rung 1. |
 
 **Legal note (not legal advice):**
 - **Not usable by a US person:** Binance perpetuals, where the crypto backtests ran.
