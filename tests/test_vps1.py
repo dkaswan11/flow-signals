@@ -14,8 +14,11 @@ import pandas as pd
 import pytest
 
 from flow_signals.data.alpaca import AlpacaKeys
+from flow_signals.greeks.chain import Contract
 from flow_signals.vps1 import broker as br
+from flow_signals.vps1 import context as vctx
 from flow_signals.vps1 import events, ledger, rules, runner
+from flow_signals.vps1.gates import Market
 from flow_signals.vps1.rules import NY, Put
 
 KEYS = AlpacaKeys("test-key-id", "test-secret")
@@ -110,6 +113,59 @@ def vix_series(last_low: bool = True) -> pd.Series:
     vals = np.linspace(14, 26, len(days))
     vals[-1] = 13.0 if last_low else 30.0
     return pd.Series(vals, index=days)
+
+
+def contracts_of(puts: list[Put]) -> list[Contract]:
+    out = []
+    for p in puts:
+        ok = p.delta is not None and p.bid > 0 and p.ask >= p.bid
+        d = abs(p.delta or 0.0)
+        out.append(
+            Contract(
+                p.symbol,
+                p.expiry,
+                p.strike,
+                "P",
+                p.bid,
+                p.ask,
+                None,
+                None,
+                p.delta,
+                iv=0.2 if ok else None,
+                delta=p.delta if ok else None,
+                gamma=0.13 * d if ok else None,
+                vega=2.0 * d if ok else None,
+                theta=-260.0 * d if ok else None,
+                flags=() if ok else ("bid0",),
+            )
+        )
+    return out
+
+
+def market(day: date, **kw: Any) -> Market:
+    base: dict[str, Any] = {
+        "day": day,
+        "spot": 670.0,
+        "r": 0.043,
+        "q": 0.012,
+        "vix": 15.0,
+        "vix_pct": 0.30,
+        "vix3m": 17.0,
+        "rv20": 11.0,
+        "gex": 1.0e9,
+        "low20": 660.0,
+        "atr14": 6.0,
+        "prior_close": 669.0,
+    }
+    base.update(kw)
+    return Market(**base)
+
+
+def ctx(fake: FakeAlpaca, **kw: Any) -> Any:
+    def build(now: datetime, broker: br.PaperBroker) -> vctx.Context:
+        return vctx.Context(market(now.astimezone(NY).date(), **kw), contracts_of(fake.puts))
+
+    return build
 
 
 # ---------------------------------------------------------------- events
@@ -265,7 +321,7 @@ def test_dry_run_broker_refuses_every_order_endpoint() -> None:
 def test_dry_run_entry_places_nothing_and_logs_decision(tmp_path: Path) -> None:
     fake = FakeAlpaca(chain(EXP, GOOD))
     b = br.PaperBroker(KEYS, dry_run=True, transport=fake)
-    row = runner.entry(MON, b, vix_series(), tmp_path, sleep=lambda s: None)
+    row = runner.entry(MON, b, tmp_path, build_context=ctx(fake), sleep=lambda s: None)
     assert row["action"] == "would_place" and row["mode"] == "dry_run"
     assert row["short"] == occ(EXP, 657.0) and row["long"] == occ(EXP, 655.0)
     assert row["order"]["limit_price"] == "-0.28"
@@ -278,23 +334,27 @@ def test_dry_run_entry_places_nothing_and_logs_decision(tmp_path: Path) -> None:
 def test_dry_run_skip_reasons_are_logged(tmp_path: Path) -> None:
     fake = FakeAlpaca(chain(EXP, GOOD))
     b = br.PaperBroker(KEYS, dry_run=True, transport=fake)
-    row = runner.entry(MON, b, vix_series(last_low=False), tmp_path, sleep=lambda s: None)
-    assert row["action"] == "skip" and "VIX gate closed" in row["reason"]
+    row = runner.entry(
+        MON, b, tmp_path, build_context=ctx(fake, vix_pct=0.65), sleep=lambda s: None
+    )
+    assert row["action"] == "skip" and "VIX pct 0.65" in row["reason"]
     dec = datetime(2026, 12, 7, 10, 0, tzinfo=NY)
     exp = date(2026, 12, 18)
     fake2 = FakeAlpaca(chain(exp, GOOD))
     b2 = br.PaperBroker(KEYS, dry_run=True, transport=fake2)
-    row2 = runner.entry(dec, b2, vix_series(), tmp_path, sleep=lambda s: None)
+    row2 = runner.entry(dec, b2, tmp_path, build_context=ctx(fake2), sleep=lambda s: None)
     assert row2["action"] == "skip" and "FOMC 2026-12-08" in row2["reason"]
-    diag = runner.entry(dec, b2, vix_series(), tmp_path, ignore_events=True, sleep=lambda s: None)
+    diag = runner.entry(
+        dec, b2, tmp_path, build_context=ctx(fake2), ignore_events=True, sleep=lambda s: None
+    )
     assert diag["action"] == "would_place" and "[diagnostic" in diag["reason"]
     with pytest.raises(ValueError):
         runner.entry(
             dec,
             br.PaperBroker(KEYS, dry_run=False, transport=fake2),
-            vix_series(),
             tmp_path,
             ignore_events=True,
+            build_context=ctx(fake2),
         )
 
 
@@ -304,7 +364,7 @@ def test_dry_run_skip_reasons_are_logged(tmp_path: Path) -> None:
 def test_paper_entry_fills_and_logs_trade_then_manage_takes_profit(tmp_path: Path) -> None:
     fake = FakeAlpaca(chain(EXP, GOOD))
     b = br.PaperBroker(KEYS, dry_run=False, transport=fake)
-    row = runner.entry(MON, b, vix_series(), tmp_path, sleep=lambda s: None)
+    row = runner.entry(MON, b, tmp_path, build_context=ctx(fake), sleep=lambda s: None)
     assert row["action"] == "placed"
     t = ledger.trades(tmp_path)
     assert t[0]["trade_id"] == "VPS1-20261116-1" and t[0]["event"] == "open"
@@ -322,7 +382,7 @@ def test_paper_entry_unfilled_reprices_once_then_cancels(tmp_path: Path) -> None
     rich = dict(GOOD) | {655.0: (0.50, 0.56, -0.12)}
     fake = FakeAlpaca(chain(EXP, rich), fill=False)
     b = br.PaperBroker(KEYS, dry_run=False, transport=fake)
-    row = runner.entry(MON, b, vix_series(), tmp_path, sleep=lambda s: None)
+    row = runner.entry(MON, b, tmp_path, build_context=ctx(fake), sleep=lambda s: None)
     assert row["action"] == "skip" and "not filled" in row["reason"]
     methods = [m for m, u in fake.calls if "/v2/orders" in u]
     assert methods == ["POST", "GET", "PATCH", "GET", "DELETE", "GET"]
@@ -340,7 +400,7 @@ def test_ledger_append_only_atomic_and_ids(tmp_path: Path) -> None:
     assert [r["event"] for r in rows] == ["open", "close"] and ledger.realized_pnl(tmp_path) == 12.5
     assert ledger.next_trade_id(date(2026, 11, 16), tmp_path) == "VPS1-20261116-2"
     assert not list(tmp_path.glob("*.tmp"))
-    bad = tmp_path / "decisions.csv"
+    bad = tmp_path / "decisions_v11.csv"
     bad.write_text("a,b\n1,2\n", encoding="utf-8")
     with pytest.raises(ValueError):
         ledger.log_decision({"ts": "x"}, tmp_path)
@@ -351,9 +411,11 @@ def test_ledger_append_only_atomic_and_ids(tmp_path: Path) -> None:
 def test_report_writes_dated_and_latest(tmp_path: Path) -> None:
     fake = FakeAlpaca(chain(EXP, GOOD))
     b = br.PaperBroker(KEYS, dry_run=True, transport=fake)
-    runner.entry(MON, b, vix_series(), tmp_path, sleep=lambda s: None)
+    runner.entry(MON, b, tmp_path, build_context=ctx(fake), sleep=lambda s: None)
     text = runner.report(datetime(2026, 11, 17, 7, 45, tzinfo=NY), b, tmp_path)
-    assert "DRY RUN" in text and "would_place" in text and "Next entry check: 2026-11-23" in text
+    assert (
+        "DRY RUN" in text and "would_place" in text and "Next VPS-1 entry check: 2026-11-23" in text
+    )
     assert (tmp_path / "reports" / "2026-11-17.txt").read_text(encoding="utf-8") == text
     assert (tmp_path / "reports" / "latest.txt").exists()
     assert "test-secret" not in text and "test-key-id" not in text
@@ -388,7 +450,7 @@ def test_thin_credit_skip_still_records_legs_and_checks_events(tmp_path: Path) -
     dec = datetime(2026, 12, 7, 10, 0, tzinfo=NY)
     fake = FakeAlpaca(chain(date(2026, 12, 18), thin))
     b = br.PaperBroker(KEYS, dry_run=True, transport=fake)
-    row = runner.entry(dec, b, vix_series(), tmp_path, sleep=lambda s: None)
+    row = runner.entry(dec, b, tmp_path, build_context=ctx(fake), sleep=lambda s: None)
     assert row["action"] == "skip" and row["order"] == ""
     assert "< $0.25" in row["reason"] and "FOMC 2026-12-08" in row["reason"]
     assert row["short"] == occ(date(2026, 12, 18), 657.0) and row["expiry"] == "2026-12-18"
@@ -402,7 +464,10 @@ def _open_position(tmp_path: Path) -> FakeAlpaca:
 
     fake = FakeAlpaca(chain(EXP, GOOD))
     b = br.PaperBroker(KEYS, dry_run=False, transport=fake)
-    assert runner.entry(MON, b, vix_series(), tmp_path, sleep=lambda s: None)["action"] == "placed"
+    assert (
+        runner.entry(MON, b, tmp_path, build_context=ctx(fake), sleep=lambda s: None)["action"]
+        == "placed"
+    )
     return fake
 
 
@@ -410,7 +475,7 @@ def test_race_fill_at_cancel_is_recorded_as_filled(tmp_path: Path) -> None:
     rich = dict(GOOD) | {655.0: (0.50, 0.56, -0.12)}
     fake = FakeAlpaca(chain(EXP, rich), fill=False, fill_on_cancel=True)
     b = br.PaperBroker(KEYS, dry_run=False, transport=fake)
-    row = runner.entry(MON, b, vix_series(), tmp_path, sleep=lambda s: None)
+    row = runner.entry(MON, b, tmp_path, build_context=ctx(fake), sleep=lambda s: None)
     assert row["action"] == "placed"
     t = ledger.trades(tmp_path)
     assert len(t) == 1 and t[0]["event"] == "open" and float(t[0]["credit"]) == 0.43
@@ -426,7 +491,7 @@ def test_unresolved_order_state_fails_loudly(tmp_path: Path) -> None:
         fake.orders[oid].update(status="pending_cancel"),
     )
     with pytest.raises(runner.OrderStateUnresolved):
-        runner.entry(MON, b, vix_series(), tmp_path, sleep=lambda s: None)
+        runner.entry(MON, b, tmp_path, build_context=ctx(fake), sleep=lambda s: None)
 
 
 def test_missing_snapshot_is_unmarkable_no_false_take_profit(tmp_path: Path) -> None:

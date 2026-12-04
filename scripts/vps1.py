@@ -18,33 +18,15 @@ from __future__ import annotations
 import argparse
 import json
 import sys
-import urllib.request
 from datetime import UTC, datetime
 from pathlib import Path
 
-import pandas as pd
-
 from flow_signals.data.alpaca import load_keys
-from flow_signals.data.yahoo import bars_from_chart
-from flow_signals.vps1 import ledger, runner
+from flow_signals.vps1 import context, ledger, runner
 from flow_signals.vps1.broker import PaperBroker
 
 VIX_CHART = "https://query1.finance.yahoo.com/v8/finance/chart/%5EVIX?range=2y&interval=1d"
 APPROVAL = "PAPER_ORDERS_APPROVED"
-
-
-def vix_closes() -> pd.Series:
-    """Daily VIX closes (Yahoo chart, keyless), as the VRP ledger uses. Empty on failure:
-    the VIX gate then fails closed."""
-
-    try:
-        req = urllib.request.Request(VIX_CHART, headers={"User-Agent": "Mozilla/5.0"})
-        with urllib.request.urlopen(req, timeout=30) as resp:
-            bars = bars_from_chart(json.loads(resp.read()), "^VIX")
-        return bars.set_index("date")["close"].astype(float).sort_index()
-    except (OSError, ValueError, KeyError) as exc:
-        print(f"VIX download failed ({exc}); the gate fails closed", flush=True)
-        return pd.Series(dtype=float)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -78,13 +60,18 @@ def main(argv: list[str] | None = None) -> int:
     now = datetime.now(UTC)
     if args.command == "enter":
         row = runner.entry(
-            now, broker, vix_closes(), root, any_day=args.any_day, ignore_events=args.ignore_events
+            now, broker, root, any_day=args.any_day, ignore_events=args.ignore_events
         )
         print(json.dumps(row, indent=1, default=str), flush=True)
     elif args.command == "manage":
-        print(json.dumps(runner.manage(now, broker, root), indent=1, default=str), flush=True)
+        market = context.build(now, broker, with_chain=False).market
+        print(
+            json.dumps(runner.manage(now, broker, root, market=market), indent=1, default=str),
+            flush=True,
+        )
     else:
-        print(runner.report(now, broker, root), flush=True)
+        market = context.build(now, broker, with_chain=False).market
+        print(runner.report(now, broker, root, market), flush=True)
     order_calls = [c for c in broker.calls if "/v2/orders" in c[1]]
     print(
         f"order endpoint calls this run: {len(order_calls)} "

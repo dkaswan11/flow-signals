@@ -1,8 +1,8 @@
-"""VPS-1 orchestration: entry (Mondays 10:00 ET), manage (exits) and the daily report.
+"""VPS-1 orchestration (rules v1.1): entry (Mondays 10:00 ET), manage (exits), daily report.
 
-Every function takes its clock, broker and VIX series as arguments, so tests drive it offline.
-Dry run is the default everywhere. In dry run the broker refuses order endpoints, and only
-decisions.csv and the report are written.
+Every function takes its clock, broker and market context as arguments, so tests drive it
+offline. Dry run is the default everywhere. In dry run the broker refuses order endpoints, and
+only decisions_v11.csv and the report are written.
 """
 
 from __future__ import annotations
@@ -16,25 +16,21 @@ from datetime import time as time_of_day
 from pathlib import Path
 from typing import Any
 
-import pandas as pd
-
 from flow_signals.calendar import is_trading_day
-from flow_signals.paper_vrp import prior_vix_pct
-from flow_signals.vps1 import ledger
+from flow_signals.greeks import bsm
+from flow_signals.vps1 import context, exits, ledger
 from flow_signals.vps1.broker import PaperBroker
-from flow_signals.vps1.events import event_skip_reason, events_between
+from flow_signals.vps1.events import events_between
+from flow_signals.vps1.gates import Market, gates, is_opex_thu_fri
 from flow_signals.vps1.rules import (
     NY,
     RULES,
     close_order,
     entry_blockers,
-    exit_reason,
     legs_json,
     open_order,
-    pick_spread,
-    puts_from_snapshots,
-    vix_gate,
 )
+from flow_signals.vps1.select import greek_limit_breaches, select, spread_greeks
 
 Sleep = Callable[[float], None]
 CANCEL_CONFIRM_READS = 5
@@ -100,6 +96,10 @@ def open_marks(broker: PaperBroker, root: Path) -> list[dict[str, Any]]:
                 "cost_mid": cost,
                 "time_exit_debit": exit_debit,
                 "short_delta": sd,
+                "short_bid": sb,
+                "short_ask": sa,
+                "long_bid": lb,
+                "long_ask": la,
                 "unrealized": (credit - cost) * 100 * qty if cost is not None else None,
             }
         )
@@ -115,69 +115,101 @@ def _known_unrealized(marks: list[dict[str, Any]]) -> float:
     return sum(m["unrealized"] for m in marks if m["unrealized"] is not None)
 
 
+BuildContext = Callable[[datetime, PaperBroker], context.Context]
+RiskCheck = Callable[[dict[str, Any]], list[str]]
+
+
+def _default_context(now: datetime, broker: PaperBroker) -> context.Context:
+    return context.build(now, broker)
+
+
 def entry(
     now: datetime,
     broker: PaperBroker,
-    vix: pd.Series,
     root: Path = ledger.ROOT,
     *,
     any_day: bool = False,
     ignore_events: bool = False,
     sleep: Sleep = time.sleep,
+    build_context: BuildContext = _default_context,
+    risk_check: RiskCheck | None = None,
 ) -> dict[str, Any]:
-    """Decide (and in paper mode place) this week's spread. Returns the decision row."""
+    """Decide (and in paper mode place) this week's spread under rules v1.1."""
 
     mode = "dry_run" if broker.dry_run else "paper"
     if ignore_events and not broker.dry_run:
         raise ValueError("--ignore-events is a dry-run diagnostic only")
     local = now.astimezone(NY)
     today = local.date()
+    reasons: list[str] = []
+    frozen = ledger.freeze_run(root)
+    if frozen:
+        reasons.append(frozen)
     marks = open_marks(broker, root) if ledger.open_trades(root) else []
     pilot = ledger.realized_pnl(root) + _known_unrealized(marks)
-    reasons: list[str] = []
     blocker = entry_blockers(now, len(marks), pilot, (root / "STOP").exists(), any_day)
     if blocker:
         reasons.append(blocker)
-    vix_pct = prior_vix_pct(vix, today.isoformat()) if len(vix) else float("nan")
-    gate_ok, gate_msg = vix_gate(vix_pct)
-    if not gate_ok:
-        reasons.append(gate_msg)
-    spot = broker.latest_price(RULES["underlying"])
-    snaps = broker.put_snapshots(
-        RULES["underlying"],
-        (today + timedelta(days=RULES["dte_min"])).isoformat(),
-        (today + timedelta(days=RULES["dte_max"])).isoformat(),
-    )
-    spread, why = pick_spread(puts_from_snapshots(snaps), today)
+    ctx = build_context(now, broker)
+    m = ctx.market
+    spot = m.spot or 0.0
+    spread, why, legs = select(ctx.contracts, today, spot, m.low20, m.put_wall)
     if why != "ok":
         reasons.append(why)
-    if spread is not None:
-        ev = event_skip_reason(today, spread.expiry)
-        if ev and not ignore_events:
-            reasons.append(ev)
-        elif ev:
-            reasons.append(f"[diagnostic: event filter ignored] {ev}")
+    gate_rows = gates(m, spread.expiry if spread else None)
+    for name, ok, detail in gate_rows:
+        if ok:
+            continue
+        if name == "events" and ignore_events:
+            reasons.append(f"[diagnostic: event filter ignored] {detail}")
+        else:
+            reasons.append(detail)
+    sg = spread_greeks(*legs) if legs else None
+    if sg is not None and spread is not None and spread.limits:
+        reasons += greek_limit_breaches(
+            sg, [ledger.entry_greeks(r) for r in ledger.open_trades(root)]
+        )
     order = open_order(spread, spread.limits[0]) if spread and spread.limits else None
+    if order is not None:
+        order["client_order_id"] = ledger.next_trade_id(today, root)
+    if order is not None and risk_check is not None:
+        reasons += risk_check({"sleeve": "VPS1", "spread": spread, "greeks": sg, "market": m})
     blocking = [r for r in reasons if not r.startswith("[diagnostic")]
+    short_c, long_c = legs if legs else (None, None)
     row: dict[str, Any] = {
         "ts": local.isoformat(timespec="seconds"),
+        "rules": ledger.RULES_VERSION,
         "mode": mode,
         "action": "skip" if blocking else ("would_place" if broker.dry_run else "placing"),
-        "reason": "; ".join(reasons) if reasons else f"all rules pass ({gate_msg})",
-        "vix_pct": round(vix_pct, 4) if math.isfinite(vix_pct) else "",
-        "spot": spot,
+        "reason": "; ".join(reasons) if reasons else "all v1.1 rules pass",
+        "gates": {name: {"ok": ok, "detail": detail} for name, ok, detail in gate_rows},
+        "vix": m.vix,
+        "vix_pct": m.vix_pct,
+        "vix_ratio": round(m.vix_ratio, 4) if m.vix_ratio is not None else None,
+        "vrp": round(m.vrp, 3) if m.vrp is not None else None,
+        "gex": m.gex,
+        "spot": m.spot,
+        "low20": m.low20,
+        "put_wall": m.put_wall,
+        "flip": round(m.flip, 2) if m.flip is not None else None,
         "expiry": spread.expiry.isoformat() if spread else "",
         "short": spread.short.symbol if spread else "",
         "long": spread.long.symbol if spread else "",
-        "short_delta": spread.short.delta if spread else "",
+        "short_delta_own": round(short_c.delta, 4)
+        if short_c and short_c.delta is not None
+        else None,
+        "short_delta_vendor": short_c.vendor_delta if short_c else None,
+        "short_iv": round(short_c.iv, 4) if short_c and short_c.iv is not None else None,
         "credit_mid": spread.credit_mid if spread else "",
         "limit_prices": list(spread.limits) if spread else "",
+        "position_greeks": sg.__dict__ if sg else None,
+        "notes": list(m.notes),
         "order": order or "",
     }
     if blocking or broker.dry_run:
         ledger.log_decision(row, root)
         return row
-    assert spread is not None and order is not None
+    assert spread is not None and order is not None and short_c is not None and sg is not None
     filled = _work_order(broker, order, list(spread.limits), sleep)
     row["action"] = "placed" if filled else "skip"
     row["reason"] = "filled" if filled else "not filled at mid or mid - 0.05: skipped"
@@ -196,7 +228,16 @@ def entry(
                 "credit": credit,
                 "nbbo_mid_at_entry": spread.credit_mid,
                 "fill_slippage": round(spread.credit_mid - credit, 4),
-                "vix_pct": row["vix_pct"],
+                "vix_pct": m.vix_pct,
+                "entry_delta": round(sg.delta_shares, 4),
+                "entry_gamma": round(sg.gamma_shares_per_usd, 6),
+                "entry_theta": round(sg.theta_usd_per_day, 4),
+                "entry_vega": round(sg.vega_usd_per_pt, 4),
+                "entry_iv": row["short_iv"],
+                "entry_vix": m.vix,
+                "put_wall": m.put_wall,
+                "flip": row["flip"],
+                "gates_json": row["gates"],
             },
             root,
         )
@@ -232,7 +273,11 @@ def _work_order(
 
 
 def manage(
-    now: datetime, broker: PaperBroker, root: Path = ledger.ROOT, sleep: Sleep = time.sleep
+    now: datetime,
+    broker: PaperBroker,
+    root: Path = ledger.ROOT,
+    sleep: Sleep = time.sleep,
+    market: Market | None = None,
 ) -> list[dict[str, Any]]:
     """Check every open spread against the exit rules; close it (paper) or log it (dry run).
 
@@ -249,7 +294,14 @@ def manage(
     for m in open_marks(broker, root):
         row = m["row"]
         credit, qty = float(row["credit"]), int(row["qty"])
-        why = exit_reason(credit, m["cost_mid"], now, date.fromisoformat(row["expiry"]))
+        pos = exits.OpenSpread(
+            credit,
+            date.fromisoformat(row["expiry"]),
+            float(m["short_strike"]),
+            float(row["entry_vix"]) if row.get("entry_vix") else None,
+        )
+        short_delta = _own_short_delta(m, market, now)
+        why = exits.early_close(pos, m["cost_mid"], short_delta, market, now)
         if why is None:
             continue
         if m["cost_mid"] is not None:
@@ -308,6 +360,7 @@ def manage(
                         "exit_debit": paid,
                         "pnl": round((credit - paid) * 100 * qty, 2),
                         "vix_pct": row["vix_pct"],
+                        "exit_rule": why,
                     },
                     root,
                 )
@@ -316,12 +369,59 @@ def manage(
     return out
 
 
+def _own_short_delta(m: dict[str, Any], market: Market | None, now: datetime) -> float | None:
+    """Own BSM delta of the short put from its current two-sided mid; None if not computable."""
+
+    if market is None or market.spot is None or market.r is None or not m["markable"]:
+        return None
+    bid, ask = m["short_bid"], m["short_ask"]
+    expiry = date.fromisoformat(m["row"]["expiry"])
+    t = bsm.year_fraction(now, expiry)
+    strike = float(m["short_strike"])
+    iv = bsm.implied_vol((bid + ask) / 2.0, market.spot, strike, t, market.r, market.q, "P")
+    return bsm.greeks(market.spot, strike, t, market.r, market.q, iv, "P").delta if iv else None
+
+
 def next_monday(day: date) -> date:
     return day + timedelta(days=(7 - day.weekday()) % 7 or 7)
 
 
-def report(now: datetime, broker: PaperBroker | None, root: Path = ledger.ROOT) -> str:
-    """The daily text for Maven/David. Written to reports/YYYY-MM-DD.txt and latest.txt."""
+GREEK_COLS = ("trade_id", "date", "spot", "value", "delta", "gamma", "theta", "vega", "iv")
+
+
+def _position_snap(m: dict[str, Any], market: Market, now: datetime) -> exits.Snap | None:
+    if not m["markable"] or market.spot is None or market.r is None:
+        return None
+    expiry = date.fromisoformat(m["row"]["expiry"])
+    t = bsm.year_fraction(now, expiry)
+    legs = []
+    for side, bid, ask in (
+        ("short", m["short_bid"], m["short_ask"]),
+        ("long", m["long_bid"], m["long_ask"]),
+    ):
+        strike = float(m["short_strike"]) - (RULES["width"] if side == "long" else 0.0)
+        iv = bsm.implied_vol((bid + ask) / 2.0, market.spot, strike, t, market.r, market.q, "P")
+        if iv is None:
+            return None
+        legs.append((iv, bsm.greeks(market.spot, strike, t, market.r, market.q, iv, "P")))
+    (iv_s, gs), (_, gl) = legs
+    qty = int(m["row"]["qty"])
+    n = 100.0 * qty
+    return exits.Snap(
+        spot=market.spot,
+        value=float(m["cost_mid"]),
+        delta=n * (-gs.delta + gl.delta),
+        gamma=n * (-gs.gamma + gl.gamma),
+        theta=n * (-gs.theta + gl.theta) / 365.0,
+        vega=n * (-gs.vega + gl.vega) / 100.0,
+        iv=iv_s,
+    )
+
+
+def sleeve_lines(
+    now: datetime, broker: PaperBroker | None, root: Path, market: Market | None
+) -> tuple[list[str], dict[str, float]]:
+    """VPS-1 lines for the daily report, plus totals used by the combined book."""
 
     local = now.astimezone(NY)
     today = local.date()
@@ -329,43 +429,130 @@ def report(now: datetime, broker: PaperBroker | None, root: Path = ledger.ROOT) 
     realized = ledger.realized_pnl(root)
     unreal = _known_unrealized(marks)
     unmarked = sum(1 for m in marks if not m["markable"])
-    spot = broker.latest_price(RULES["underlying"]) if broker is not None else float("nan")
-    mode = "DRY RUN (no orders)" if (broker is None or broker.dry_run) else "PAPER (Alpaca paper)"
+    spot = market.spot if market and market.spot else float("nan")
     lines = [
-        f"VPS-1 daily report {today} (generated {local:%H:%M} ET) - {mode}",
-        f"Pilot P&L: realized ${realized:.2f}, open ${unreal:.2f}, total ${realized + unreal:.2f} "
-        f"(pilot stops at -$150)"
-        + (f"; {unmarked} spread(s) mark unavailable, not counted" if unmarked else ""),
-        f"Open spreads: {len(marks)} of max 2",
+        f"VPS-1 ({ledger.RULES_VERSION}): pilot P&L realized ${realized:.2f}, open ${unreal:.2f}, "
+        f"total ${realized + unreal:.2f} (stops at -$150); open {len(marks)}/2"
+        + (f"; {unmarked} mark unavailable, not counted" if unmarked else "")
     ]
+    max_loss = 0.0
     for m in marks:
+        row = m["row"]
+        max_loss += (RULES["width"] - float(row["credit"])) * 100 * int(row["qty"])
         dist = spot - float(m["short_strike"])
+        head = (
+            f"  {row['trade_id']}: {m['short']} / {m['long']} exp {row['expiry']}, "
+            f"credit ${float(row['credit']):.2f}"
+        )
         if not m["markable"]:
             lines.append(
-                f"  {m['row']['trade_id']}: {m['short']} / {m['long']} exp {m['row']['expiry']}, "
-                f"credit ${float(m['row']['credit']):.2f}, mark unavailable (no two-sided quote), "
-                f"SPY {spot:.2f} is {dist:.2f} above the short strike"
+                f"{head}, mark unavailable (no two-sided quote), SPY {dist:+.2f} vs short strike"
             )
             continue
-        lines.append(
-            f"  {m['row']['trade_id']}: {m['short']} / {m['long']} exp {m['row']['expiry']}, "
-            f"credit ${float(m['row']['credit']):.2f}, close cost ${m['cost_mid']:.2f}, "
-            f"P&L ${m['unrealized']:.2f}, short delta {m['short_delta']}, "
-            f"SPY {spot:.2f} is {dist:.2f} ({dist / spot:.1%}) above the short strike"
+        snap = _position_snap(m, market, now) if market else None
+        text = (
+            f"{head}, close cost ${m['cost_mid']:.2f}, P&L ${m['unrealized']:.2f}, "
+            f"SPY {dist:+.2f} ({dist / spot:.1%}) vs short strike"
         )
+        if snap is not None:
+            text += (
+                f", delta {snap.delta:+.1f} sh, theta {snap.theta:+.2f} $/d, "
+                f"vega {snap.vega:+.2f} $/pt"
+            )
+            prev = _last_greeks(root, row["trade_id"])
+            _record_greeks(root, row["trade_id"], today, snap)
+            if prev is not None and prev[0] < today:
+                a = exits.attribution(prev[1], snap, (today - prev[0]).days, int(row["qty"]))
+                text += (
+                    f"; P&L since {prev[0]}: {a['actual']:+.2f} (delta {a['delta']:+.2f}, gamma "
+                    f"{a['gamma']:+.2f}, theta {a['theta']:+.2f}, vega {a['vega']:+.2f}, "
+                    f"residual {a['residual']:+.2f})"
+                )
+        lines.append(text)
     last = ledger.decisions(root)
     if last:
         d = last[-1]
-        lines.append(f"Last decision {d['ts']}: {d['action']} - {d['reason']}")
+        lines.append(f"  Last VPS-1 decision {d['ts']}: {d['action']} - {d['reason']}")
     nxt = next_monday(today) if local.weekday() != 0 or local.hour >= 10 else today
     window = events_between(nxt, nxt + timedelta(days=RULES["dte_max"]))
     ev = ", ".join(f"{n} {d}" for d, n in window) or "none"
-    lines.append(f"Next entry check: {nxt} 10:00 ET; FOMC/CPI within 14 days of it: {ev}")
-    text = "\n".join(lines) + "\n"
-    out = root / "reports"
-    out.mkdir(parents=True, exist_ok=True)
-    for name in (f"{today}.txt", "latest.txt"):
-        tmp = out / (name + ".tmp")
-        tmp.write_text(text, encoding="utf-8")
-        tmp.replace(out / name)
+    lines.append(f"  Next VPS-1 entry check: {nxt} 10:00 ET; FOMC/CPI within 14 days: {ev}")
+    totals = {
+        "realized": realized,
+        "open_pnl": unreal,
+        "max_loss": max_loss,
+        "open": float(len(marks)),
+    }
+    return lines, totals
+
+
+def _last_greeks(root: Path, trade_id: str) -> tuple[date, exits.Snap] | None:
+    rows = [r for r in ledger.read_csv(root / "greeks_daily.csv") if r["trade_id"] == trade_id]
+    if not rows:
+        return None
+    r = rows[-1]
+    snap = exits.Snap(
+        *(float(r[k]) for k in ("spot", "value", "delta", "gamma", "theta", "vega", "iv"))
+    )
+    return date.fromisoformat(r["date"]), snap
+
+
+def _record_greeks(root: Path, trade_id: str, day: date, snap: exits.Snap) -> None:
+    rows = ledger.read_csv(root / "greeks_daily.csv")
+    if any(r["trade_id"] == trade_id and r["date"] == day.isoformat() for r in rows):
+        return
+    ledger.append_rows(
+        root / "greeks_daily.csv",
+        GREEK_COLS,
+        [{"trade_id": trade_id, "date": day.isoformat(), **snap.__dict__}],
+    )
+
+
+def regime_line(market: Market | None) -> str:
+    if market is None:
+        return "Regime: market data unavailable"
+
+    def f(x: float | None, fmt: str) -> str:
+        return format(x, fmt) if x is not None else "NA"
+
+    return (
+        f"Regime: VIX {f(market.vix, '.2f')} (pct {f(market.vix_pct, '.2f')}) | VIX/VIX3M "
+        f"{f(market.vix_ratio, '.3f')} | VRP {f(market.vrp, '+.2f')} | "
+        f"GEX {f(market.gex, ',.0f')} | "
+        f"20d low {f(market.low20, '.2f')} | put wall {f(market.put_wall, '.0f')} | OPEX Thu/Fri "
+        f"{'yes' if is_opex_thu_fri(market.day) else 'no'}"
+    )
+
+
+def report(
+    now: datetime,
+    broker: PaperBroker | None,
+    root: Path = ledger.ROOT,
+    market: Market | None = None,
+) -> str:
+    """VPS-1-only daily text (reports/YYYY-MM-DD.txt and latest.txt). The combined book report
+    (book/report.py, TPC-1 branch) reuses sleeve_lines."""
+
+    local = now.astimezone(NY)
+    mode = "DRY RUN (no orders)" if (broker is None or broker.dry_run) else "PAPER (Alpaca paper)"
+    body, _ = sleeve_lines(now, broker, root, market)
+    text = (
+        "\n".join(
+            [
+                f"VPS-1 daily report {local.date()} ({local:%H:%M} ET) - {mode}",
+                regime_line(market),
+                *body,
+            ]
+        )
+        + "\n"
+    )
+    write_report(root / "reports", local.date(), text)
     return text
+
+
+def write_report(folder: Path, day: date, text: str) -> None:
+    folder.mkdir(parents=True, exist_ok=True)
+    for name in (f"{day}.txt", "latest.txt"):
+        tmp = folder / (name + ".tmp")
+        tmp.write_text(text, encoding="utf-8")
+        tmp.replace(folder / name)

@@ -1,11 +1,37 @@
 # VPS-1: VIX-gated SPY put credit spread on Alpaca PAPER
 
-**Status: built. ON HOLD (David, 2026-12-04 10:55 ET). No scheduled task is active, pending David's go, and no paper order has ever been sent.**
-- **Tasks.** The two dry-run tasks created at 10:48 ET on 12-04 ("flow-signals VPS1 entry (dry run)" and "flow-signals VPS1 report (dry run)") were **disabled by the Engineering Lead** under that hold. Nothing in this repo creates or enables a task automatically; the task section below is documentation only.
-- **Dry run.** The only runs against Alpaca were on 12-04 at 10:45–10:49 ET: market-data reads only, with zero order-endpoint calls. Recorded result: **skip**, because the VIX percentile was 0.65 > 0.50 and the credit at mid was $0.225 < $0.25. A fresh live preview is deferred to tonight, on David's go.
-- **Paper orders** wait for David's explicit approval (see "Enabling paper orders").
+**Status: rules v1.1, built and dry-run only. The hold was lifted by David at 16:02 ET on 12-04.**
+- **Paper orders** still need David's explicit approval and the approval file, which does not exist. No paper order has ever been sent.
+- **Tasks** are dry-run only: see "Scheduled tasks".
 
 **Spec.** The vault note `inbox/2026-12-04-1530-research-bot-paper-trading-pilot.md` (ai-memory 3de3ac7), section "BACKUP plan: VPS-1", and BRIEF_2026-12-04_VPS1.md. It is paper only: Alpaca's paper endpoint, no real money, no live account.
+
+## Rules v1.1 (vault note RB-18, ai-memory ee39e3c, on top of v1.0 below)
+- **Entry gates** (`vps1/gates.py`; all must pass, and missing data fails closed):
+  - VIX prior-close percentile ≤ 0.50.
+  - **VRP = VIX − SPY RV20 ≥ 2** vol points.
+  - **VIX/VIX3M < 1.00.**
+  - **Prior-day SqueezeMetrics GEX ≥ 0.**
+  - No FOMC or CPI before expiry.
+  - **Not the Thursday or Friday of monthly options-expiry week.**
+- **Strikes** (`vps1/select.py`):
+  - Short put delta in −0.18…−0.12, nearest −0.15, using **our own BSM** (`greeks/bsm.py`, with dividends, q = 1.2%, r = FRED DGS3MO) from the indicative mid. Alpaca's delta is logged as a cross-check.
+  - Short strike ≤ min(20-day low, nearest put wall within 5% of spot). The wall comes from Alpaca open interest and our gamma (`greeks/gex.py`).
+  - Skip if that pushes delta above −0.10.
+  - Credit must be ≥ max($0.25, 12% of width); the $0.25 floor is kept per the brief.
+  - Flagged quotes (crossed, bid 0, spread > 25% of mid, older than 30 min, own vs vendor IV gap > 3 points) are never used for gates.
+- **Greek limits at entry:** net delta ≤ +12 shares, vega ≥ −$20 per vol point, gamma ≥ −2 shares per $1, theta > 0.
+- **Early close** (`vps1/exits.py`), first that applies:
+  - the 15:30 ET close on the day before expiry;
+  - +50% of the credit;
+  - 2× the credit;
+  - **short-put delta ≤ −0.35**;
+  - **SPY prior close < short strike + 0.5 × ATR14**;
+  - **VIX/VIX3M ≥ 1.05, or VIX up 30% since entry**;
+  - **GEX < 0 with the spread at a loss**.
+- **Greek P&L attribution:** delta, gamma, theta and vega against the actual change, logged daily to `greeks_daily.csv` and shown in the report.
+- **Frozen run:** `ledgers/vps1/run.json` (rules version, SHA-256 of the rules and calendars, git commit) is written on the first v1.1 run. If the rules change later, entries are refused. v1.1 decisions go to `decisions_v11.csv`; the v1.0 file stays untouched.
+- **Combined book:** the risk caps and the combined 18:30 ET report are in the TPC-1 branch (`book/`). `entry()` accepts a `risk_check` hook for them.
 
 ## The rules (`src/flow_signals/vps1/rules.py`)
 - **When:** Mondays at 10:00 ET, if the market is open.

@@ -112,11 +112,84 @@ class PaperBroker:
             if not token:
                 return out
 
+    def chain_snapshots(
+        self, underlying: str, exp_gte: str, exp_lte: str, strike_lo: float, strike_hi: float
+    ) -> dict[str, Any]:
+        """Puts and calls in a strike range (for the gamma profile and walls)."""
+
+        out: dict[str, Any] = {}
+        token = None
+        while True:
+            params = {
+                "expiration_date_gte": exp_gte,
+                "expiration_date_lte": exp_lte,
+                "strike_price_gte": f"{strike_lo:.2f}",
+                "strike_price_lte": f"{strike_hi:.2f}",
+                "feed": "indicative",
+                "limit": "1000",
+            }
+            if token:
+                params["page_token"] = token
+            query = urllib.parse.urlencode(params)
+            page = self._call("GET", f"{DATA_BASE}/v1beta1/options/snapshots/{underlying}?{query}")
+            out.update(page.get("snapshots") or {})
+            token = page.get("next_page_token")
+            if not token:
+                return out
+
     def option_snapshots(self, symbols: list[str]) -> dict[str, Any]:
         q = urllib.parse.urlencode({"symbols": ",".join(symbols), "feed": "indicative"})
         return dict(
             self._call("GET", f"{DATA_BASE}/v1beta1/options/snapshots?{q}").get("snapshots") or {}
         )
+
+    def option_contracts(self, underlying: str, exp_gte: str, exp_lte: str) -> list[dict[str, Any]]:
+        """Contract metadata with open_interest (paper trading host, GET only)."""
+
+        out: list[dict[str, Any]] = []
+        token = None
+        while True:
+            params = {
+                "underlying_symbols": underlying,
+                "expiration_date_gte": exp_gte,
+                "expiration_date_lte": exp_lte,
+                "limit": "10000",
+            }
+            if token:
+                params["page_token"] = token
+            query = urllib.parse.urlencode(params)
+            page = self._call("GET", f"{PAPER_BASE}/v2/options/contracts?{query}")
+            out += list(page.get("option_contracts") or [])
+            token = page.get("next_page_token")
+            if not token:
+                return out
+
+    def daily_bars(
+        self, symbols: list[str], start: str, end: str
+    ) -> dict[str, list[dict[str, Any]]]:
+        """Daily SIP bars (split- and dividend-adjusted) keyed by symbol."""
+
+        out: dict[str, list[dict[str, Any]]] = {}
+        token = None
+        while True:
+            params = {
+                "symbols": ",".join(symbols),
+                "timeframe": "1Day",
+                "start": start,
+                "end": end,
+                "feed": "sip",
+                "adjustment": "all",
+                "limit": "10000",
+            }
+            if token:
+                params["page_token"] = token
+            query = urllib.parse.urlencode(params)
+            page = self._call("GET", f"{DATA_BASE}/v2/stocks/bars?{query}")
+            for sym, rows in (page.get("bars") or {}).items():
+                out.setdefault(sym, []).extend(rows)
+            token = page.get("next_page_token")
+            if not token:
+                return out
 
     def latest_price(self, symbol: str) -> float:
         url = f"{DATA_BASE}/v2/stocks/{symbol}/trades/latest?feed=iex"
