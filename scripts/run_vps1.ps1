@@ -30,7 +30,8 @@ $code = 2
 if (Test-Path $python) {
     $env:PYTHONPATH = Join-Path $repo "src"
     $env:PYTHONIOENCODING = "utf-8"
-    & $python (Join-Path $repo "scripts\vps1.py") $command @rest *>> $log
+    # Pipe through Add-Content so the log stays UTF-8 (PowerShell 5.1 redirection writes UTF-16).
+    & $python (Join-Path $repo "scripts\vps1.py") $command @rest 2>&1 | ForEach-Object { "$_" } | Add-Content -Path $log -Encoding utf8
     $code = $LASTEXITCODE
 } else {
     Write-Log "PREFLIGHT FAILED: python not found at $python"
