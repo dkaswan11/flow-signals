@@ -1,6 +1,9 @@
 # VPS-1: VIX-gated SPY put credit spread on Alpaca PAPER
 
-**Status: built. Scheduled in DRY-RUN mode only. No paper order has ever been sent.** Paper orders wait for David's explicit approval (see "Enabling paper orders").
+**Status: built. ON HOLD (David, 2026-12-04 10:55 ET). No scheduled task is active, pending David's go, and no paper order has ever been sent.**
+- **Tasks.** The two dry-run tasks created at 10:48 ET on 12-04 ("flow-signals VPS1 entry (dry run)" and "flow-signals VPS1 report (dry run)") were **disabled by the Engineering Lead** under that hold. Nothing in this repo creates or enables a task automatically; the task section below is documentation only.
+- **Dry run.** The only runs against Alpaca were on 12-04 at 10:45–10:49 ET: market-data reads only, with zero order-endpoint calls. Recorded result: **skip**, because the VIX percentile was 0.65 > 0.50 and the credit at mid was $0.225 < $0.25. A fresh live preview is deferred to tonight, on David's go.
+- **Paper orders** wait for David's explicit approval (see "Enabling paper orders").
 
 **Spec.** The vault note `inbox/2026-12-04-1530-research-bot-paper-trading-pilot.md` (ai-memory 3de3ac7), section "BACKUP plan: VPS-1", and BRIEF_2026-12-04_VPS1.md. It is paper only: Alpaca's paper endpoint, no real money, no live account.
 
@@ -51,7 +54,7 @@
   - the next entry check, with FOMC/CPI dates.
 
 ## Commands
-- **Dry run** (any time; it places nothing):
+- **Dry run** (it places no order, but it does read Alpaca market data, so run it only on David's go while the hold stands):
   - `python scripts/vps1.py enter`: exactly what the Monday task does.
   - `python scripts/vps1.py enter --any-day`: evaluate today's market as if it were Monday.
   - `python scripts/vps1.py enter --any-day --ignore-events`: also show the order the event filter would block (diagnostic).
@@ -60,7 +63,7 @@
 
 ## Scheduled tasks (hidden, wscript launcher; run from the pinned checkout `C:\Users\kaswa\dev\trading\flow-signals-vps1-ops`)
 - **The pinned checkout:** a detached worktree of this branch, like `flow-signals-ops`, so editing the branch never changes what runs.
-- **Created now, DRY RUN only:**
+- **Documentation only. Do not run until David says go.** No script runs these commands. If David approves dry-run scheduling, run the block below by hand. The two tasks it defines already exist, but disabled; to use them instead, re-enable them with `Enable-ScheduledTask -TaskName "<name>"`.
 ```powershell
 $vbs = "C:\Users\kaswa\dev\trading\flow-signals-vps1-ops\scripts\run_vps1_hidden.vbs"
 $settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -ExecutionTimeLimit (New-TimeSpan -Minutes 30) -MultipleInstances IgnoreNew -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
