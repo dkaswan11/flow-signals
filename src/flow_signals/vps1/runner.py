@@ -12,11 +12,13 @@ import math
 import time
 from collections.abc import Callable
 from datetime import date, datetime, timedelta
+from datetime import time as time_of_day
 from pathlib import Path
 from typing import Any
 
 import pandas as pd
 
+from flow_signals.calendar import is_trading_day
 from flow_signals.paper_vrp import prior_vix_pct
 from flow_signals.vps1 import ledger
 from flow_signals.vps1.broker import PaperBroker
@@ -35,33 +37,82 @@ from flow_signals.vps1.rules import (
 )
 
 Sleep = Callable[[float], None]
+CANCEL_CONFIRM_READS = 5
+CANCEL_CONFIRM_WAIT_S = 2.0
 
 
-def _mid(snap: dict[str, Any]) -> tuple[float, float, float, float | None]:
+class OrderStateUnresolved(RuntimeError):
+    """Loud failure: we can't tell whether a paper position exists. A human must check."""
+
+
+MARKET_OPEN = time_of_day(9, 35)
+MARKET_CLOSE = time_of_day(15, 55)
+
+
+def _side(q: dict[str, Any], key: str) -> float:
+    try:
+        return float(q.get(key) or 0.0)
+    except (TypeError, ValueError):
+        return 0.0
+
+
+def _quote(snap: dict[str, Any] | None) -> tuple[float, float, float | None]:
+    """(bid, ask, delta). A missing snapshot gives (0, 0, None)."""
+
+    snap = snap or {}
     q = snap.get("latestQuote") or {}
-    bid, ask = float(q.get("bp") or 0.0), float(q.get("ap") or 0.0)
     delta = (snap.get("greeks") or {}).get("delta")
-    return bid, ask, (bid + ask) / 2.0, (float(delta) if delta is not None else None)
+    return _side(q, "bp"), _side(q, "ap"), (float(delta) if delta is not None else None)
+
+
+def _two_sided(bid: float, ask: float) -> bool:
+    return bid > 0 and ask > 0 and ask >= bid
 
 
 def open_marks(broker: PaperBroker, root: Path) -> list[dict[str, Any]]:
-    """Mark every open spread at mid: close cost, unrealized P&L, short delta."""
+    """Mark every open spread.
+
+    A spread is markable only if both legs have a valid two-sided quote. Otherwise `cost_mid`
+    and `unrealized` are None: no take-profit or stop is judged on it, and it is left out of
+    the pilot-stop total. `time_exit_debit` is the best close price available from whatever
+    valid quotes exist (short ask minus long bid, the long counted at 0 without a bid, capped
+    at the $2 width), or None when the short leg has no ask at all.
+    """
 
     out = []
     for row in ledger.open_trades(root):
         legs = json.loads(row["legs"])
         short, long_ = legs[0]["symbol"], legs[1]["symbol"]
         snaps = broker.option_snapshots([short, long_])
-        sb, sa, sm, sd = _mid(snaps.get(short, {}))
-        lb, la, lm, _ = _mid(snaps.get(long_, {}))
-        cost = sm - lm
+        sb, sa, sd = _quote(snaps.get(short))
+        lb, la, _ = _quote(snaps.get(long_))
         credit, qty = float(row["credit"]), int(row["qty"])
-        out.append({
-            "row": row, "short": short, "long": long_, "short_strike": legs[0]["strike"],
-            "cost_mid": cost, "cost_natural": sa - lb, "short_delta": sd,
-            "unrealized": (credit - cost) * 100 * qty,
-        })  # fmt: skip
+        markable = _two_sided(sb, sa) and _two_sided(lb, la)
+        cost = ((sb + sa) / 2.0 - (lb + la) / 2.0) if markable else None
+        exit_debit = min(sa - max(lb, 0.0), RULES["width"]) if sa > 0 else None
+        out.append(
+            {
+                "row": row,
+                "short": short,
+                "long": long_,
+                "short_strike": legs[0]["strike"],
+                "markable": markable,
+                "cost_mid": cost,
+                "time_exit_debit": exit_debit,
+                "short_delta": sd,
+                "unrealized": (credit - cost) * 100 * qty if cost is not None else None,
+            }
+        )
     return out
+
+
+def in_market_hours(now: datetime) -> bool:
+    local = now.astimezone(NY)
+    return is_trading_day(local.date().isoformat()) and MARKET_OPEN <= local.time() <= MARKET_CLOSE
+
+
+def _known_unrealized(marks: list[dict[str, Any]]) -> float:
+    return sum(m["unrealized"] for m in marks if m["unrealized"] is not None)
 
 
 def entry(
@@ -82,7 +133,7 @@ def entry(
     local = now.astimezone(NY)
     today = local.date()
     marks = open_marks(broker, root) if ledger.open_trades(root) else []
-    pilot = ledger.realized_pnl(root) + sum(m["unrealized"] for m in marks)
+    pilot = ledger.realized_pnl(root) + _known_unrealized(marks)
     reasons: list[str] = []
     blocker = entry_blockers(now, len(marks), pilot, (root / "STOP").exists(), any_day)
     if blocker:
@@ -133,13 +184,22 @@ def entry(
     ledger.log_decision(row, root)
     if filled:
         credit = abs(float(filled["filled_avg_price"]))
-        ledger.log_trade({
-            "trade_id": ledger.next_trade_id(today, root), "event": "open", "mode": mode,
-            "open_ts": filled.get("filled_at") or local.isoformat(timespec="seconds"),
-            "expiry": spread.expiry.isoformat(), "legs": legs_json(spread),
-            "qty": RULES["qty"], "credit": credit, "nbbo_mid_at_entry": spread.credit_mid,
-            "fill_slippage": round(spread.credit_mid - credit, 4), "vix_pct": row["vix_pct"],
-        }, root)  # fmt: skip
+        ledger.log_trade(
+            {
+                "trade_id": ledger.next_trade_id(today, root),
+                "event": "open",
+                "mode": mode,
+                "open_ts": filled.get("filled_at") or local.isoformat(timespec="seconds"),
+                "expiry": spread.expiry.isoformat(),
+                "legs": legs_json(spread),
+                "qty": RULES["qty"],
+                "credit": credit,
+                "nbbo_mid_at_entry": spread.credit_mid,
+                "fill_slippage": round(spread.credit_mid - credit, 4),
+                "vix_pct": row["vix_pct"],
+            },
+            root,
+        )
     return row
 
 
@@ -158,44 +218,99 @@ def _work_order(
         if state.get("status") == "filled":
             return state
     broker.cancel_order(oid)
-    return None
+    # A fill can land between the last status read and the cancel. Re-read before giving up:
+    # a filled order is a position and must be recorded; only a confirmed cancel is a skip.
+    for _ in range(CANCEL_CONFIRM_READS):
+        state = broker.get_order(oid)
+        status = state.get("status")
+        if status == "filled":
+            return state
+        if status in ("canceled", "expired", "rejected"):
+            return None
+        sleep(CANCEL_CONFIRM_WAIT_S)
+    raise OrderStateUnresolved(f"order {oid} neither filled nor canceled after cancel: {status}")
 
 
 def manage(
     now: datetime, broker: PaperBroker, root: Path = ledger.ROOT, sleep: Sleep = time.sleep
 ) -> list[dict[str, Any]]:
-    """Check every open spread against the exit rules; close it (paper) or log it (dry run)."""
+    """Check every open spread against the exit rules; close it (paper) or log it (dry run).
 
-    out = []
+    No order is sent outside 09:35-15:55 ET on a trading day. An unmarkable spread is judged
+    only on the time exit, which uses `time_exit_debit`; if even that is unavailable, a loud
+    decision row is written and nothing is sent.
+    """
+
     local = now.astimezone(NY)
+    stamp = local.isoformat(timespec="seconds")
+    if not in_market_hours(now):
+        return [{"skipped": "outside regular market hours (09:35-15:55 ET)", "ts": stamp}]
+    out = []
     for m in open_marks(broker, root):
         row = m["row"]
         credit, qty = float(row["credit"]), int(row["qty"])
         why = exit_reason(credit, m["cost_mid"], now, date.fromisoformat(row["expiry"]))
         if why is None:
             continue
-        debit = math.ceil(max(m["cost_mid"], 0.01) * 100 - 1e-9) / 100
-        prices = [debit, round(debit + RULES["reprice_step"], 2)]
-        if why.startswith("time_exit"):
-            prices.append(round(max(m["cost_natural"], prices[-1]), 2))  # never hold to expiry
+        if m["cost_mid"] is not None:
+            debit = math.ceil(max(m["cost_mid"], 0.01) * 100 - 1e-9) / 100
+            prices = [debit, round(debit + RULES["reprice_step"], 2)]
+        elif m["time_exit_debit"] is not None:
+            prices = [math.ceil(max(m["time_exit_debit"], 0.01) * 100 - 1e-9) / 100]
+        else:
+            note = (
+                f"LOUD: {row['trade_id']} must close ({why}) but has no valid quote on the "
+                "short leg; nothing sent - check the position by hand"
+            )
+            ledger.log_decision(
+                {
+                    "ts": stamp,
+                    "mode": "dry_run" if broker.dry_run else "paper",
+                    "action": "close_unpriceable",
+                    "reason": note,
+                },
+                root,
+            )
+            out.append({"trade_id": row["trade_id"], "reason": why, "unpriceable": True})
+            continue
+        if why.startswith("time_exit") and m["time_exit_debit"] is not None:
+            prices.append(round(max(m["time_exit_debit"], prices[-1]), 2))
         order = close_order(m["short"], m["long"], prices[0], qty)
         rec = {"trade_id": row["trade_id"], "reason": why, "order": order, "prices": prices}
         if broker.dry_run:
-            ledger.log_decision({"ts": local.isoformat(timespec="seconds"), "mode": "dry_run",
-                                 "action": "would_close", "reason": f"{row['trade_id']}: {why}",
-                                 "order": order, "limit_prices": prices}, root)  # fmt: skip
+            ledger.log_decision(
+                {
+                    "ts": stamp,
+                    "mode": "dry_run",
+                    "action": "would_close",
+                    "reason": f"{row['trade_id']}: {why}",
+                    "order": order,
+                    "limit_prices": prices,
+                },
+                root,
+            )
         else:
             filled = _work_order(broker, order, prices, sleep, sign=1)
             if filled:
                 paid = abs(float(filled["filled_avg_price"]))
-                ledger.log_trade({
-                    "trade_id": row["trade_id"], "event": "close", "mode": "paper",
-                    "open_ts": row["open_ts"], "expiry": row["expiry"], "legs": row["legs"],
-                    "qty": qty, "credit": credit,
-                    "exit_ts": filled.get("filled_at") or local.isoformat(timespec="seconds"),
-                    "exit_reason": why, "exit_debit": paid,
-                    "pnl": round((credit - paid) * 100 * qty, 2), "vix_pct": row["vix_pct"],
-                }, root)  # fmt: skip
+                ledger.log_trade(
+                    {
+                        "trade_id": row["trade_id"],
+                        "event": "close",
+                        "mode": "paper",
+                        "open_ts": row["open_ts"],
+                        "expiry": row["expiry"],
+                        "legs": row["legs"],
+                        "qty": qty,
+                        "credit": credit,
+                        "exit_ts": filled.get("filled_at") or stamp,
+                        "exit_reason": why,
+                        "exit_debit": paid,
+                        "pnl": round((credit - paid) * 100 * qty, 2),
+                        "vix_pct": row["vix_pct"],
+                    },
+                    root,
+                )
             rec["filled"] = bool(filled)
         out.append(rec)
     return out
@@ -212,17 +327,26 @@ def report(now: datetime, broker: PaperBroker | None, root: Path = ledger.ROOT) 
     today = local.date()
     marks = open_marks(broker, root) if broker is not None and ledger.open_trades(root) else []
     realized = ledger.realized_pnl(root)
-    unreal = sum(m["unrealized"] for m in marks)
+    unreal = _known_unrealized(marks)
+    unmarked = sum(1 for m in marks if not m["markable"])
     spot = broker.latest_price(RULES["underlying"]) if broker is not None else float("nan")
     mode = "DRY RUN (no orders)" if (broker is None or broker.dry_run) else "PAPER (Alpaca paper)"
     lines = [
         f"VPS-1 daily report {today} (generated {local:%H:%M} ET) - {mode}",
         f"Pilot P&L: realized ${realized:.2f}, open ${unreal:.2f}, total ${realized + unreal:.2f} "
-        f"(pilot stops at -$150)",
+        f"(pilot stops at -$150)"
+        + (f"; {unmarked} spread(s) mark unavailable, not counted" if unmarked else ""),
         f"Open spreads: {len(marks)} of max 2",
     ]
     for m in marks:
         dist = spot - float(m["short_strike"])
+        if not m["markable"]:
+            lines.append(
+                f"  {m['row']['trade_id']}: {m['short']} / {m['long']} exp {m['row']['expiry']}, "
+                f"credit ${float(m['row']['credit']):.2f}, mark unavailable (no two-sided quote), "
+                f"SPY {spot:.2f} is {dist:.2f} above the short strike"
+            )
+            continue
         lines.append(
             f"  {m['row']['trade_id']}: {m['short']} / {m['long']} exp {m['row']['expiry']}, "
             f"credit ${float(m['row']['credit']):.2f}, close cost ${m['cost_mid']:.2f}, "

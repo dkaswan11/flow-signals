@@ -173,12 +173,20 @@ def open_order(spread: Spread, credit: float, qty: int = RULES["qty"]) -> dict[s
         "limit_price": f"{-credit:.2f}",
         "time_in_force": "day",
         "legs": [
-            {"symbol": spread.short.symbol, "ratio_qty": "1", "side": "sell",
-             "position_intent": "sell_to_open"},
-            {"symbol": spread.long.symbol, "ratio_qty": "1", "side": "buy",
-             "position_intent": "buy_to_open"},
+            {
+                "symbol": spread.short.symbol,
+                "ratio_qty": "1",
+                "side": "sell",
+                "position_intent": "sell_to_open",
+            },
+            {
+                "symbol": spread.long.symbol,
+                "ratio_qty": "1",
+                "side": "buy",
+                "position_intent": "buy_to_open",
+            },
         ],
-    }  # fmt: skip
+    }
 
 
 def close_order(short_symbol: str, long_symbol: str, debit: float, qty: int) -> dict[str, Any]:
@@ -191,12 +199,20 @@ def close_order(short_symbol: str, long_symbol: str, debit: float, qty: int) -> 
         "limit_price": f"{debit:.2f}",
         "time_in_force": "day",
         "legs": [
-            {"symbol": short_symbol, "ratio_qty": "1", "side": "buy",
-             "position_intent": "buy_to_close"},
-            {"symbol": long_symbol, "ratio_qty": "1", "side": "sell",
-             "position_intent": "sell_to_close"},
+            {
+                "symbol": short_symbol,
+                "ratio_qty": "1",
+                "side": "buy",
+                "position_intent": "buy_to_close",
+            },
+            {
+                "symbol": long_symbol,
+                "ratio_qty": "1",
+                "side": "sell",
+                "position_intent": "sell_to_close",
+            },
         ],
-    }  # fmt: skip
+    }
 
 
 def last_trading_day_before(expiry: date) -> date:
@@ -206,13 +222,16 @@ def last_trading_day_before(expiry: date) -> date:
     return d
 
 
-def exit_reason(credit: float, close_cost: float, now: datetime, expiry: date) -> str | None:
-    """Why an open spread must be closed now, or None. `close_cost` is the spread's mid."""
+def exit_reason(credit: float, close_cost: float | None, now: datetime, expiry: date) -> str | None:
+    """Why an open spread must be closed now, or None. `close_cost` is the spread's mid, or
+    None when it can't be marked: then only the time exit is judged."""
 
     local = now.astimezone(NY)
     deadline = datetime.combine(last_trading_day_before(expiry), RULES["time_exit"], NY)
     if local >= deadline:
         return "time_exit_1530_day_before_expiry"
+    if close_cost is None:
+        return None
     if close_cost <= RULES["take_profit_frac"] * credit:
         return "take_profit_50pct"
     if close_cost >= RULES["stop_mult"] * credit:
@@ -242,10 +261,22 @@ def entry_blockers(
 def legs_json(spread: Spread) -> str:
     return json.dumps(
         [
-            {"symbol": spread.short.symbol, "side": "sell", "strike": spread.short.strike,
-             "bid": spread.short.bid, "ask": spread.short.ask, "delta": spread.short.delta},
-            {"symbol": spread.long.symbol, "side": "buy", "strike": spread.long.strike,
-             "bid": spread.long.bid, "ask": spread.long.ask, "delta": spread.long.delta},
+            {
+                "symbol": spread.short.symbol,
+                "side": "sell",
+                "strike": spread.short.strike,
+                "bid": spread.short.bid,
+                "ask": spread.short.ask,
+                "delta": spread.short.delta,
+            },
+            {
+                "symbol": spread.long.symbol,
+                "side": "buy",
+                "strike": spread.long.strike,
+                "bid": spread.long.bid,
+                "ask": spread.long.ask,
+                "delta": spread.long.delta,
+            },
         ],
         separators=(",", ":"),
-    )  # fmt: skip
+    )

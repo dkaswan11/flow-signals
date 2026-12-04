@@ -77,8 +77,9 @@ def main(argv: list[str] | None = None) -> int:
     broker = PaperBroker(keys, dry_run=dry)
     now = datetime.now(UTC)
     if args.command == "enter":
-        row = runner.entry(now, broker, vix_closes(), root, any_day=args.any_day,
-                           ignore_events=args.ignore_events)  # fmt: skip
+        row = runner.entry(
+            now, broker, vix_closes(), root, any_day=args.any_day, ignore_events=args.ignore_events
+        )
         print(json.dumps(row, indent=1, default=str), flush=True)
     elif args.command == "manage":
         print(json.dumps(runner.manage(now, broker, root), indent=1, default=str), flush=True)

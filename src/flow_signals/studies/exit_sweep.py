@@ -139,8 +139,15 @@ def crypto_bars(x: dict[str, np.ndarray], minutes: int) -> tuple[Bars, dict[str,
         x["ts"], x["open"], x["high"], x["low"], x["close"], x["volume"], delta, minutes
     )
     days = pd.to_datetime(a["ts"], unit="ms", utc=True).strftime("%Y-%m-%d").to_numpy()
-    bars = Bars(a["ts"], a["open"], a["high"], a["low"], a["close"],
-                atr(a["high"], a["low"], a["close"]), days)  # fmt: skip
+    bars = Bars(
+        a["ts"],
+        a["open"],
+        a["high"],
+        a["low"],
+        a["close"],
+        atr(a["high"], a["low"], a["close"]),
+        days,
+    )
     return bars, a
 
 
@@ -153,15 +160,26 @@ def _labels(sig: np.ndarray, n: int) -> Entries:
 
 
 def add_entries(a: dict[str, np.ndarray], tick: float) -> Entries:
-    out = add.compute(a["ts"], a["open"], a["high"], a["low"], a["close"], a["volume"],
-                      a["delta"], tick, ADD)  # fmt: skip
+    out = add.compute(
+        a["ts"], a["open"], a["high"], a["low"], a["close"], a["volume"], a["delta"], tick, ADD
+    )
     return _labels(out.signal, len(a["ts"]))
 
 
 def adr_entries(a: dict[str, np.ndarray]) -> Entries:
     ts = a["ts"]
-    out = adr.compute(ts, a["open"], a["high"], a["low"], a["close"], a["volume"], a["delta"],
-                      ADR, day=utc_day(ts), session=in_session(ts))  # fmt: skip
+    out = adr.compute(
+        ts,
+        a["open"],
+        a["high"],
+        a["low"],
+        a["close"],
+        a["volume"],
+        a["delta"],
+        ADR,
+        day=utc_day(ts),
+        session=in_session(ts),
+    )
     return _labels(out.signal, len(ts))
 
 
@@ -316,8 +334,9 @@ def spy_case(root: Path) -> tuple[Bars, Entries]:
     from flow_signals.studies.srhtf import htf_playbook, spy_prepared
 
     prepared, _ = spy_prepared(root)
-    res = run_backtest(prepared, htf_playbook("tr", SPY_PB_TR_K), us_equity("SPY").at("1x"),
-                       gate_name="nogate")  # fmt: skip
+    res = run_backtest(
+        prepared, htf_playbook("tr", SPY_PB_TR_K), us_equity("SPY").at("1x"), gate_name="nogate"
+    )
     m1 = prepare_1m(pd.read_parquet(root / "spy_1m.parquet"))
     m5 = aggregate(m1, 5)
     ts = epoch_ms(m5["ts"])
@@ -388,8 +407,13 @@ def sweep(root: Path = DATA) -> dict[str, dict[str, Any]]:
         cid = config_id("spy_tr_htf", "5m", cfg, "taker")
         tr = simulate(bars, ents, cfg, "taker", SPY_COST)
         tr2 = simulate(bars, ents, cfg, "taker", SPY_COST, 2.0)
-        out[cid] = {"net": daily(tr), "net2": daily(tr2), "gross": daily(tr, 2),
-                    "count": daily_count(tr), "trades": _window_counts(tr)}  # fmt: skip
+        out[cid] = {
+            "net": daily(tr),
+            "net2": daily(tr2),
+            "gross": daily(tr, 2),
+            "count": daily_count(tr),
+            "trades": _window_counts(tr),
+        }
     return out
 
 
@@ -417,8 +441,10 @@ def wf_blocks() -> list[tuple[str, str]]:
     start, end = pd.Timestamp(WALK_FORWARD["first_test"]), pd.Timestamp(SPLITS["pre_holdout"][1])
     out = []
     while start <= end:
-        stop = min(start + pd.DateOffset(months=int(WALK_FORWARD["step_months"])),
-                   end + pd.Timedelta(days=1))  # fmt: skip
+        stop = min(
+            start + pd.DateOffset(months=int(WALK_FORWARD["step_months"])),
+            end + pd.Timedelta(days=1),
+        )
         out.append((start.strftime("%Y-%m-%d"), (stop - pd.Timedelta(days=1)).strftime("%Y-%m-%d")))
         start = stop
     return out

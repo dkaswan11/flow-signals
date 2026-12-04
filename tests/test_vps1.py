@@ -47,17 +47,20 @@ GOOD = {  # strike: (bid, ask, delta)
 
 def snapshots(puts: list[Put]) -> dict[str, Any]:
     return {
-        p.symbol: {"latestQuote": {"bp": p.bid, "ap": p.ask, "t": "2026-11-16T15:00:00Z"},
-                   "greeks": {"delta": p.delta}}
+        p.symbol: {
+            "latestQuote": {"bp": p.bid, "ap": p.ask, "t": "2026-11-16T15:00:00Z"},
+            "greeks": {"delta": p.delta},
+        }
         for p in puts
-    }  # fmt: skip
+    }
 
 
 class FakeAlpaca:
     """Records every call. Serves data for GETs on the data host and simulates paper orders."""
 
-    def __init__(self, puts: list[Put], fill: bool = True) -> None:
+    def __init__(self, puts: list[Put], fill: bool = True, fill_on_cancel: bool = False) -> None:
         self.puts, self.fill, self.calls = puts, fill, []
+        self.fill_on_cancel = fill_on_cancel
         self.orders: dict[str, dict[str, Any]] = {}
 
     def __call__(self, method: str, url: str, headers: dict[str, str], body: bytes | None) -> Any:
@@ -81,11 +84,23 @@ class FakeAlpaca:
                 o["payload"]["limit_price"] = json.loads(body or b"{}")["limit_price"]
                 return o
             if method == "DELETE":
+                if self.fill_on_cancel:
+                    o.update(
+                        status="filled",
+                        filled_avg_price=o["payload"]["limit_price"],
+                        filled_at="2026-11-16T15:10:00Z",
+                    )
+                    return {}
                 o["status"] = "canceled"
                 return {}
+            if o["status"] in ("canceled", "filled") and method == "GET":
+                return o
             if self.fill:
-                o.update(status="filled", filled_avg_price=o["payload"]["limit_price"],
-                         filled_at="2026-11-16T15:05:00Z")  # fmt: skip
+                o.update(
+                    status="filled",
+                    filled_avg_price=o["payload"]["limit_price"],
+                    filled_at="2026-11-16T15:05:00Z",
+                )
             return o
         raise AssertionError(f"unexpected call {method} {url}")
 
@@ -274,8 +289,13 @@ def test_dry_run_skip_reasons_are_logged(tmp_path: Path) -> None:
     diag = runner.entry(dec, b2, vix_series(), tmp_path, ignore_events=True, sleep=lambda s: None)
     assert diag["action"] == "would_place" and "[diagnostic" in diag["reason"]
     with pytest.raises(ValueError):
-        runner.entry(dec, br.PaperBroker(KEYS, dry_run=False, transport=fake2), vix_series(),
-                     tmp_path, ignore_events=True)  # fmt: skip
+        runner.entry(
+            dec,
+            br.PaperBroker(KEYS, dry_run=False, transport=fake2),
+            vix_series(),
+            tmp_path,
+            ignore_events=True,
+        )
 
 
 # ---------------------------------------------------------------- paper mode (fake broker)
@@ -305,7 +325,7 @@ def test_paper_entry_unfilled_reprices_once_then_cancels(tmp_path: Path) -> None
     row = runner.entry(MON, b, vix_series(), tmp_path, sleep=lambda s: None)
     assert row["action"] == "skip" and "not filled" in row["reason"]
     methods = [m for m, u in fake.calls if "/v2/orders" in u]
-    assert methods == ["POST", "GET", "PATCH", "GET", "DELETE"]
+    assert methods == ["POST", "GET", "PATCH", "GET", "DELETE", "GET"]
     assert fake.orders["o1"]["payload"]["limit_price"] == "-0.43"
     assert ledger.trades(tmp_path) == []
 
@@ -372,3 +392,114 @@ def test_thin_credit_skip_still_records_legs_and_checks_events(tmp_path: Path) -
     assert row["action"] == "skip" and row["order"] == ""
     assert "< $0.25" in row["reason"] and "FOMC 2026-12-08" in row["reason"]
     assert row["short"] == occ(date(2026, 12, 18), 657.0) and row["expiry"] == "2026-12-18"
+
+
+# ---------------------------------------- unmarkable quotes, cancel race, market hours
+
+
+def _open_position(tmp_path: Path) -> FakeAlpaca:
+    """Open one paper spread (657/655, credit 0.28) through the fake broker."""
+
+    fake = FakeAlpaca(chain(EXP, GOOD))
+    b = br.PaperBroker(KEYS, dry_run=False, transport=fake)
+    assert runner.entry(MON, b, vix_series(), tmp_path, sleep=lambda s: None)["action"] == "placed"
+    return fake
+
+
+def test_race_fill_at_cancel_is_recorded_as_filled(tmp_path: Path) -> None:
+    rich = dict(GOOD) | {655.0: (0.50, 0.56, -0.12)}
+    fake = FakeAlpaca(chain(EXP, rich), fill=False, fill_on_cancel=True)
+    b = br.PaperBroker(KEYS, dry_run=False, transport=fake)
+    row = runner.entry(MON, b, vix_series(), tmp_path, sleep=lambda s: None)
+    assert row["action"] == "placed"
+    t = ledger.trades(tmp_path)
+    assert len(t) == 1 and t[0]["event"] == "open" and float(t[0]["credit"]) == 0.43
+
+
+def test_unresolved_order_state_fails_loudly(tmp_path: Path) -> None:
+    rich = dict(GOOD) | {655.0: (0.50, 0.56, -0.12)}
+    fake = FakeAlpaca(chain(EXP, rich), fill=False)
+    b = br.PaperBroker(KEYS, dry_run=False, transport=fake)
+    real_cancel = b.cancel_order
+    b.cancel_order = lambda oid: (
+        real_cancel(oid),
+        fake.orders[oid].update(status="pending_cancel"),
+    )
+    with pytest.raises(runner.OrderStateUnresolved):
+        runner.entry(MON, b, vix_series(), tmp_path, sleep=lambda s: None)
+
+
+def test_missing_snapshot_is_unmarkable_no_false_take_profit(tmp_path: Path) -> None:
+    fake = _open_position(tmp_path)
+    fake.puts = [p for p in chain(EXP, GOOD) if p.strike != 655.0]
+    b = br.PaperBroker(KEYS, dry_run=False, transport=fake)
+    before = len([c for c in fake.calls if "/v2/orders" in c[1]])
+    out = runner.manage(datetime(2026, 11, 18, 12, 0, tzinfo=NY), b, tmp_path, sleep=lambda s: None)
+    assert out == []
+    assert len([c for c in fake.calls if "/v2/orders" in c[1]]) == before
+    marks = runner.open_marks(b, tmp_path)
+    assert marks[0]["cost_mid"] is None and marks[0]["unrealized"] is None
+    text = runner.report(datetime(2026, 11, 18, 7, 45, tzinfo=NY), b, tmp_path)
+    assert "mark unavailable" in text and "open $0.00" in text
+
+
+def test_zero_bid_is_unmarkable_and_excluded_from_pilot_total(tmp_path: Path) -> None:
+    fake = _open_position(tmp_path)
+    fake.puts = chain(EXP, GOOD | {657.0: (0.0, 0.05, -0.02), 655.0: (0.0, 0.02, -0.01)})
+    b = br.PaperBroker(KEYS, dry_run=False, transport=fake)
+    out = runner.manage(datetime(2026, 11, 18, 12, 0, tzinfo=NY), b, tmp_path, sleep=lambda s: None)
+    assert out == []  # the old code would have seen mid 0.025 - 0.01 and sent a $0.02 close
+    assert runner._known_unrealized(runner.open_marks(b, tmp_path)) == 0.0
+
+
+def test_time_exit_still_fires_when_unmarkable(tmp_path: Path) -> None:
+    fake = _open_position(tmp_path)
+    fake.puts = chain(EXP, GOOD | {655.0: (0.0, 0.10, -0.05)})
+    b = br.PaperBroker(KEYS, dry_run=False, transport=fake)
+    t = datetime(2026, 11, 25, 15, 31, tzinfo=NY)  # Wed before the Friday expiry (Thanksgiving)
+    out = runner.manage(t, b, tmp_path, sleep=lambda s: None)
+    assert out[0]["reason"] == "time_exit_1530_day_before_expiry" and out[0]["filled"]
+    assert out[0]["prices"][0] == 1.04  # short ask 1.04 - long bid 0 (long counted at 0)
+    close = ledger.trades(tmp_path)[-1]
+    assert close["event"] == "close" and close["exit_reason"].startswith("time_exit")
+
+
+def test_time_exit_without_any_short_quote_logs_loudly_and_sends_nothing(tmp_path: Path) -> None:
+    fake = _open_position(tmp_path)
+    fake.puts = [p for p in chain(EXP, GOOD) if p.strike != 657.0]
+    b = br.PaperBroker(KEYS, dry_run=False, transport=fake)
+    before = len([c for c in fake.calls if "/v2/orders" in c[1]])
+    out = runner.manage(
+        datetime(2026, 11, 25, 15, 31, tzinfo=NY), b, tmp_path, sleep=lambda s: None
+    )
+    assert out[0]["unpriceable"]
+    assert len([c for c in fake.calls if "/v2/orders" in c[1]]) == before
+    last = ledger.decisions(tmp_path)[-1]
+    assert last["action"] == "close_unpriceable" and last["reason"].startswith("LOUD:")
+
+
+@pytest.mark.parametrize(
+    "when",
+    [
+        datetime(2026, 11, 18, 9, 34, tzinfo=NY),
+        datetime(2026, 11, 18, 15, 56, tzinfo=NY),
+        datetime(2026, 11, 26, 12, 0, tzinfo=NY),  # Thanksgiving
+        datetime(2026, 11, 21, 12, 0, tzinfo=NY),  # Saturday
+    ],
+)
+def test_manage_sends_nothing_outside_market_hours(tmp_path: Path, when: datetime) -> None:
+    fake = _open_position(tmp_path)
+    fake.puts = chain(EXP, GOOD | {657.0: (0.30, 0.34, -0.06), 655.0: (0.20, 0.22, -0.04)})
+    b = br.PaperBroker(KEYS, dry_run=False, transport=fake)
+    before = len(fake.calls)
+    out = runner.manage(when, b, tmp_path, sleep=lambda s: None)
+    assert "outside regular market hours" in out[0]["skipped"]
+    assert len(fake.calls) == before
+
+
+def test_exit_reason_with_no_mark_only_judges_time() -> None:
+    fri = date(2026, 11, 27)
+    assert rules.exit_reason(0.40, None, datetime(2026, 11, 20, 12, 0, tzinfo=NY), fri) is None
+    assert rules.exit_reason(0.40, None, datetime(2026, 11, 25, 15, 30, tzinfo=NY), fri) == (
+        "time_exit_1530_day_before_expiry"
+    )

@@ -21,13 +21,37 @@ from typing import Any
 
 ROOT = Path("ledgers/vps1")
 TRADE_COLS = (
-    "trade_id", "event", "mode", "open_ts", "expiry", "legs", "qty", "credit",
-    "nbbo_mid_at_entry", "fill_slippage", "exit_ts", "exit_reason", "exit_debit", "pnl", "vix_pct",
-)  # fmt: skip
+    "trade_id",
+    "event",
+    "mode",
+    "open_ts",
+    "expiry",
+    "legs",
+    "qty",
+    "credit",
+    "nbbo_mid_at_entry",
+    "fill_slippage",
+    "exit_ts",
+    "exit_reason",
+    "exit_debit",
+    "pnl",
+    "vix_pct",
+)
 DECISION_COLS = (
-    "ts", "mode", "action", "reason", "vix_pct", "spot", "expiry", "short", "long",
-    "short_delta", "credit_mid", "limit_prices", "order",
-)  # fmt: skip
+    "ts",
+    "mode",
+    "action",
+    "reason",
+    "vix_pct",
+    "spot",
+    "expiry",
+    "short",
+    "long",
+    "short_delta",
+    "credit_mid",
+    "limit_prices",
+    "order",
+)
 
 
 def _read(path: Path) -> list[dict[str, str]]:
