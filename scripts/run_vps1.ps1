@@ -1,0 +1,43 @@
+# Runner for the VPS-1 scheduled tasks (docs/VPS1.md). Called by run_vps1_hidden.vbs.
+# Usage: run_vps1.ps1 <enter|manage|report> [--paper-orders]
+# Default is DRY RUN: no order endpoint is ever called unless --paper-orders is passed AND
+# ledgers\vps1\PAPER_ORDERS_APPROVED exists (scripts\vps1.py enforces both).
+# Runs this checkout's code (PYTHONPATH=<checkout>\src), logs to logs\vps1_<command>.log and
+# writes logs\vps1_<command>.status.json. Keys are read by the Python loader; nothing here
+# touches .env.alpaca, and nothing is ever printed from it.
+$ErrorActionPreference = "Continue"
+$repo = Split-Path -Parent $PSScriptRoot
+Set-Location $repo
+$command = if ($args.Count -gt 0) { $args[0] } else { "report" }
+$rest = if ($args.Count -gt 1) { $args[1..($args.Count - 1)] } else { @() }
+$logs = Join-Path $repo "logs"
+New-Item -ItemType Directory -Force $logs | Out-Null
+$log = Join-Path $logs "vps1_$command.log"
+$statusPath = Join-Path $logs "vps1_$command.status.json"
+if ((Test-Path $log) -and ((Get-Item $log).Length -gt 5MB)) { Move-Item -Force $log "$log.1" }
+function Write-Log([string]$text) {
+    Add-Content -Path $log -Value "[$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')] $text" -Encoding utf8
+}
+$started = Get-Date -Format "yyyy-MM-ddTHH:mm:ss"
+Write-Log "start vps1.py $command $($rest -join ' ')"
+$python = $env:FLOW_SIGNALS_PYTHON
+if (-not $python) {
+    $local = Join-Path $repo ".venv\Scripts\python.exe"
+    $sibling = Join-Path (Split-Path -Parent $repo) "flow-signals\.venv\Scripts\python.exe"
+    $python = if (Test-Path $local) { $local } else { $sibling }
+}
+$code = 2
+if (Test-Path $python) {
+    $env:PYTHONPATH = Join-Path $repo "src"
+    $env:PYTHONIOENCODING = "utf-8"
+    & $python (Join-Path $repo "scripts\vps1.py") $command @rest *>> $log
+    $code = $LASTEXITCODE
+} else {
+    Write-Log "PREFLIGHT FAILED: python not found at $python"
+}
+Write-Log "exit $code"
+$commit = (& git -C $repo rev-parse --short HEAD 2>$null)
+[ordered]@{ task = "vps1_$command"; started = $started; finished = (Get-Date -Format "yyyy-MM-ddTHH:mm:ss");
+    exit = $code; commit = "$commit"; checkout = $repo; args = ($rest -join ' ') } |
+    ConvertTo-Json | Set-Content -Path $statusPath -Encoding utf8
+exit $code
