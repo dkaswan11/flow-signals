@@ -1,6 +1,6 @@
 # PROGRESS - Startup.io confluence study
 
-NEXT: step 8 - Stage B + author chunks running (scripts/startupio_run.py stage_b, then author; resumable, cache datastartupioesultsche, manifest.json). Then step 9 evaluate.py (WF, baselines).
+NEXT: steps 9-11 - run `PYTHONPATH=src ..low-signals.venvScriptspython.exe scripts/startupio_evaluate.py` (writes datastartupioesultsevaluation.json; resumable only by rerun, ~30-60 min). Then step 12 holdout (`... startupio_evaluate.py holdout`, ONE SHOT).
 
 ## State (2026-12-04 21:25 ET)
 - Worktree C:\Users\kaswa\dev\trading\flow-signals-startupio, branch research/startupio-confluence off d0af26b.
@@ -25,3 +25,4 @@ NEXT: step 8 - Stage B + author chunks running (scripts/startupio_run.py stage_b
 - 22:40 step 7 Stage A done (21 s, cache A_*.npz). Stage B + author launched (cache B_*, R_*, RB_*). Re-run the same command to resume; finished chunks are skipped.
 - 22:55 evaluate.py + grid.py + scripts/startupio_evaluate.py committed (holdout guarded: refuses a second run).
 - 23:00 step 13 repaint check script + tests (3) committed early while Stage B runs.
+- 23:35 step 8 done: Stage B 95,508 configs (union of fold top-20: 63/55/33/50/43 entries), author 8,920 -> evaluated this round 109,474; cumulative N for DSR 110,054 (> frozen 52,786). Smoke test eq_1D_long: full pick filter(oversold, mtn_gt0) bracket 1.5ATR/2R IS +162 bp/trade (78 trades, Sharpe 0.66) but WF OOS Sharpe 0.03, -9.5 bp/trade.
