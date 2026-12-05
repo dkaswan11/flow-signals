@@ -48,7 +48,7 @@ still containing "{{" or a plot( call = unresolved placeholder -> reject the rec
 - [x] 1 Data shape first: a typed AlertRecord (message_id, received, indicator, timeframe, ticker,
       bar_day / bar_time, fired, values dict) and a parse(body, envelope) -> (records, rejects).
       src/flow_signals/startupio/alerts.py. Pure, no I/O.
-- [ ] 2 Fixtures: tests/fixtures/startupio_alerts/*.jsonl built FAITHFULLY from real export rows
+- [x] 2 Fixtures: tests/fixtures/startupio_alerts/*.jsonl built FAITHFULLY from real export rows
       (take the last 3 daily rows of 3 real tickers from data\startupio\stocks, incl. one small-tier
       ticker, render them through the templates above). Commit only the derived alert text needed
       (a handful of rows, not whole exports). Variants: plain body; HTML-stripped body with &amp;
