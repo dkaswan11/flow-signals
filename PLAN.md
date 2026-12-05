@@ -45,7 +45,7 @@ Plot titles above are the export header names; verify each against a real export
 still containing "{{" or a plot( call = unresolved placeholder -> reject the record with reason.
 
 ## Steps
-- [ ] 1 Data shape first: a typed AlertRecord (message_id, received, indicator, timeframe, ticker,
+- [x] 1 Data shape first: a typed AlertRecord (message_id, received, indicator, timeframe, ticker,
       bar_day / bar_time, fired, values dict) and a parse(body, envelope) -> (records, rejects).
       src/flow_signals/startupio/alerts.py. Pure, no I/O.
 - [ ] 2 Fixtures: tests/fixtures/startupio_alerts/*.jsonl built FAITHFULLY from real export rows
