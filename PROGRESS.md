@@ -1,6 +1,6 @@
 # PROGRESS - Startup.io ROUND 2
 
-NEXT: BLOCKED on datastartupiostocksREADY.txt. When it exists: run the three commands in docs/STARTUPIO_ROUND2.md ("Pending"), then finish steps 6-12.
+NEXT: step 7 discovery running: `PYTHONPATH=src python scripts/startupio_r2_stocks.py discovery` (checkpoints results_r2stocks_discovery_<universe>_<section>.json; rerun resumes). Then pre-holdout decision, holdout.
 
 ## State (2026-12-05 ~00:15 ET)
 - Worktree C:\Users\kaswa\dev\trading\flow-signals-startupio-r2, branch research/startupio-round2 off
@@ -29,3 +29,4 @@ NEXT: BLOCKED on datastartupiostocksREADY.txt. When it exists: run the three com
 - 09:25 scripts/startupio_r2_stocks.py committed; smoke-tested end-to-end on synthetic exports (STARTUPIO_DATA=<temp>, ~5 min). Real stock exports have NOT arrived (no data\startupio\stocks\).
 - 09:45 ETF\/crypto parts done (results_r2\H4_H5_H9_etf_crypto.json); docs/STARTUPIO_ROUND2.md interim written. SMA200 hold baseline (inline calc): ETF WF Sharpe 0.66, crypto WF 1.14 (max DD -58%), crypto burned holdout -0.115.
 - 09:55 draft PR #27 opened (interim, stacked on #26); trading PROGRESS/DECISIONS updated; NEEDS_DECISION: stock exports.
+- 10:25 stocks landed 09:35 (Addendum 7: 39 tickers). Structure + frozen dates + SPAC mask committed as preregistration addendum A (20a7830). Daily WF 2021-01..2025-05, 60m WF 2021-07..2026-05; holdouts 2025-06-01 / 2026-06-01 .. 2026-12-01.
