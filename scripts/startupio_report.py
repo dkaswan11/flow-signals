@@ -57,7 +57,7 @@ def short(spec: Any) -> str:
 
 
 def verdict(r: dict[str, Any], hold: dict[str, Any] | None) -> tuple[str, list[str]]:
-    failed = [k for k, v in r["checks_pre_holdout"].items() if not v]
+    failed = [k for k, v in r["checks_pre_holdout"].items() if v is not True and v != "True"]
     if r.get("exploratory"):
         failed.append("exploratory (crypto 1H never KEEP)")
     if hold is None:

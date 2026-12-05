@@ -113,7 +113,7 @@ def families(scope: str, sa: select.ScopeMatrix, sb: select.ScopeMatrix) -> dict
 def keep_checks(r: dict[str, Any], tf: str, scope_pick: bool) -> dict[str, bool]:
     lag = r["lag_bp_per_trade"]
     plateau = r.get("plateau")
-    return {
+    checks = {
         "train_trades": r["is"]["trades"] >= P.KEEP["min_train_trades"],
         "wf": r["wf"]["net_bp_per_trade"] > 0
         and r["wf"]["ci95_daily_bp"][0] > 0
@@ -125,6 +125,7 @@ def keep_checks(r: dict[str, Any], tf: str, scope_pick: bool) -> dict[str, bool]
         and r["wf"]["net_bp_per_trade"] > r["baseline"]["trend_bp_per_trade"],
         "plateau": plateau is None or plateau >= P.KEEP["min_plateau_ratio"],
     }
+    return {k: bool(v) for k, v in checks.items()}
 
 
 def evaluate_row(
