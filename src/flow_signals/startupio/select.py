@@ -138,6 +138,31 @@ def pick(
     return (sb.specs[best], float(s[best])) if s[best] > 0 else (None, float(s[best]))
 
 
+def index_of(sm: ScopeMatrix, spec: tuple) -> int:
+    keys = sm.__dict__.get("_keys")
+    if keys is None:
+        keys = {spec_key(s): i for i, s in enumerate(sm.specs)}
+        sm.__dict__["_keys"] = keys
+    return keys[spec_key(spec)]
+
+
+def has(sm: ScopeMatrix, spec: tuple) -> bool:
+    index_of(sm, sm.specs[0])
+    return spec_key(spec) in sm.__dict__["_keys"]
+
+
+def trades_of(sm: ScopeMatrix, i: int) -> np.ndarray:
+    """Row indices of spec i's trades (grouped once, then sliced)."""
+
+    grp = sm.__dict__.get("_grp")
+    if grp is None:
+        order = np.argsort(sm.trade_spec, kind="stable")
+        bounds = np.searchsorted(sm.trade_spec[order], np.arange(len(sm.specs) + 1))
+        grp = (order, bounds)
+        sm.__dict__["_grp"] = grp
+    order, bounds = grp
+    return order[bounds[i] : bounds[i + 1]]
+
+
 def series(sm: ScopeMatrix, spec: tuple) -> pd.Series:
-    i = [spec_key(s) for s in sm.specs].index(spec_key(spec))
-    return pd.Series(sm.mat[i], index=sm.days)
+    return pd.Series(sm.mat[index_of(sm, spec)], index=sm.days)

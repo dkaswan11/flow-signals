@@ -59,10 +59,10 @@ def trade_stats(
 ) -> tuple[int, float]:
     """(trades, mean net per trade) for `spec` with entries in [lo, hi]; pnl un-pooled by k syms."""
 
-    i = [select.spec_key(s) for s in sm.specs].index(select.spec_key(spec))
-    m = (sm.trade_spec == i) & select.day_mask(sm.days, lo, hi)[sm.trade_day]
-    n = int(m.sum())
-    return n, float(sm.trade_pnl[m].sum() * k / n) if n else 0.0
+    rows = select.trades_of(sm, select.index_of(sm, spec))
+    rows = rows[select.day_mask(sm.days, lo, hi)[sm.trade_day[rows]]]
+    n = len(rows)
+    return n, float(sm.trade_pnl[rows].sum() * k / n) if n else 0.0
 
 
 def walk_forward_pick(scope: str, sa: select.ScopeMatrix, sb: select.ScopeMatrix) -> dict[str, Any]:

@@ -25,15 +25,15 @@ HOLD = RESULTS / "holdout.json"
 
 
 def is_stats(sm: select.ScopeMatrix, spec: tuple, k: int, ann: float) -> dict[str, Any]:
-    i = [select.spec_key(s) for s in sm.specs].index(select.spec_key(spec))
-    m = sm.trade_spec == i
-    pn = sm.trade_pnl[m] * k
-    r = sm.trade_r[m]
+    i = select.index_of(sm, spec)
+    rows = select.trades_of(sm, i)
+    pn = sm.trade_pnl[rows] * k
+    r = sm.trade_r[rows]
     x = sm.mat[i]
     eq = np.cumsum(x)
     wins, losses = pn[pn > 0], pn[pn <= 0]
     return {
-        "trades": int(m.sum()),
+        "trades": len(rows),
         "win_rate": round(float((pn > 0).mean()), 3) if len(pn) else 0.0,
         "net_bp_per_trade": round(float(pn.mean()) * 1e4, 2) if len(pn) else 0.0,
         "net_R_per_trade": round(float(r.mean()), 3) if len(r) else 0.0,
@@ -75,18 +75,17 @@ def families(scope: str, sa: select.ScopeMatrix, sb: select.ScopeMatrix) -> dict
     lo, hi = ev.wf_range(syms, tf)
     first_hi = grid.fold_ends(scope)[0]
     entries = select.top_k_entries(sa, first_hi, grid.ann_of(syms))
-    keys = {select.spec_key(s): i for i, s in enumerate(sb.specs)}
     base_v = ("exit", P.MGMT_BASE)
     fam: dict[str, list[float]] = {}
     inc: dict[str, list[float]] = {}
     for e in entries:
         base_spec = ("entry", tuple(e), base_v)
-        if select.spec_key(base_spec) not in keys:
+        if not select.has(sb, base_spec):
             continue
         _, base = ev.trade_stats(sb, base_spec, lo, hi, len(syms))
         for v in P.stage_b_variants(P.SCOPES[scope][2], grid.asset_of(syms)):
             spec = ("entry", tuple(e), v)
-            if select.spec_key(spec) not in keys:
+            if not select.has(sb, spec):
                 continue
             n, mean = ev.trade_stats(sb, spec, lo, hi, len(syms))
             if n == 0:
