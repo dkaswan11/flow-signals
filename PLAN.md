@@ -19,9 +19,9 @@ No order endpoints, no approval files, hidden launchers only, no comments restat
 - [x] 5 H7 crypto daily (in-sample-informed) + H1 2-TF on ETF/crypto (in-sample-informed)
 - [x] 6 Stocks: when READY.txt exists - structure check (lengths, stamps, 4H/1W conventions,
       polarity, pivots); freeze exact WF/holdout dates from the rule (addendum commit, no outcomes)
-- [ ] 7 Stock hypotheses discovery + walk-forward (H1 ladder table n=1..4, H2, H3, H4, H5, H6, H9, theme)
-- [ ] 8 Nulls, DSR (N2 and cumulative), plateau, lag (incl. HTF extra-bar lag), regimes
-- [ ] 9 Pre-holdout decision commit; one-shot stock holdout
+- [x] 7 Stock hypotheses discovery + walk-forward (H1 ladder table n=1..4, H2, H3, H4, H5, H6, H9, theme)
+- [x] 8 Nulls, DSR (N2 and cumulative), plateau, lag (incl. HTF extra-bar lag), regimes
+- [x] 9 Pre-holdout decision commit; one-shot stock holdout
 - [ ] 10 Forward paper ledger for best 1-2 survivors (only if they clear the bars / all but DSR),
        CSV-drop feed, hidden task, docs setup/undo
 - [ ] 11 docs/STARTUPIO_ROUND2.md (D1-D7 status, tables), reports CSV; ruff + full suite

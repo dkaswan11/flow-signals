@@ -1,6 +1,6 @@
 # PROGRESS - Startup.io ROUND 2
 
-NEXT: step 7 discovery running: `PYTHONPATH=src python scripts/startupio_r2_stocks.py discovery` (checkpoints results_r2stocks_discovery_<universe>_<section>.json; rerun resumes). Then pre-holdout decision, holdout.
+NEXT: step 10 forward ledger for H2 R5 (scripts/startupio_fwd.py, CSV-drop feed, hidden task); all39 discovery + holdout still running in background (results_r2discovery.log, holdout.log).
 
 ## State (2026-12-05 ~00:15 ET)
 - Worktree C:\Users\kaswa\dev\trading\flow-signals-startupio-r2, branch research/startupio-round2 off
@@ -34,3 +34,6 @@ NEXT: step 7 discovery running: `PYTHONPATH=src python scripts/startupio_r2_stoc
   H1 ladder: 60m trigger alone +59 bp/trade WF; +4H +18, +4H+1D +14, +all 4 +21 -> alignment HURTS per trade. Shorts negative. H1L long +31/+38, H1d long +258/+266 (Sharpe 0.61-0.65 vs EW 1.08). None beats random p90 except H1L/H1d marginally; CIs span 0.
   H2 R5 X0.25% POS0.5 first pink: WF +353 bp/trade, 822 trades (472 eff), CI daily [5.4, 21.9] bp, Sharpe 1.54 vs EW 0.99, random p90 194, lag1 +209, 2x +336, DSR N2 0.929 (cumulative 0.113), plateau flat (6 neighbours 340-353 bp, Sharpe 1.43-1.54; results_r2\stocks_discovery_primary24_R5_plateau.json, descriptive). Daily mean 13.5 bp < EW 19.8 (lower exposure).
   H10 theme-gated R5 +582 bp, Sharpe 1.49, DSR 0.80. H2 R1/R1b: Sharpe 0.93 < EW 0.99. H3 rank loses to 60d momentum. H4 F1/F2 Sharpe 1.10/1.12 vs EW 0.99 with lower DD, lower mean. H10 hold-while-hot Sharpe 1.34 DD -20%, DSR 0.81. H9: 60m triggers raise bp/trade (62-100 vs 31) but miss winners.
+- 12:30 pre-holdout decision committed 523629a; holdout scored once (results_r2\stocks_holdout_primary24_*.json, R5 extras in stocks_holdout_primary24_R5_extra.json):
+  H2 R5 X0.25% POS0.5 first pink (primary24): holdout +24.1 bp/trade (418 trades, 205 eff), 2x +7.1, lag1 +7.0, Sharpe 0.19 vs EW 0.64, random median 46 / p90 119 -> KEEP by the frozen rule (>0 at 1x and 2x, >=30 trades) but the edge collapsed vs WF (+353); weak evidence -> forward paper test (pre-registered rule).
+  H10 theme-gated R5 holdout -35 -> not forwarded. H2 R1 +71 (Sharpe 0.32), R1b -72, H10 R1 -228, H10 R1b -100.
