@@ -290,6 +290,22 @@ def test_outage_tags_are_na_and_never_change_the_grade(tmp_path: Path) -> None:
     assert [(s.grade, s.score) for s in plain] == [(s.grade, s.score) for s in tagged]
 
 
+def test_gamma_tags_use_the_reference_underlying_atr(tmp_path: Path) -> None:
+    from flow_signals.greeks import gex
+
+    feats = universe_feats()
+
+    def fetch(sym: str, spot: float, with_gex: bool) -> greektags.ChainData:
+        prof = gex.Profile(0.0, spot * 1.01, spot * 0.98, None) if with_gex else None
+        return greektags.ChainData(spot, [], {}, prof)
+
+    tags = runner.greek_tags(fetch, feats, date(2026, 12, 3), tmp_path)
+    spy = feats["SPY"].iloc[-1]
+    want = round(float(spy["close"]) * 0.02 / float(spy["atr14"]), 3)
+    assert tags["XLK"]["dist_put_wall_atr"] == want == tags["SPY"]["dist_put_wall_atr"]
+    assert tags["XLK"]["above_flip"] == 0
+
+
 # ---------------------------------------------------------------- ledgers, idempotence, dry run
 
 

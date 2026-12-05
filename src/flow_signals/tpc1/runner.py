@@ -78,8 +78,9 @@ def greek_tags(
         if sym not in prices:
             continue
         own = spy_ref if sym == "SPY" else fetch(sym, prices[sym], sym == "QQQ")
-        ref = own if sym in ("SPY", "QQQ") else spy_ref
-        atr = feats[sym]["atr14"].iloc[-1]
+        ref_sym = sym if sym in ("SPY", "QQQ") else "SPY"
+        ref = own if ref_sym == sym else spy_ref
+        atr = feats[ref_sym]["atr14"].iloc[-1]
         hist = pd.Series(ledger.iv_history(sym, day.isoformat(), root), dtype=float)
         out[sym] = greektags.tags_for(own, day, hist, ref, None if pd.isna(atr) else float(atr))
         archive.append({"date": day.isoformat(), "symbol": sym, "atm_iv": out[sym]["atm_iv"]})
