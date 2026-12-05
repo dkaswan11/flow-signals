@@ -72,6 +72,13 @@ def _plan(
     lo_m = side * b.lo if side == 1 else -b.h
     if kind == "hold":
         return Plan(None, [], hold=int(exit_spec[1]), cap=int(exit_spec[1]))
+    if kind == "r2":
+        cap = int(exit_spec[2])
+        if exit_spec[1] == "E1":
+            return Plan(None, [], cap=cap, exit_mask=masks["r1b_first"])
+        stop = lvl[t] - P.LEVEL_BUFFER_ATR * a
+        valid = math.isfinite(stop) and stop < e
+        return Plan(stop if valid else None, [], cap=cap, exit_mask=masks["r1b_first"])
     if kind == "signal":
         name = exit_spec[1]
         if name == "r1_both":
