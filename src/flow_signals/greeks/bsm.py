@@ -12,8 +12,6 @@ from dataclasses import dataclass
 from datetime import datetime, time
 from zoneinfo import ZoneInfo
 
-from scipy.optimize import brentq
-
 NY = ZoneInfo("America/New_York")
 SQRT_2PI = math.sqrt(2.0 * math.pi)
 
@@ -79,7 +77,8 @@ def greeks(s: float, k: float, t: float, r: float, q: float, sigma: float, cp: s
 def implied_vol(
     target: float, s: float, k: float, t: float, r: float, q: float, cp: str
 ) -> float | None:
-    """Brent root-find on [1e-4, 5]. None when the price is outside no-arbitrage bounds."""
+    """Bisection on [1e-4, 5] to 1e-10 (price rises monotonically in vol). None when the price is
+    outside no-arbitrage bounds."""
 
     if target <= 0 or t <= 0:
         return None
@@ -88,4 +87,10 @@ def implied_vol(
     f_hi = price(s, k, t, r, q, hi, cp) - target
     if f_lo > 0 or f_hi < 0:
         return None
-    return float(brentq(lambda v: price(s, k, t, r, q, v, cp) - target, lo, hi, xtol=1e-10))
+    while hi - lo > 1e-10:
+        mid = 0.5 * (lo + hi)
+        if price(s, k, t, r, q, mid, cp) < target:
+            lo = mid
+        else:
+            hi = mid
+    return 0.5 * (lo + hi)
