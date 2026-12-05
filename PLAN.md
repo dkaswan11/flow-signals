@@ -24,7 +24,7 @@ No order endpoints, no approval files, hidden launchers only, no comments restat
 - [x] 9 Pre-holdout decision commit; one-shot stock holdout
 - [x] 10 Forward paper ledger for best 1-2 survivors (only if they clear the bars / all but DSR),
        CSV-drop feed, hidden task, docs setup/undo
-- [ ] 11 docs/STARTUPIO_ROUND2.md (D1-D7 status, tables), reports CSV; ruff + full suite
+- [x] 11 docs/STARTUPIO_ROUND2.md (D1-D7 status, tables), reports CSV; ruff + full suite
 - [~] 12 Draft PR (stacked on #26); trading PROGRESS/DECISIONS; vault; summary
 
 D-ID map: D1 exits -> frozen exit variants (step 3); D2 author rules -> H2/H7; D3 theme -> theme gate
