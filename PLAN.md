@@ -55,7 +55,7 @@ still containing "{{" or a plot( call = unresolved placeholder -> reject the rec
       entities, soft wraps mid-record and TradingView boilerplate around it; the same message in two
       inbox files; a second alert for the same bar with different values (conflict: keep the
       earliest fired, log it); NaN; unresolved placeholder; ECHO missing for one bar; a 60m record.
-- [ ] 3 Ingest (scripts/startupio_alert_ingest.py, logic in alerts.py):
+- [x] 3 Ingest (scripts/startupio_alert_ingest.py, logic in alerts.py):
       a) dedupe by Gmail message id, then by (ticker, timeframe, indicator, bar_time); keep earliest
          fired; conflicts -> data\startupio\alert_ingest\conflicts.csv.
       b) data\startupio\alert_ingest\bars.csv: one row per (ticker, bar_day) for R.STOCKS daily,
