@@ -1,6 +1,6 @@
 # PROGRESS - Startup.io ROUND 2
 
-NEXT: step 10 forward ledger for H2 R5 (scripts/startupio_fwd.py, CSV-drop feed, hidden task); all39 discovery + holdout still running in background (results_r2discovery.log, holdout.log).
+NEXT: step 11 final docs/STARTUPIO_ROUND2.md (+ reports CSV) once all39 discovery finishes (resumed run: results_r2discovery.log; remaining H1_htf_lag1, H5, H6 for all39).
 
 ## State (2026-12-05 ~00:15 ET)
 - Worktree C:\Users\kaswa\dev\trading\flow-signals-startupio-r2, branch research/startupio-round2 off
@@ -37,3 +37,4 @@ NEXT: step 10 forward ledger for H2 R5 (scripts/startupio_fwd.py, CSV-drop feed,
 - 12:30 pre-holdout decision committed 523629a; holdout scored once (results_r2\stocks_holdout_primary24_*.json, R5 extras in stocks_holdout_primary24_R5_extra.json):
   H2 R5 X0.25% POS0.5 first pink (primary24): holdout +24.1 bp/trade (418 trades, 205 eff), 2x +7.1, lag1 +7.0, Sharpe 0.19 vs EW 0.64, random median 46 / p90 119 -> KEEP by the frozen rule (>0 at 1x and 2x, >=30 trades) but the edge collapsed vs WF (+353); weak evidence -> forward paper test (pre-registered rule).
   H10 theme-gated R5 holdout -35 -> not forwarded. H2 R1 +71 (Sharpe 0.32), R1b -72, H10 R1 -228, H10 R1b -100.
+- 14:10 forward ledger built (scripts/startupio_fwd.py, 2415437): pinned checkout flow-signals-sufwd-ops, feed folder data\startupio\fwd_drop\, hidden task 'flow-signals STARTUPIO forward ledger (paper)' weekdays 18:45, test run exit 0, no orders, no wake. Earlier all39 discovery stopped at the 2h background limit; resumed from checkpoints.
