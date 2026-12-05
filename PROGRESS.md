@@ -15,3 +15,4 @@ NEXT: V11 complete. Next is the Startup study in its own worktree flow-signals-s
 - 21:06 pushed, draft PR #25; PR #24 body updated.
 - 21:08-21:12 step 4: pins, dry runs, fixes 1132249 + f846e79, tasks created/verified.
 - 21:20 trading PROGRESS/DECISIONS, vault, PR #25 body updated.
+- 2026-12-05 CI fix: scipy was undeclared (CI ImportError on #24/#25). implied_vol now bisects (e162cad on #24, cherry-picked f60f59c here); 293 local tests pass. Ops checkouts left pinned (local venv has scipy). Startup study done in flow-signals-startupio (PR #26).

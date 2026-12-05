@@ -20,6 +20,6 @@ draft PRs only, no push to main, no merges, .claude/watcher/pid 8444 untouched.
 - [x] S4h trading\PROGRESS.md (verbatim outputs, conflicts, NEEDS_DECISION), DECISIONS.md, vault; PR body with outputs
 
 ## Startup study (only after every V11 box above is checked)
-- [ ] Read STARTUPIO_CONTEXT.md + BRIEF_2026-12-04_STARTUPIO_CONFLUENCE.md (main + addenda 1-4)
-- [ ] Addendum 4 STEP 0: worktree flow-signals-startupio, commit docs/STARTUPIO_CONTEXT.md
-- [ ] PLAN.md/PROGRESS.md in that worktree, then preregistration, then the rest
+- [x] Read STARTUPIO_CONTEXT.md + BRIEF_2026-12-04_STARTUPIO_CONFLUENCE.md (main + addenda 1-4)
+- [x] Addendum 4 STEP 0: worktree flow-signals-startupio, commit docs/STARTUPIO_CONTEXT.md
+- [x] PLAN.md/PROGRESS.md in that worktree, then preregistration, then the rest
