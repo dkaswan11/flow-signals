@@ -21,7 +21,7 @@ Draft PR only, commits as David without trailer, no comments restating code, no 
 - [x] 9 Walk-forward OOS for the selection rule; author-rule rows; baselines
 - [x] 10 Best-of-N null (reruns Stage A+B selection), DSR at cumulative N, PBO, selection decay
 - [x] 11 Lag test (k = 0,1,2,3,5) + regimes on finalists
-- [ ] 12 One-shot holdout for frozen finalists (decision rule fixed beforehand)
+- [x] 12 One-shot holdout for frozen finalists (decision rule fixed beforehand)
 - [x] 13 scripts/startupio_repaint_check.py + synthetic test
-- [ ] 14 docs/STARTUPIO_CONFLUENCE.md + small finalists CSV; ruff + full suite
+- [x] 14 docs/STARTUPIO_CONFLUENCE.md + small finalists CSV; ruff + full suite
 - [ ] 15 Draft PR; trading PROGRESS.md/DECISIONS.md; vault; final summary
