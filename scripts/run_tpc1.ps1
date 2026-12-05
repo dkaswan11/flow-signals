@@ -9,7 +9,9 @@ $ErrorActionPreference = "Continue"
 $repo = Split-Path -Parent $PSScriptRoot
 Set-Location $repo
 $command = if ($args.Count -gt 0) { $args[0] } else { "report" }
-$rest = if ($args.Count -gt 1) { $args[1..($args.Count - 1)] } else { @() }
+# @(...) must wrap the if: PS 5.1 unwraps a one-element if-result to a string,
+# and @rest then splats that string character by character.
+$rest = @(if ($args.Count -gt 1) { $args[1..($args.Count - 1)] })
 $logs = Join-Path $repo "logs"
 New-Item -ItemType Directory -Force $logs | Out-Null
 $log = Join-Path $logs "tpc1_$command.log"

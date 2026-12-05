@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import csv
 import importlib.util
+import io
 import json
+import urllib.error
 from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Any
@@ -61,9 +63,19 @@ def snapshots(puts: list[Put]) -> dict[str, Any]:
 class FakeAlpaca:
     """Records every call. Serves data for GETs on the data host and simulates paper orders."""
 
-    def __init__(self, puts: list[Put], fill: bool = True, fill_on_cancel: bool = False) -> None:
+    def __init__(
+        self,
+        puts: list[Put],
+        fill: bool = True,
+        fill_on_cancel: bool = False,
+        *,
+        reject_replace: bool = False,
+        cancel_fails: bool = False,
+    ) -> None:
         self.puts, self.fill, self.calls = puts, fill, []
         self.fill_on_cancel = fill_on_cancel
+        self.reject_replace = reject_replace
+        self.cancel_fails = cancel_fails
         self.orders: dict[str, dict[str, Any]] = {}
 
     def __call__(self, method: str, url: str, headers: dict[str, str], body: bytes | None) -> Any:
@@ -84,9 +96,29 @@ class FakeAlpaca:
         if "/v2/orders/" in path:
             o = self.orders["o1"]
             if method == "PATCH":
+                if self.reject_replace:
+                    raise urllib.error.HTTPError(
+                        url,
+                        422,
+                        "Unprocessable Entity",
+                        hdrs=None,
+                        fp=io.BytesIO(
+                            b'{"code":40310000,"message":"replace mleg order is disabled"}'
+                        ),
+                    )
                 o["payload"]["limit_price"] = json.loads(body or b"{}")["limit_price"]
                 return o
             if method == "DELETE":
+                if self.cancel_fails:
+                    raise urllib.error.HTTPError(
+                        url,
+                        422,
+                        "Unprocessable Entity",
+                        hdrs=None,
+                        fp=io.BytesIO(
+                            b'{"code":40310000,"message":"cancel mleg order is disabled"}'
+                        ),
+                    )
                 if self.fill_on_cancel:
                     o.update(
                         status="filled",
@@ -388,6 +420,36 @@ def test_paper_entry_unfilled_reprices_once_then_cancels(tmp_path: Path) -> None
     assert methods == ["POST", "GET", "PATCH", "GET", "DELETE", "GET"]
     assert fake.orders["o1"]["payload"]["limit_price"] == "-0.43"
     assert ledger.trades(tmp_path) == []
+
+
+def test_replace_rejected_cancels_and_logs_skip(tmp_path: Path) -> None:
+    rich = dict(GOOD) | {655.0: (0.50, 0.56, -0.12)}
+    fake = FakeAlpaca(chain(EXP, rich), fill=False, reject_replace=True)
+    b = br.PaperBroker(KEYS, dry_run=False, transport=fake)
+    row = runner.entry(MON, b, tmp_path, build_context=ctx(fake), sleep=lambda s: None)
+    assert row["action"] == "skip"
+    assert "replace rejected" in row["reason"] and "working order canceled" in row["reason"]
+    methods = [m for m, u in fake.calls if "/v2/orders" in u]
+    assert methods == ["POST", "GET", "PATCH", "DELETE", "GET"]
+    assert fake.orders["o1"]["status"] == "canceled"
+    assert ledger.trades(tmp_path) == []
+    assert ledger.decisions(tmp_path)[-1]["action"] == "skip"
+
+
+def test_replace_rejected_cancel_failed_logs_and_raises(tmp_path: Path) -> None:
+    rich = dict(GOOD) | {655.0: (0.50, 0.56, -0.12)}
+    fake = FakeAlpaca(chain(EXP, rich), fill=False, reject_replace=True, cancel_fails=True)
+    b = br.PaperBroker(KEYS, dry_run=False, transport=fake)
+    with pytest.raises(runner.OrderStateUnresolved, match="cancel failed"):
+        runner.entry(MON, b, tmp_path, build_context=ctx(fake), sleep=lambda s: None)
+    last = ledger.decisions(tmp_path)[-1]
+    assert last["action"] == "error" and last["reason"].startswith("LOUD:")
+    assert "replace rejected" in last["reason"]
+    assert ledger.trades(tmp_path) == []
+    assert fake.orders["o1"]["status"] == "new"
+    methods = [m for m, u in fake.calls if "/v2/orders" in u]
+    assert methods[:4] == ["POST", "GET", "PATCH", "DELETE"]
+    assert methods[4:] == ["GET"] * runner.CANCEL_CONFIRM_READS
 
 
 # ---------------------------------------------------------------- ledger and report

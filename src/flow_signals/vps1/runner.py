@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 import math
 import time
+import urllib.error
 from collections.abc import Callable
 from datetime import date, datetime, timedelta
 from datetime import time as time_of_day
@@ -210,9 +211,15 @@ def entry(
         ledger.log_decision(row, root)
         return row
     assert spread is not None and order is not None and short_c is not None and sg is not None
-    filled = _work_order(broker, order, list(spread.limits), sleep)
+    try:
+        filled, reason = _work_order(broker, order, list(spread.limits), sleep)
+    except OrderStateUnresolved as exc:
+        row["action"] = "error"
+        row["reason"] = f"LOUD: {exc}"
+        ledger.log_decision(row, root)
+        raise
     row["action"] = "placed" if filled else "skip"
-    row["reason"] = "filled" if filled else "not filled at mid or mid - 0.05: skipped"
+    row["reason"] = reason
     ledger.log_decision(row, root)
     if filled:
         credit = abs(float(filled["filled_avg_price"]))
@@ -244,32 +251,90 @@ def entry(
     return row
 
 
-def _work_order(
-    broker: PaperBroker, order: dict[str, Any], limits: list[float], sleep: Sleep, sign: int = -1
-) -> dict[str, Any] | None:
-    """Send at limits[0]; after 5 min re-price once to limits[1]; then cancel. Paper only."""
+def _error_detail(exc: BaseException) -> str:
+    if isinstance(exc, urllib.error.HTTPError):
+        try:
+            raw = exc.read() or b""
+        except OSError:
+            raw = b""
+        text = raw.decode("utf-8", "replace").strip()[:200]
+        return f"HTTP {exc.code} {exc.reason}" + (f": {text}" if text else "")
+    return str(exc)
 
-    placed = broker.submit_order(order)
-    oid = str(placed["id"])
-    for k, price in enumerate(limits):
-        if k > 0:
-            broker.replace_order(oid, f"{sign * price:.2f}")
-        sleep(RULES["reprice_wait_s"])
-        state = broker.get_order(oid)
-        if state.get("status") == "filled":
-            return state
-    broker.cancel_order(oid)
-    # A fill can land between the last status read and the cancel. Re-read before giving up:
-    # a filled order is a position and must be recorded; only a confirmed cancel is a skip.
+
+def _cancel_and_confirm(
+    broker: PaperBroker, oid: str, sleep: Sleep, *, prefix: str = ""
+) -> dict[str, Any] | None:
+    """Cancel a working order and confirm the result. A fill during cancel is returned.
+
+    A confirmed cancel/expire/reject is None. Anything else raises OrderStateUnresolved.
+    """
+
+    cancel_err: BaseException | None = None
+    try:
+        broker.cancel_order(oid)
+    except (urllib.error.HTTPError, urllib.error.URLError) as exc:
+        cancel_err = exc
+    status = "unknown"
     for _ in range(CANCEL_CONFIRM_READS):
-        state = broker.get_order(oid)
+        try:
+            state = broker.get_order(oid)
+        except (urllib.error.HTTPError, urllib.error.URLError) as exc:
+            detail = f"order {oid} unreadable after cancel: {_error_detail(exc)}"
+            raise OrderStateUnresolved(f"{prefix}: {detail}" if prefix else detail) from exc
         status = state.get("status")
         if status == "filled":
             return state
         if status in ("canceled", "expired", "rejected"):
             return None
         sleep(CANCEL_CONFIRM_WAIT_S)
-    raise OrderStateUnresolved(f"order {oid} neither filled nor canceled after cancel: {status}")
+    detail = f"order {oid} neither filled nor canceled after cancel: {status}"
+    if cancel_err is not None:
+        detail += f" (cancel failed: {_error_detail(cancel_err)})"
+    raise OrderStateUnresolved(f"{prefix}: {detail}" if prefix else detail)
+
+
+def _after_replace_rejected(
+    broker: PaperBroker, oid: str, sleep: Sleep, detail: str
+) -> tuple[dict[str, Any] | None, str]:
+    filled = _cancel_and_confirm(broker, oid, sleep, prefix=f"replace rejected ({detail})")
+    if filled:
+        return filled, "filled"
+    return None, f"replace rejected ({detail}): working order canceled"
+
+
+def _work_order(
+    broker: PaperBroker, order: dict[str, Any], limits: list[float], sleep: Sleep, sign: int = -1
+) -> tuple[dict[str, Any] | None, str]:
+    """Send at limits[0]; after 5 min re-price once to limits[1]; then cancel. Paper only.
+
+    If the reprice is rejected, cancel the working order immediately and confirm the
+    cancel. A confirmed cancel is a skip; a fill during cancel is recorded; anything
+    else raises OrderStateUnresolved so a working order is never left untracked.
+    """
+
+    placed = broker.submit_order(order)
+    oid = str(placed["id"])
+    for k, price in enumerate(limits):
+        if k > 0:
+            try:
+                replaced = broker.replace_order(oid, f"{sign * price:.2f}")
+            except (urllib.error.HTTPError, urllib.error.URLError) as exc:
+                return _after_replace_rejected(broker, oid, sleep, _error_detail(exc))
+            if replaced.get("status") in {"rejected", "canceled", "expired"}:
+                return _after_replace_rejected(
+                    broker, oid, sleep, f"status {replaced.get('status')}"
+                )
+        sleep(RULES["reprice_wait_s"])
+        state = broker.get_order(oid)
+        if state.get("status") == "filled":
+            return state, "filled"
+    # A fill can land between the last status read and the cancel. Re-read before giving up:
+    # a filled order is a position and must be recorded; only a confirmed cancel is a skip.
+    filled = _cancel_and_confirm(broker, oid, sleep)
+    if filled:
+        return filled, "filled"
+    return None, "not filled at mid or mid - 0.05: skipped"
 
 
 def manage(
@@ -342,7 +407,34 @@ def manage(
                 root,
             )
         else:
-            filled = _work_order(broker, order, prices, sleep, sign=1)
+            try:
+                filled, work_reason = _work_order(broker, order, prices, sleep, sign=1)
+            except OrderStateUnresolved as exc:
+                note = f"LOUD: {row['trade_id']}: {exc}"
+                ledger.log_decision(
+                    {
+                        "ts": stamp,
+                        "mode": "paper",
+                        "action": "error",
+                        "reason": note,
+                        "order": order,
+                    },
+                    root,
+                )
+                rec["error"] = str(exc)
+                out.append(rec)
+                raise
+            if not filled and work_reason.startswith("replace rejected"):
+                ledger.log_decision(
+                    {
+                        "ts": stamp,
+                        "mode": "paper",
+                        "action": "skip",
+                        "reason": f"{row['trade_id']}: {work_reason}",
+                        "order": order,
+                    },
+                    root,
+                )
             if filled:
                 paid = abs(float(filled["filled_avg_price"]))
                 ledger.log_trade(
