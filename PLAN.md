@@ -11,7 +11,7 @@ No order endpoints, no approval files, hidden launchers only, no comments restat
 - [x] 1 PLAN.md + PROGRESS.md (round 2)
 - [x] 2 Code needing no new data: stock-aware loader (by position), HTF as-of join on bar CLOSE times
       + no-lookahead tests, theme_gate(ticker, date) hook + test (D3)
-- [ ] 3 docs/STARTUPIO_ROUND2_PREREGISTER.md: why round 1 failed, <=15 hypotheses (H1 MTF headline
+- [x] 3 docs/STARTUPIO_ROUND2_PREREGISTER.md: why round 1 failed, <=15 hypotheses (H1 MTF headline
       D6, H2 stocks D5, H3 ranking, H4 filter/sizing, H5 magnitude, H6 meta-label, H7 crypto, H9 D7
       entry timing, theme gate D3), frozen configs N2, date RULES for stock WF/holdout, bars.
       COMMIT before scoring anything
