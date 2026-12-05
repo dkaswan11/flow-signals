@@ -126,3 +126,20 @@ table (descriptive), theme_hot_strict (sensitivity), D4 add/hold (descriptive), 
 - Forward paper test: the best 1-2 that clear the bars, or clear all but DSR with a plausible rationale
   (recorded under NEEDS_DECISION), get a forward ledger (CSV-drop feed, hidden task, no orders).
 - Anything thought of after results is round 3.
+
+## Addendum A (frozen 2026-12-05 ~10:25 ET, after the structure check, before any stock outcome)
+
+- Data: Addendum 7 of the brief - 39 tickers x 1D/60m/4H/1W, full history, SHA-verified. Primary universe = the
+  original 24; the 15 extra tickers (SATL ASTS RKLB PL RDW NAUT PDSB SNDK MU AXTI LAES NTSK S CIFR OPEN) are a
+  declared extension reported as a second universe ('all39'). No config, bar, N2 or hypothesis changes.
+- Stamps: 60m bars open 09:30..15:30 (RTH, 7 per day); 4H session bars open 09:30 and 13:30; 1W bars are stamped
+  on the week's first session (Mon, or Tue/Wed after holidays) and treated as closing Friday 16:00 ET.
+- Polarity check (Flow Value rising at Negative Cross): median 0.99, minimum 0.875 across files.
+- SPAC-shell mask (structure only): drop bars before the first valid date where, within a ticker's first 3
+  years, a trailing 40-session window closes entirely within $9-$11 with a median daily range < 1%; valid from
+  10 sessions after the last such window. Applied to all timeframes. First valid dates: ASTS 2020-12-30, CIFR 2021-09-09, IONQ 2021-10-07, OKLO 2024-02-09, PL 2021-12-01, QBTS 2022-08-10, RDW 2021-09-17, RGTI 2022-03-08, SATL 2022-01-24.
+  The rule did not fire on NAUT, LAES or OPEN (their exports start after any shell period or the trust
+  price did not sit in the band); they are used as exported.
+- Daily walk-forward blocks: 2021-01-01 .. 2025-05-31 in 6-month blocks (9 blocks); daily holdout 2025-06-01 .. 2026-12-01.
+- 60m walk-forward blocks: 2021-07-01 .. 2026-05-31 (10 blocks); 60m holdout 2026-06-01 .. 2026-12-01.
+- A ticker enters a multi-timeframe test only from the date all required timeframes have closed bars.
