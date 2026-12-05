@@ -1,6 +1,6 @@
 """Collect round-2 stock results into reports/startupio_round2_rows.csv and markdown tables.
 
-    python scripts/startupio_r2_report.py  (writes reports/startupio_round2_rows.csv and _tables.md)
+python scripts/startupio_r2_report.py  (writes reports/startupio_round2_rows.csv and _tables.md)
 """
 
 from __future__ import annotations
