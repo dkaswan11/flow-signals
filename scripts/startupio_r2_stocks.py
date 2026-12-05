@@ -29,14 +29,77 @@ H2_RULES = {
 }
 
 
-def universe() -> dict[str, dict[str, atoms.Bars]]:
+EXTENSION = (
+    "SATL",
+    "ASTS",
+    "RKLB",
+    "PL",
+    "RDW",
+    "NAUT",
+    "PDSB",
+    "SNDK",
+    "MU",
+    "AXTI",
+    "LAES",
+    "NTSK",
+    "S",
+    "CIFR",
+    "OPEN",
+)
+UNIVERSES = {"primary24": R.STOCKS, "all39": R.STOCKS + EXTENSION}
+SHELL = {
+    "window": 40,
+    "max_median_range": 0.01,
+    "band": (9.0, 11.0),
+    "search_years": 3,
+    "buffer": 10,
+}
+
+
+def shell_first_valid(f: pd.DataFrame) -> str | None:
+    """Frozen SPAC-shell mask (structure only, no returns): the last date inside the first
+    `search_years` whose trailing `window` sessions all close within `band` with a median daily
+    range below `max_median_range`; trading counts `buffer` sessions later. None if no shell."""
+
+    c, rng = f["close"], (f["high"] - f["low"]) / f["close"]
+    w = SHELL["window"]
+    lo, hi = SHELL["band"]
+    inside = ((c >= lo) & (c <= hi)).rolling(w).min() == 1
+    calm = rng.rolling(w).median() < SHELL["max_median_range"]
+    horizon = f["time"].iloc[0] + pd.DateOffset(years=SHELL["search_years"])
+    shell = inside & calm & (f["time"] <= horizon)
+    if not shell.any():
+        return None
+    last = int(np.flatnonzero(shell.to_numpy())[-1])
+    k = min(len(f) - 1, last + SHELL["buffer"])
+    return str(f["session"].iloc[k])
+
+
+def first_valid_dates(tickers: tuple[str, ...]) -> dict[str, str | None]:
+    out = {}
+    for t in tickers:
+        try:
+            out[t] = shell_first_valid(load.load(t, "1D").frame)
+        except FileNotFoundError:
+            out[t] = None
+    return out
+
+
+def universe(
+    tickers: tuple[str, ...], masks: dict[str, str | None]
+) -> dict[str, dict[str, atoms.Bars]]:
     out: dict[str, dict[str, atoms.Bars]] = {tf: {} for tf in TFS}
     for tf in TFS:
-        for t in R.STOCKS:
+        for t in tickers:
             try:
-                out[tf][t] = atoms.from_export(load.load(t, tf))
+                ex = load.load(t, tf)
             except FileNotFoundError:
                 continue
+            if masks.get(t):
+                f = ex.frame[ex.frame["session"] >= masks[t]].reset_index(drop=True)
+                ex = load.Export(t, tf, f)
+            if len(ex.frame) > R.WARMUP[tf]:
+                out[tf][t] = atoms.from_export(ex)
     return out
 
 
@@ -437,81 +500,86 @@ def entry_rows(u, mode, universe_name: str, daily: dict, hourly: dict) -> list[d
     return out
 
 
+def modes(dates: dict[str, Any], kind: str) -> tuple[dict, dict]:
+    if kind == "holdout":
+        dh, hh = dates["daily_holdout"], dates["hourly_holdout"]
+        return (
+            {"kind": "holdout", "span": (dh[0], dh[1]), "windows": {"holdout": tuple(dh)}},
+            {"kind": "holdout", "span": (hh[0], hh[1]), "windows": {"holdout": tuple(hh)}},
+        )
+    out = []
+    for blocks in (dates["daily_wf"], dates["hourly_wf"]):
+        pre = (pd.Timestamp(blocks[0][0]) - pd.Timedelta(days=1)).strftime("%Y-%m-%d")
+        out.append(
+            {
+                "kind": "discovery",
+                "span": (None, blocks[-1][1]),
+                "windows": {
+                    "in_sample": (None, pre),
+                    "walk_forward": (blocks[0][0], blocks[-1][1]),
+                },
+            }
+        )
+    return out[0], out[1]
+
+
+def sections(u: dict, d_mode: dict, h_mode: dict, dwf: list, kind: str) -> dict[str, Any]:
+    out = {
+        "H1": lambda: h1(u, h_mode),
+        "alignment_table": lambda: alignment_table(u, h_mode),
+        "H2_H10": lambda: h2_h10(u, d_mode),
+        "book": lambda: book_rows(u, d_mode),
+        "H9": lambda: entry_rows(u, d_mode, "stocks", u["1D"], u["1H"]),
+    }
+    if kind == "discovery":
+        out["H1_htf_lag1"] = lambda: h1(u, h_mode, h_lag=1)
+        out["H5"] = lambda: magnitude_rows(u, d_mode)
+        out["H6"] = lambda: meta_rows(u, d_mode, dwf)
+    return out
+
+
 def main(argv: list[str]) -> int:
     cmd = argv[1] if len(argv) > 1 else "structure"
     if not load.stocks_ready():
         print("stocks\\READY.txt missing: stock exports not ready")
         return 2
     OUT.mkdir(parents=True, exist_ok=True)
-    u = universe()
     if cmd == "structure":
-        dates = frozen_dates(u)
-        (OUT / "stocks_structure.json").write_text(
-            json.dumps({"files": structure(u), "frozen_dates": dates}, indent=1), encoding="utf-8"
-        )
-        print(json.dumps(dates, indent=1))
-        return 0
-    dates = json.loads((OUT / "stocks_structure.json").read_text())["frozen_dates"]
-    if cmd == "discovery":
-        dwf, hwf = dates["daily_wf"], dates["hourly_wf"]
-        d_mode = {
-            "kind": "discovery",
-            "span": (None, dwf[-1][1]),
-            "windows": {
-                "in_sample": (
-                    None,
-                    (pd.Timestamp(dwf[0][0]) - pd.Timedelta(days=1)).strftime("%Y-%m-%d"),
-                ),
-                "walk_forward": (dwf[0][0], dwf[-1][1]),
-            },
-        }
-        h_mode = {
-            "kind": "discovery",
-            "span": (None, hwf[-1][1]),
-            "windows": {
-                "in_sample": (
-                    None,
-                    (pd.Timestamp(hwf[0][0]) - pd.Timedelta(days=1)).strftime("%Y-%m-%d"),
-                ),
-                "walk_forward": (hwf[0][0], hwf[-1][1]),
-            },
-        }
-        res = {
-            "H1": h1(u, h_mode),
-            "H1_htf_lag1": h1(u, h_mode, h_lag=1),
-            "alignment_table": alignment_table(u, h_mode),
-            "H2_H10": h2_h10(u, d_mode),
-            "book": book_rows(u, d_mode),
-            "H5": magnitude_rows(u, d_mode),
-            "H6": meta_rows(u, d_mode, dwf),
-            "H9": entry_rows(u, d_mode, "stocks", u["1D"], u["1H"]),
-        }
-        (OUT / "stocks_discovery.json").write_text(
-            json.dumps(res, indent=1, default=str), encoding="utf-8"
+        masks = first_valid_dates(UNIVERSES["all39"])
+        u = universe(UNIVERSES["all39"], masks)
+        prim = {tf: {t: b for t, b in d.items() if t in R.STOCKS} for tf, d in u.items()}
+        dates = frozen_dates(prim)
+        payload = {"files": structure(u), "shell_first_valid": masks, "frozen_dates": dates}
+        (OUT / "stocks_structure.json").write_text(json.dumps(payload, indent=1), encoding="utf-8")
+        print(
+            json.dumps(
+                {"shell_first_valid": {k: v for k, v in masks.items() if v}, **dates}, indent=1
+            )
         )
         return 0
+    meta = json.loads((OUT / "stocks_structure.json").read_text())
+    dates, masks = meta["frozen_dates"], meta["shell_first_valid"]
     if cmd == "holdout":
-        if (OUT / "stocks_holdout.json").exists():
+        if (OUT / "stocks_holdout_done.txt").exists():
             print("holdout already scored (one shot)")
             return 3
         if not (OUT / "PRE_HOLDOUT_DECISION.txt").exists():
             print("write and commit the pre-holdout decision first")
             return 4
-        dh, hh = dates["daily_holdout"], dates["hourly_holdout"]
-        d_mode = {"kind": "holdout", "span": (dh[0], dh[1]), "windows": {"holdout": tuple(dh)}}
-        h_mode = {"kind": "holdout", "span": (hh[0], hh[1]), "windows": {"holdout": tuple(hh)}}
-        res = {
-            "H1": h1(u, h_mode),
-            "alignment_table": alignment_table(u, h_mode),
-            "H2_H10": h2_h10(u, d_mode),
-            "book": book_rows(u, d_mode),
-            "H9": entry_rows(u, d_mode, "stocks", u["1D"], u["1H"]),
-        }
-        (OUT / "stocks_holdout.json").write_text(
-            json.dumps(res, indent=1, default=str), encoding="utf-8"
-        )
-        return 0
-    return 1
+    elif cmd != "discovery":
+        return 1
+    d_mode, h_mode = modes(dates, cmd)
+    for uname, tickers in UNIVERSES.items():
+        u = universe(tickers, masks)
+        for name, fn in sections(u, d_mode, h_mode, dates["daily_wf"], cmd).items():
+            path = OUT / f"stocks_{cmd}_{uname}_{name}.json"
+            if path.exists():
+                continue
+            print(f"== {uname} {name}", flush=True)
+            path.write_text(json.dumps(fn(), indent=1, default=str), encoding="utf-8")
+    if cmd == "holdout":
+        (OUT / "stocks_holdout_done.txt").write_text("scored once", encoding="utf-8")
+    return 0
 
 
 if __name__ == "__main__":
