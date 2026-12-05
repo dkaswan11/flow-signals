@@ -125,7 +125,7 @@ def from_export(ex: Export) -> Bars:
 def build_atoms(b: Bars) -> None:
     fl, c, lvl, fv = b.flags, b.c, b.lvl, b.fv
     lvl_prev = np.r_[lvl[0], lvl[:-1]]
-    lvl_5 = np.r_[np.full(P.MTN_SLOPE_BARS, lvl[0]), lvl[: -P.MTN_SLOPE_BARS]]
+    lvl_5 = pd.Series(lvl).shift(P.MTN_SLOPE_BARS).fillna(lvl[0] if len(lvl) else 0).to_numpy()
     fvz = np.nan_to_num(fv)
     rank = trailing_rank(fv, P.FV_RANK_BARS)
     ds, dr = b.ds, b.dr
