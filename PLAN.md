@@ -16,7 +16,7 @@ Draft PR only, commits as David without trailer, no comments restating code, no 
       management, stages, WF + holdout dates, costs, DSR/null/PBO, lag test, bars, frozen trial count.
       COMMIT before any return is computed
 - [x] 6 Backtest engine (next-open, stop-first, gaps, partials, adds, costs, borrow) + tests
-- [ ] 7 Stage A entry search in-sample (cached per instrument x timeframe x side)
+- [x] 7 Stage A entry search in-sample (cached per instrument x timeframe x side)
 - [ ] 8 Stage B exits + management on top-K, in-sample (cached)
 - [ ] 9 Walk-forward OOS for the selection rule; author-rule rows; baselines
 - [ ] 10 Best-of-N null (reruns Stage A+B selection), DSR at cumulative N, PBO, selection decay
