@@ -1,0 +1,40 @@
+row,spec,is_trades,is_net_bp,is_sharpe,wf_trades,wf_net_bp,wf_sharpe,holdout_trades,holdout_net_bp_1x,holdout_net_bp_2x,holdout_net_bp_us_retail,dsr,null_p,lag_k1_bp,verdict,failed
+eq_1H R-family pick,"((R2, 2, 2), (author_r1b_first))",427,14.2,0.96,314,16.68,1.169,29,-43.13,-47.13,,0.0103,0.1045,20.82,DROP,dsr; null; baseline; holdout
+cr_1D R-family pick,"((R5, 0.0025, 0.5), (author_r1b_first))",214,315.59,1.226,119,204.13,1.157,52,73.87,59.87,-92.13,0.008,0.005,195.13,DROP,dsr
+eq_1H R1b W3 (exit first pink),"((R1, 3), (author_r1b_first))",1001,9.17,0.659,654,14.05,1.119,98,-18.2,-22.2,,0.0019,0.3134,17.98,DROP,dsr; null; holdout
+cr_1D_long pick,"((pair, white_bull, dr_break, 3), ((bracket, 1.0, 5.0, 60)))",75,784.57,1.714,50,253.29,0.973,17,88.18,74.18,-77.82,0.5413,0.005,458.33,DROP,wf; dsr; baseline; holdout
+cr_1D R1b W3 (exit first pink),"((R1, 3), (author_r1b_first))",187,211.32,0.729,104,200.09,0.967,45,11.83,-2.17,-154.17,0.0001,0.1493,201.96,DROP,wf; dsr; null; holdout
+cr_1D R1 W3 (exit both pinks),"((R1, 3), (author_r1_both))",187,278.52,0.766,104,226.28,0.937,45,-31.82,-45.82,-197.82,0.0002,0.1741,235.08,DROP,wf; dsr; null; baseline; holdout
+eq_1H R2 W3 T3,"((R2, 3, 3), (author_r1_both))",259,11.94,0.581,200,16.83,0.862,11,-45.95,-49.95,,0.0008,0.3085,22.79,DROP,wf; dsr; null; baseline; holdout
+cr_1D R5 X0.5% top third,"((R5, 0.005, 0.6666666666666666), (author_r1_both))",138,450.87,1.032,83,225.21,0.852,41,-76.93,-90.93,-242.93,0.0019,0.0299,222.78,DROP,wf; dsr; baseline; holdout
+eq_1H R1 W3 his exit order,"((R1, 3), (author_author_order))",1001,5.39,0.44,654,8.59,0.785,98,-21.75,-25.75,,0.0003,0.1692,13.17,DROP,wf; dsr; null; baseline; holdout
+cr_1D R1 W3 his exit order,"((R1, 3), (author_author_order))",187,92.26,0.421,104,133.59,0.689,45,-16.9,-30.9,-182.9,0.0,0.2388,159.25,DROP,wf; dsr; null; baseline; holdout
+eq_1H R5 X0.5% top third,"((R5, 0.005, 0.6666666666666666), (author_r1_both))",571,4.58,0.215,363,10.51,0.537,38,9.56,5.56,,0.0,0.9204,9.77,DROP,wf; dsr; null; baseline; holdout
+cr_1D R2 W3 T3,"((R2, 3, 3), (author_r1_both))",51,382.55,0.488,29,109.06,0.52,13,-218.83,-232.83,-384.83,0.0,0.3134,88.77,DROP,wf; dsr; null; baseline; holdout
+eq_1D R-family pick,"((R5, 0.0025, 0.5), (author_r1_both))",654,45.38,0.376,421,56.69,0.51,57,2.56,-1.44,,0.0046,0.0697,53.9,DROP,dsr; null; baseline; holdout
+eq_1H_long pick,"((triple, dr_break, mtn_rising5, echo_bull_live), ((bracket, 1.0, 2.0, 60)))",412,19.79,1.562,285,5.22,0.497,27,-1.4,-5.4,,0.1944,0.1642,13.24,DROP,wf; dsr; null; holdout
+eq_1H R1 W3 (exit both pinks),"((R1, 3), (author_r1_both))",1001,6.36,0.376,654,7.24,0.487,98,-18.9,-22.9,,0.0002,0.6716,10.83,DROP,wf; dsr; null; baseline; holdout
+eq_1D R3 B10 D10 ER0.3,"((R3, 10, 10, 0.3), (author_r1_both))",7,-57.67,-0.049,3,627.59,0.457,2,-213.27,-217.27,,0.0,0.6418,669.62,DROP,train_trades; wf; dsr; null; holdout
+cr_1D R4 square invalidation,"((R4), (author_r1_both))",84,390.33,0.769,50,180.34,0.45,16,-104.93,-118.93,-270.93,0.0002,0.1343,88.85,DROP,wf; dsr; null; lag; baseline; holdout
+eq_1D R5 X0.5% top third,"((R5, 0.005, 0.6666666666666666), (author_r1_both))",616,37.75,0.308,397,47.71,0.421,54,-21.44,-25.44,,0.0014,0.2687,47.11,DROP,wf; dsr; null; baseline; holdout
+eq_1D R1w W3 (weekly filter),"((R1w, 3), (author_r1_both))",17,20.61,0.051,9,130.73,0.329,1,155.71,151.71,,0.0,0.4677,134.5,DROP,train_trades; wf; dsr; null; baseline; holdout
+eq_1D R1 W3 (exit both pinks),"((R1, 3), (author_r1_both))",723,-6.07,-0.054,456,24.27,0.219,56,16.91,12.91,,0.0,0.9851,25.8,DROP,wf; dsr; null; baseline
+eq_1D R1 W3 his exit order,"((R1, 3), (author_author_order))",723,-11.42,-0.137,456,11.67,0.138,56,37.96,33.96,,0.0,0.9353,5.24,DROP,wf; dsr; null; lag; baseline
+eq_1D R2 W3 T3,"((R2, 3, 3), (author_r1_both))",216,-13.68,-0.107,148,13.97,0.129,22,-91.17,-95.17,,0.0,0.99,7.9,DROP,wf; dsr; null; baseline; holdout
+eq_1D R1b W3 (exit first pink),"((R1, 3), (author_r1b_first))",723,-13.6,-0.144,456,8.85,0.094,56,42.28,38.28,,0.0,0.9751,4.99,DROP,wf; dsr; null; baseline
+eq_1D R4 square invalidation,"((R4), (author_r1_both))",317,-10.63,-0.076,202,12.65,0.094,23,-16.7,-20.7,,0.0,0.9851,23.69,DROP,wf; dsr; null; baseline; holdout
+eq_1D_long pick,"((filter, oversold, mtn_gt0), ((bracket, 1.5, 2.0, 60)))",78,161.88,0.657,111,-9.46,0.028,11,85.86,81.86,,0.2208,0.1194,124.0,DROP,wf; dsr; null; baseline; holdout
+cr_1H R1 W3 (exit both pinks),"((R1, 3), (author_r1_both))",456,-24.04,-2.538,0,0.0,0.0,305,-15.57,-29.57,-181.57,0.0,0.8259,-24.14,DROP,wf; dsr; null; lag; baseline; exploratory (crypto 1H never KEEP); holdout
+cr_1H R1b W3 (exit first pink),"((R1, 3), (author_r1b_first))",456,-11.36,-1.393,0,0.0,0.0,305,-17.69,-31.69,-183.69,0.0,0.3333,-13.33,DROP,wf; dsr; null; lag; exploratory (crypto 1H never KEEP); holdout
+cr_1H R1 W3 his exit order,"((R1, 3), (author_author_order))",456,-14.61,-2.04,0,0.0,0.0,305,-21.59,-35.59,-187.59,0.0,0.2189,-13.23,DROP,wf; dsr; null; lag; baseline; exploratory (crypto 1H never KEEP); holdout
+cr_1H R2 W3 T3,"((R2, 3, 3), (author_r1_both))",57,-40.71,-2.308,0,0.0,0.0,36,-16.57,-30.57,-182.57,0.0,0.9254,-39.67,DROP,wf; dsr; null; lag; baseline; exploratory (crypto 1H never KEEP); holdout
+cr_1H R3 B10 D10 ER0.3,"((R3, 10, 10, 0.3), (author_r1_both))",26,-49.64,-1.059,0,0.0,0.0,21,-14.84,-28.84,-180.84,0.0,0.5572,-29.6,DROP,train_trades; wf; dsr; null; lag; baseline; exploratory (crypto 1H never KEEP); holdout
+cr_1H R4 square invalidation,"((R4), (author_r1_both))",186,-19.18,-1.805,0,0.0,0.0,130,-17.75,-31.75,-183.75,0.0,0.6169,-15.9,DROP,wf; dsr; null; lag; baseline; exploratory (crypto 1H never KEEP); holdout
+cr_1H R5 X0.5% top third,"((R5, 0.005, 0.6666666666666666), (author_r1_both))",252,-15.25,-1.087,0,0.0,0.0,167,1.38,-12.62,-164.62,0.0,0.1045,-16.42,DROP,wf; dsr; null; lag; baseline; exploratory (crypto 1H never KEEP); holdout
+cr_1H R-family pick,"((R5, 0.01, 0.6666666666666666), (author_r1b_first))",218,0.68,0.056,0,0.0,0.0,149,-3.06,-17.06,-169.06,0.0,0.0149,-17.21,DROP,wf; dsr; lag; exploratory (crypto 1H never KEEP); holdout
+eq_1H_short pick,"((pair, white_bear, up_circle, 1), ((level, 2.0)))",81,92.22,1.541,43,-5.34,-0.122,11,14.76,10.37,,0.1481,0.0945,-16.01,DROP,wf; dsr; null; lag; baseline; holdout
+cr_1D R1w W3 (weekly filter),"((R1w, 3), (author_r1_both))",10,127.98,0.073,3,-201.11,-0.163,1,-1260.92,-1274.92,-1426.92,0.0,0.5572,73.53,DROP,train_trades; wf; dsr; null; baseline; holdout
+eq_1H R3 B10 D10 ER0.3,"((R3, 10, 10, 0.3), (author_r1_both))",49,-49.74,-0.793,31,-21.35,-0.312,7,-31.77,-35.77,,0.0,0.99,-16.62,DROP,wf; dsr; null; lag; baseline; holdout
+eq_1D_short pick,"((pair, ds_break, pos_cross, 0), ((bracket, 1.0, 1.0, 60)))",169,35.5,0.344,101,-42.78,-0.388,16,16.73,12.56,,0.0049,0.99,-12.97,DROP,wf; dsr; null; lag; baseline; plateau; holdout
+cr_1D R3 B10 D10 ER0.3,"((R3, 10, 10, 0.3), (author_r1_both))",8,-618.97,-0.408,5,-445.83,-0.424,2,-592.89,-606.89,-758.89,0.0,0.8706,-371.12,DROP,train_trades; wf; dsr; null; lag; baseline; holdout
+eq_1H R4 square invalidation,"((R4), (author_r1_both))",401,-11.58,-0.582,262,-7.66,-0.47,32,0.43,-3.57,,0.0,1.0,-6.46,DROP,wf; dsr; null; lag; baseline; holdout
