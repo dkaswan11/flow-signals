@@ -1,6 +1,6 @@
 # PROGRESS - Startup.io ROUND 2
 
-NEXT: stock exports still absent (09:25 Sat): run ETF/crypto parts of H4, H5, H9 (scripts/startupio_r2_etf_crypto.py), then docs/STARTUPIO_ROUND2.md + draft PR with stocks PENDING. When stocksREADY.txt appears: `startupio_r2_stocks.py structure` -> commit frozen dates addendum -> `discovery` -> pre-holdout decision -> `holdout`.
+NEXT: BLOCKED on datastartupiostocksREADY.txt. When it exists: run the three commands in docs/STARTUPIO_ROUND2.md ("Pending"), then finish steps 6-12.
 
 ## State (2026-12-05 ~00:15 ET)
 - Worktree C:\Users\kaswa\dev\trading\flow-signals-startupio-r2, branch research/startupio-round2 off
@@ -27,3 +27,4 @@ NEXT: stock exports still absent (09:25 Sat): run ETF/crypto parts of H4, H5, H9
 - 01:35 step 4 H8 proxy fidelity (results_r2\H8_fidelity.json): Flow Value corr 0.92-0.95 PASS on all 10 files; diamond event F1 0.33-0.51 FAIL (bar 0.80); Mountain level agreement 0.37-0.55 FAIL (bar 0.80); Dynamic Support median error 0.15-0.7% (passes on 1H/SPY 1D, fails crypto 1D). Proxy NOT usable as a feed; stopped per preregistration.
 - 02:05 stock runners built + tested offline (src/flow_signals/startupio/{r2,r2score,r2book,r2meta,r2entry}.py; tests/test_startupio_r2.py 6 tests; full suite 230). Next: scripts/startupio_r2_stocks.py (structure check -> frozen dates addendum -> H1a-d, H2, H10, H3, H4, H5, H6, H9) once stocks\READY.txt exists.
 - 09:25 scripts/startupio_r2_stocks.py committed; smoke-tested end-to-end on synthetic exports (STARTUPIO_DATA=<temp>, ~5 min). Real stock exports have NOT arrived (no data\startupio\stocks\).
+- 09:45 ETF\/crypto parts done (results_r2\H4_H5_H9_etf_crypto.json); docs/STARTUPIO_ROUND2.md interim written. SMA200 hold baseline (inline calc): ETF WF Sharpe 0.66, crypto WF 1.14 (max DD -58%), crypto burned holdout -0.115.
