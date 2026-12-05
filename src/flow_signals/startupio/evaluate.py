@@ -50,7 +50,10 @@ def wf_key(scope_syms: tuple[str, ...], tf: str) -> str:
 
 
 def wf_range(syms: tuple[str, ...], tf: str) -> tuple[str, str]:
-    blocks = P.WALK_FORWARD[wf_key(syms, tf)]
+    key = wf_key(syms, tf)
+    blocks = P.WALK_FORWARD.get(key)
+    if not blocks:
+        return "0000-00-00", str(P.SPLITS[key]["discovery_end"])
     return blocks[0][0], blocks[-1][1]
 
 

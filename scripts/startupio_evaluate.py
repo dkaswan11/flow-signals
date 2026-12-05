@@ -22,6 +22,7 @@ from flow_signals.validation import pbo_cscv
 RESULTS = search.CACHE.parent
 EVAL = RESULTS / "evaluation.json"
 HOLD = RESULTS / "holdout.json"
+PARTIAL = RESULTS / "eval_partial.json"
 
 
 def is_stats(sm: select.ScopeMatrix, spec: tuple, k: int, ann: float) -> dict[str, Any]:
@@ -199,8 +200,18 @@ def author_wf(
 def main() -> int:
     n_tr = n_trials()
     report: dict[str, Any] = {"n_trials_cumulative": n_tr, "scopes": {}, "author": {}, "rows": []}
-    finalists: list[dict[str, Any]] = []
+    if PARTIAL.exists():
+        report = json.loads(PARTIAL.read_text(encoding="utf-8"))
+    report.setdefault("finalists", [])
+    finalists: list[dict[str, Any]] = report["finalists"]
+    done = {r["name"] for r in report["rows"]}
+
+    def save() -> None:
+        PARTIAL.write_text(json.dumps(report, indent=1, default=str), encoding="utf-8")
+
     for scope, (tf, syms, side) in P.SCOPES.items():
+        if scope in report["scopes"]:
+            continue
         sa = grid.stage_a_matrix(scope)
         sb = grid.stage_b_matrix(scope, sa)
         ann = grid.ann_of(syms)
@@ -239,6 +250,7 @@ def main() -> int:
                     "spec": spec,
                 }
             )
+        save()
     for name, (tf, syms) in grid.AUTHOR_SCOPES.items():
         sm = grid.author_matrix(name)
         rb = grid.author_matrix(name, central=True)
@@ -249,6 +261,8 @@ def main() -> int:
         named = author_rows(name) + ([("R-family pick", tuple(full))] if full is not None else [])
         for label, spec in named:
             row = ev.Row(f"{name} {label}", name, syms, tf, 1, spec)
+            if row.name in done:
+                continue
             real = select.sharpe(select.series(sm, spec).to_numpy(), ann)
             wf = (
                 ev.fixed_oos(sm, spec, syms, tf)
@@ -271,7 +285,7 @@ def main() -> int:
             print(
                 row.name, r["is"]["net_bp_per_trade"], r["wf"].get("net_bp_per_trade"), flush=True
             )
-    report["finalists"] = finalists
+            save()
     EVAL.write_text(json.dumps(report, indent=1, default=str), encoding="utf-8")
     return 0
 
