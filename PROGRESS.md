@@ -23,3 +23,4 @@ NEXT: step 8 - Stage B + author chunks running (scripts/startupio_run.py stage_b
 - 22:05 step 5 PRE-REGISTRATION committed 669e171 (docs/STARTUPIO_PREREGISTER.md + src/flow_signals/preregister_startupio.py): 52,206 trials this round, cumulative 52,786. No returns computed before this commit.
 - 22:25 step 6 engine + atoms committed (src/flow_signals/startupio/{atoms,engine}.py; 10 engine tests). ~20 ms per config.
 - 22:40 step 7 Stage A done (21 s, cache A_*.npz). Stage B + author launched (cache B_*, R_*, RB_*). Re-run the same command to resume; finished chunks are skipped.
+- 22:55 evaluate.py + grid.py + scripts/startupio_evaluate.py committed (holdout guarded: refuses a second run).
