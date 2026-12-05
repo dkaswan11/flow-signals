@@ -200,6 +200,15 @@ def mtf_rows(
     return rows
 
 
+def sma_trend_weights(bars_: dict[str, atoms.Bars]) -> pd.DataFrame:
+    trend = {
+        s: (b.c > pd.Series(b.c).rolling(200).mean().to_numpy()).astype(float)
+        for s, b in bars_.items()
+    }
+    w = r2book.panel(bars_, trend)
+    return w.fillna(0.0).div(w.notna().sum(axis=1).clip(lower=1), axis=0)
+
+
 def h4_rows(label: str, syms: tuple[str, ...], key: str, ann: float) -> list[dict[str, Any]]:
     bars_ = {s: bars(s, "1D") for s in syms}
     rets = pd.DataFrame({s: r2book.open_to_open(b) for s, b in bars_.items()}).sort_index()
@@ -212,14 +221,16 @@ def h4_rows(label: str, syms: tuple[str, ...], key: str, ann: float) -> list[dic
         ("F1 hold while S", "F1"),
         ("F2 size by Mountain", "F2"),
         ("F3 hold while Bravo live", "F3"),
+        ("SMA200 trend hold (baseline)", "SMA"),
     ):
-        x = (
-            ew
-            if w is None
-            else r2book.book(
+        if w is None:
+            x = ew
+        elif w == "SMA":
+            x = r2book.book(sma_trend_weights(bars_), rets, costs)
+        else:
+            x = r2book.book(
                 r2book.filter_weights(bars_, w, lambda b: r2.state(b, "S")), rets, costs
             )
-        )
         x = x[x.index >= start]
         row: dict[str, Any] = {"name": f"H4 {label} {name}"}
         for lab, (lo, hi) in periods(key).items():
