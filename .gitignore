@@ -15,3 +15,7 @@ data/processed/*_1m.parquet
 !data/processed/crypto_1m.parquet
 data/processed/intraday_context.parquet
 logs/
+
+ledgers/startupio_fwd/
+reports/startupio_fwd/
+logs/
