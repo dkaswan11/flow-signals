@@ -440,6 +440,8 @@ def test_combined_report_text_and_daily_row(tmp_path: Path) -> None:
         feats=feats,
     )
     reg = scan.Regime(15.0, 16.0, 0.29, 17.0, 8.0, 2.0e9)
+    hot = scan.Regime(18.5, 17.3, 0.65, 20.3, 27.7, 2.0e9)
+    assert "VPS OFF (VIX pct, VRP), TPC full size" in breport.regime_line(hot, date(2026, 12, 4))
     text = breport.build(
         now,
         None,

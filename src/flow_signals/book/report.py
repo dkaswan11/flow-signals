@@ -21,7 +21,7 @@ from flow_signals.tpc1.scan import Regime
 from flow_signals.vps1 import ledger as vledger
 from flow_signals.vps1 import runner as vrunner
 from flow_signals.vps1.broker import PaperBroker
-from flow_signals.vps1.gates import Market, opex_day
+from flow_signals.vps1.gates import V11, Market, opex_day
 from flow_signals.vps1.rules import NY
 
 PILOT_DAYS = 60
@@ -36,6 +36,7 @@ def regime_line(reg: Regime | None, day: Any) -> str:
     if reg is None:
         return "Regime: market data unavailable -> VPS OFF, TPC half size (fail closed)"
     vps_on, mult = brisk.regime_switch(reg.iv_stress, reg.gex_neg)
+    off = vps_regime_fails(reg)
     pct = None if reg.vix_pct is None else reg.vix_pct * 100
     gex = "NA" if reg.gex is None else ("+" if reg.gex > 0 else "-")
     opex = opex_day(day.year, day.month)
@@ -43,8 +44,22 @@ def regime_line(reg: Regime | None, day: Any) -> str:
     return (
         f"Regime: VIX {_f(reg.vix, '.1f')} (pct {_f(pct, '.0f')}) | VIX/VIX3M "
         f"{_f(reg.vix_ratio, '.2f')} | VRP {_f(reg.vrp, '+.1f')} | GEX {gex} | OPEX wk {wk} -> "
-        f"VPS {'ON' if vps_on else 'OFF'}, TPC {'full' if mult == 1.0 else 'half'} size"
+        f"VPS {'ON' if vps_on and not off else 'OFF'}"
+        + (f" ({', '.join(off)})" if off else "")
+        + f", TPC {'full' if mult == 1.0 else 'half'} size"
     )
+
+
+def vps_regime_fails(reg: Regime) -> list[str]:
+    """VPS-1 v1.1 regime gates that fail on this regime (missing values fail closed)."""
+
+    checks = (
+        ("VIX pct", reg.vix_pct, lambda x: x <= V11["vix_pct_max"]),
+        ("VRP", reg.vrp, lambda x: x >= V11["vrp_min"]),
+        ("VIX/VIX3M", reg.vix_ratio, lambda x: x < V11["vix_ratio_max"]),
+        ("GEX", reg.gex, lambda x: x >= V11["gex_min"]),
+    )
+    return [name for name, x, ok in checks if x is None or not ok(x)]
 
 
 def tpc_line(day: str, root: Path, prices: dict[str, float]) -> str:
