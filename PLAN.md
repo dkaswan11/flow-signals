@@ -76,7 +76,7 @@ still containing "{{" or a plot( call = unresolved placeholder -> reject the rec
       e) rejects -> alert_ingest\rejects.csv (message id, reason). Status JSON + one-line summary
          printed: messages, records, ok bars, partial, missing (list ticker/day), conflicts, rejects,
          newest merged bar per ticker. Exit 0 normally, 3 if any missing/partial/reject (LOUD).
-- [ ] 4 Repaint check (scripts/startupio_alert_repaint.py): compare alert-time values in bars.csv
+- [x] 4 Repaint check (scripts/startupio_alert_repaint.py): compare alert-time values in bars.csv
       with a LATER human export of the same bars (fwd_drop or stocks), only on carried columns.
       Report per column: bars compared, differ, late-appearing flags (0->1), disappeared, max abs
       numeric diff. Reuse load.read_positional. Exit 1 if a flag changed.
