@@ -242,3 +242,85 @@ def render(
     parts = [f"SUFWD1|ind={indicator}|tf={tf}|t={ticker}|x={exchange}|bt={bar_time}|fired={fired}"]
     parts += [f"{keys[col]}={row.get(col) or 'NaN'}" for col in FIELDS[indicator].values()]
     return "|".join(parts) + "|end"
+
+
+def dedupe(records: list[AlertRecord]) -> tuple[list[AlertRecord], list[dict[str, str]]]:
+    """One record per (ticker, timeframe, indicator, bar_time): the earliest fired wins; a later
+    record with different values is a conflict (logged), identical values are a plain duplicate."""
+
+    best: dict[tuple[str, str, str, str], AlertRecord] = {}
+    for r in sorted(records, key=lambda r: (r.fired, r.message_id)):
+        best.setdefault(r.key, r)
+    conflicts = []
+    seen: set[tuple[str, ...]] = set()
+    for r in sorted(records, key=lambda r: (r.key, r.fired, r.message_id)):
+        keep = best[r.key]
+        if r is keep or r.values == keep.values:
+            continue
+        sig = (*r.key, r.message_id)
+        if sig in seen:
+            continue
+        seen.add(sig)
+        diff = sorted(c for c in r.values if r.values[c] != keep.values.get(c))
+        conflicts.append(
+            {
+                "ticker": r.ticker,
+                "timeframe": r.timeframe,
+                "indicator": r.indicator,
+                "bar_time": r.bar_time,
+                "kept_message": keep.message_id,
+                "kept_fired": keep.fired,
+                "dropped_message": r.message_id,
+                "dropped_fired": r.fired,
+                "columns": ";".join(diff),
+            }
+        )
+    return sorted(best.values(), key=lambda r: r.key), conflicts
+
+
+def alert_row(day: str, parts: dict[str, AlertRecord], columns: tuple[str, ...]) -> list[str]:
+    """One 28-column daily row from the BRAVO/ECHO(/MOUNTAIN) records of a bar."""
+
+    vals: dict[str, str] = {"time": day}
+    for rec in parts.values():
+        vals.update(rec.values)
+    return [vals.get(c, "") for c in columns]
+
+
+def daily_bars(
+    kept: list[AlertRecord], tickers: tuple[str, ...], base_last: dict[str, str], through: str
+) -> list[dict[str, object]]:
+    """Status per (ticker, bar day): ok (BRAVO and ECHO), partial (one of them) or missing (an
+    expected session after the base export's last bar, up to `through`, with neither)."""
+
+    by: dict[tuple[str, str], dict[str, AlertRecord]] = {}
+    for r in kept:
+        if r.timeframe == DAILY and r.ticker in tickers:
+            by.setdefault((r.ticker, r.bar_day), {})[r.indicator] = r
+    for t in tickers:
+        if t not in base_last:
+            continue
+        for d in sessions(date.fromisoformat(base_last[t]), date.fromisoformat(through)):
+            by.setdefault((t, d.isoformat()), {})
+    out = []
+    for (t, d), parts in sorted(by.items()):
+        has = {"BRAVO", "ECHO"} & parts.keys()
+        status = "ok" if len(has) == 2 else ("partial" if has else "missing")
+        out.append({"ticker": t, "bar_day": d, "status": status, "parts": parts})
+    return out
+
+
+def contiguous_tail(
+    bars: list[dict[str, object]], ticker: str, after: str, through: str
+) -> list[dict]:
+    """The ok bars on consecutive expected sessions right after `after`; stops at the first
+    session that is partial or missing, so the merged file never has a gap."""
+
+    ok = {b["bar_day"]: b for b in bars if b["ticker"] == ticker and b["status"] == "ok"}
+    tail = []
+    for d in sessions(date.fromisoformat(after), date.fromisoformat(through)):
+        b = ok.get(d.isoformat())
+        if b is None:
+            break
+        tail.append(b)
+    return tail
