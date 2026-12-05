@@ -80,7 +80,7 @@ still containing "{{" or a plot( call = unresolved placeholder -> reject the rec
       with a LATER human export of the same bars (fwd_drop or stocks), only on carried columns.
       Report per column: bars compared, differ, late-appearing flags (0->1), disappeared, max abs
       numeric diff. Reuse load.read_positional. Exit 1 if a flag changed.
-- [ ] 5 Tests (pytest, behaviour not internals): parse every fixture variant; idempotency (run
+- [x] 5 Tests (pytest, behaviour not internals): parse every fixture variant; idempotency (run
       twice, outputs byte-identical; same message in 2 files counted once); explicit missing row;
       contiguity stop; ROUND-TRIP: truncate a real export at day N-3, feed alerts rendered from its
       last 3 real rows, merged file equals the real export on carried columns, AND
