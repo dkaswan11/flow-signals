@@ -21,11 +21,11 @@ import sys
 from datetime import UTC, datetime
 from pathlib import Path
 
+from flow_signals.book import state
 from flow_signals.data.alpaca import load_keys
 from flow_signals.vps1 import context, ledger, runner
 from flow_signals.vps1.broker import PaperBroker
 
-VIX_CHART = "https://query1.finance.yahoo.com/v8/finance/chart/%5EVIX?range=2y&interval=1d"
 APPROVAL = "PAPER_ORDERS_APPROVED"
 
 
@@ -40,6 +40,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     ap.add_argument("--ignore-events", action="store_true", help="dry-run diagnostic only")
     ap.add_argument("--root", default=str(ledger.ROOT))
+    ap.add_argument("--tpc-root", help="TPC-1 ledger folder: apply the combined book caps")
     args = ap.parse_args(argv)
     root = Path(args.root)
     dry = not args.paper_orders
@@ -59,8 +60,14 @@ def main(argv: list[str] | None = None) -> int:
     broker = PaperBroker(keys, dry_run=dry)
     now = datetime.now(UTC)
     if args.command == "enter":
+        check = state.vps_check(Path(args.tpc_root), root) if args.tpc_root else None
         row = runner.entry(
-            now, broker, root, any_day=args.any_day, ignore_events=args.ignore_events
+            now,
+            broker,
+            root,
+            any_day=args.any_day,
+            ignore_events=args.ignore_events,
+            risk_check=check,
         )
         print(json.dumps(row, indent=1, default=str), flush=True)
     elif args.command == "manage":
