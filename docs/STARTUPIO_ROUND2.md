@@ -210,3 +210,12 @@ Polarity check median 0.99. Shortest 60m histories: NTSK, CRWV, SNDK.
 `docs/STARTUPIO_FWD.md`: H2 R5 on the primary 24, CSV-drop feed (`data\startupio\fwd_drop\`), hidden
 task "flow-signals STARTUPIO forward ledger (paper)" weekdays 18:45 from the pinned checkout
 `flow-signals-sufwd-ops`, no orders, no wake. It only moves when fresh daily exports are dropped in.
+
+## Extension (all 39) for H5 and H6 (reported only; the primary 24 decide)
+
+- H6 meta-label on all 39: logit takes 45% of 2,354 proposals at +304 bp vs take-all +227 and random-take p90
+  +285; the tree +294. Both clear the random bar here (on the primary 24 only the logit did, marginally).
+  Walk-forward only: H6 had no holdout run, so it stays DROP; a meta-labeler is a round-3 candidate.
+- H5 magnitude on all 39 matches the primary 24: Mountain level changes precede larger moves (+0.12 ATR at 5
+  bars, +0.26 at 20, CI > 0) but slightly LOWER forward volatility; squares precede slightly higher volatility
+  (+0.04, CI > 0). Too small to pay for options.
