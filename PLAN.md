@@ -86,18 +86,18 @@ still containing "{{" or a plot( call = unresolved placeholder -> reject the rec
       last 3 real rows, merged file equals the real export on carried columns, AND
       startupio_fwd.trades_for gives identical trades on merged vs real for that ticker; plot titles
       in the templates equal the real export header names; repaint script flags a planted change.
-- [ ] 6 Hidden launcher scripts\run_startupio_alert_ingest_hidden.vbs + .ps1 (same pattern as
+- [x] 6 Hidden launcher scripts\run_startupio_alert_ingest_hidden.vbs + .ps1 (same pattern as
       run_startupio_fwd*, waits, logs to logs\startupio_alert_ingest.log, status json). Do NOT
       register any scheduled task.
-- [ ] 7 Docs: docs/STARTUPIO_ALERTS.md (data flow, templates verbatim, TradingView settings, file
+- [x] 7 Docs: docs/STARTUPIO_ALERTS.md (data flow, templates verbatim, TradingView settings, file
       outputs, plan budget: Plus = 100 technical alerts, 2-month expiry, no watchlist alerts;
       24 tickers x BRAVO+ECHO = 48 daily alerts, +24 D7b 60m BRAVO event alerts = 72). Update
       docs/STARTUPIO_FWD.md feed (c) line to "implemented". Run ruff/format + full pytest.
-- [ ] 8 Real-data dry run: copy fixtures into a TEMP inbox (not the real one), run the ingest with
+- [x] 8 Real-data dry run: copy fixtures into a TEMP inbox (not the real one), run the ingest with
       --inbox/--out/--drop pointing at temp folders, then run scripts/startupio_fwd.py --feed <temp
       drop> --root <temp ledger> and save both outputs to PROGRESS.md. Never write the real fwd_drop
       in this step.
-- [ ] 9 Commit small chunks ("type(scope): subject"), push the branch, open a DRAFT PR against
+- [x] 9 Commit small chunks ("type(scope): subject"), push the branch, open a DRAFT PR against
       research/startupio-round2. Title "feat(startupio): ingest TradingView alert emails for the R5
       forward ledger". Body <= 40 lines with sections Why / What changed / Scope / Tradeoffs /
       Blast Radius / Verification (real test counts and the dry-run output). Record the PR number
