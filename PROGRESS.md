@@ -11,3 +11,12 @@ NEXT: step 5 - write + commit docs/STARTUPIO_PREREGISTER.md and src/flow_signals
 ## Log
 - 21:25 STEP 0 done; PLAN/PROGRESS written.
 - 21:40 steps 2-3: sources read; loader by position + 4 tests (src/flow_signals/startupio/load.py).
+- 21:50 step 4 structure checks (scripts/startupio_structure.py -> data\startupio\results\structure.json; no returns):
+  polarity matches the author map on all 10 files (FV rising at 98-99.6% of neg_cross, <=1.4% of pos_cross);
+  Up Square at 0.77-0.91 of the 20-bar range, Down Square 0.17-0.25. Continuation diamonds are NOT stamped
+  on the pivot bar (centered-window pivot share 0-0.8% vs 6-7% base; the swing extreme sits 2-5 bars BEFORE
+  the signal in ~70%): printed on a confirming bar, so next-open entry is honest w.r.t. pivots (repaint is
+  still unverified). Triangles are past-only highs/lows. Dynamic Support changes only on cont_up bars,
+  median 0.7% (SPY 1D) below that bar's low. Flow Level is NOT a binning of Flow Value (level 0 spans FV
+  -20..+24; the rules note was wrong). Overlap SPY 1D: bravo_live~fv_pos 0.68, bravo~echo 0.54,
+  mountain>=3~echo 0.08 (Mountain is the most independent layer).
