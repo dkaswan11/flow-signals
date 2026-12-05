@@ -1,6 +1,6 @@
 # PROGRESS - Startup.io confluence study
 
-NEXT: steps 9-11 - run `PYTHONPATH=src ..low-signals.venvScriptspython.exe scripts/startupio_evaluate.py` (writes datastartupioesultsevaluation.json; resumable only by rerun, ~30-60 min). Then step 12 holdout (`... startupio_evaluate.py holdout`, ONE SHOT).
+NEXT: evaluation running (scripts/startupio_evaluate.py, checkpoint datastartupioesultseval_partial.json; rerun resumes). Then step 12: `startupio_evaluate.py holdout` ONCE, then report (scripts/startupio_report.py) + docs/STARTUPIO_CONFLUENCE.md.
 
 ## State (2026-12-04 21:25 ET)
 - Worktree C:\Users\kaswa\dev\trading\flow-signals-startupio, branch research/startupio-confluence off d0af26b.
@@ -26,3 +26,4 @@ NEXT: steps 9-11 - run `PYTHONPATH=src ..low-signals.venvScriptspython.exe scri
 - 22:55 evaluate.py + grid.py + scripts/startupio_evaluate.py committed (holdout guarded: refuses a second run).
 - 23:00 step 13 repaint check script + tests (3) committed early while Stage B runs.
 - 23:35 step 8 done: Stage B 95,508 configs (union of fold top-20: 63/55/33/50/43 entries), author 8,920 -> evaluated this round 109,474; cumulative N for DSR 110,054 (> frozen 52,786). Smoke test eq_1D_long: full pick filter(oversold, mtn_gt0) bracket 1.5ATR/2R IS +162 bp/trade (78 trades, Sharpe 0.66) but WF OOS Sharpe 0.03, -9.5 bp/trade.
+- 00:05 first evaluation pass crashed at cr_1H (no WF blocks) after the 5 scopes + 26 author rows; fixed (2180482) and rerun with per-row checkpoints. Partial results seen: best-of-N null p eq_1D_long 0.12, eq_1D_short 0.99, cr_1D_long 0.005, eq_1H_long 0.16, eq_1H_short 0.09. cr_1D_long pick = pair(white_bull, dr_break, w3) + 1 ATR/5R. Author rows: ETF R-rules near zero/negative IS; crypto R1/R2/R4/R5 strongly positive IS and WF (crypto drift: check baseline bar).
