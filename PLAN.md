@@ -12,7 +12,7 @@ Draft PR only, commits as David without trailer, no comments restating code, no 
 - [x] 3 Loader by position (28 cols, X Bar 2 Down) + offline tests
 - [x] 4 Signal-structure checks that use no returns: polarity sanity, square position, pivot-structure
       (retroactive stamping), cross-layer overlap; write findings
-- [ ] 5 docs/STARTUPIO_PREREGISTER.md: "Why these hypotheses", atoms, combos, R1-R5, exits,
+- [x] 5 docs/STARTUPIO_PREREGISTER.md: "Why these hypotheses", atoms, combos, R1-R5, exits,
       management, stages, WF + holdout dates, costs, DSR/null/PBO, lag test, bars, frozen trial count.
       COMMIT before any return is computed
 - [ ] 6 Backtest engine (next-open, stop-first, gaps, partials, adds, costs, borrow) + tests

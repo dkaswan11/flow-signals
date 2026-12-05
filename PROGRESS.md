@@ -1,6 +1,6 @@
 # PROGRESS - Startup.io confluence study
 
-NEXT: step 5 - write + commit docs/STARTUPIO_PREREGISTER.md and src/flow_signals/preregister_startupio.py (grid + trial count) BEFORE any return.
+NEXT: step 6 - backtest engine (src/flow_signals/startupio/engine.py + atoms.py) with offline tests. Preregistration frozen at 669e171.
 
 ## State (2026-12-04 21:25 ET)
 - Worktree C:\Users\kaswa\dev\trading\flow-signals-startupio, branch research/startupio-confluence off d0af26b.
@@ -20,3 +20,4 @@ NEXT: step 5 - write + commit docs/STARTUPIO_PREREGISTER.md and src/flow_signals
   median 0.7% (SPY 1D) below that bar's low. Flow Level is NOT a binning of Flow Value (level 0 spans FV
   -20..+24; the rules note was wrong). Overlap SPY 1D: bravo_live~fv_pos 0.68, bravo~echo 0.54,
   mountain>=3~echo 0.08 (Mountain is the most independent layer).
+- 22:05 step 5 PRE-REGISTRATION committed 669e171 (docs/STARTUPIO_PREREGISTER.md + src/flow_signals/preregister_startupio.py): 52,206 trials this round, cumulative 52,786. No returns computed before this commit.
