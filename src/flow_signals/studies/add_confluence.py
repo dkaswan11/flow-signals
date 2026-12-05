@@ -42,9 +42,18 @@ def add_long_rows(bars: pd.DataFrame) -> pd.DataFrame:
         m1[k].to_numpy(dtype=float) for k in ("open", "high", "low", "close", "volume")
     )
     out = add.compute(
-        ts_ms, o, h, lo, c, v, add.tv_delta(o, c, v), TICK["SPY"], ADD,
-        day=day, session=np.ones(len(c), dtype=bool),
-    )  # fmt: skip
+        ts_ms,
+        o,
+        h,
+        lo,
+        c,
+        v,
+        add.tv_delta(o, c, v),
+        TICK["SPY"],
+        ADD,
+        day=day,
+        session=np.ones(len(c), dtype=bool),
+    )
     minutes = int(CONFLUENCE["bar_minutes"])
     frame = pd.DataFrame(
         {
