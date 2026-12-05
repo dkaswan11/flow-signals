@@ -1,6 +1,6 @@
 # PROGRESS - Startup.io confluence study
 
-NEXT: step 2 - read the source notes and repo conventions (PLAN.md).
+NEXT: step 4 - signal-structure checks (no returns): polarity, square position, pivot stamping, overlap.
 
 ## State (2026-12-04 21:25 ET)
 - Worktree C:\Users\kaswa\dev\trading\flow-signals-startupio, branch research/startupio-confluence off d0af26b.
@@ -10,3 +10,4 @@ NEXT: step 2 - read the source notes and repo conventions (PLAN.md).
 
 ## Log
 - 21:25 STEP 0 done; PLAN/PROGRESS written.
+- 21:40 steps 2-3: sources read; loader by position + 4 tests (src/flow_signals/startupio/load.py).
