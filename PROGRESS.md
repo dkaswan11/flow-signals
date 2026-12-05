@@ -1,6 +1,6 @@
 # PROGRESS - Startup.io ROUND 2
 
-NEXT: step 2 - stock-aware loader, HTF as-of join + no-lookahead tests, theme_gate hook.
+NEXT: step 3 - write and COMMIT docs/STARTUPIO_ROUND2_PREREGISTER.md (+ src/flow_signals/preregister_startupio_r2.py) before scoring anything.
 
 ## State (2026-12-05 ~00:15 ET)
 - Worktree C:\Users\kaswa\dev\trading\flow-signals-startupio-r2, branch research/startupio-round2 off
@@ -18,3 +18,4 @@ NEXT: step 2 - stock-aware loader, HTF as-of join + no-lookahead tests, theme_ga
 
 ## Log
 - 00:15 round 2 started; CI fix for #24/#25 (scipy) done first (e162cad / f60f59c).
+- 00:35 step 2: mtf.py (close times, as_of with extra_lag), theme.py (theme_gate, pass-through), load.py stock lookup (READY.txt required); 11 tests pass.
