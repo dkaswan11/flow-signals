@@ -1,8 +1,8 @@
 """Round 2 on the 24 stock exports. Reads data/startupio/stocks/ only after READY.txt exists.
 
-    python scripts/startupio_r2_stocks.py structure   (results_r2: structure + frozen dates)
-    python scripts/startupio_r2_stocks.py discovery   (results_r2: no holdout bars)
-    python scripts/startupio_r2_stocks.py holdout     (ONE SHOT; needs PRE_HOLDOUT_DECISION.txt)
+python scripts/startupio_r2_stocks.py structure   (results_r2: structure + frozen dates)
+python scripts/startupio_r2_stocks.py discovery   (results_r2: no holdout bars)
+python scripts/startupio_r2_stocks.py holdout     (ONE SHOT; needs PRE_HOLDOUT_DECISION.txt)
 """
 
 from __future__ import annotations

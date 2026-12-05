@@ -17,7 +17,7 @@ import numpy as np
 import pandas as pd
 
 from flow_signals import preregister_startupio as P1
-from flow_signals.startupio import atoms, load, r2
+from flow_signals.startupio import atoms, load, r2, r2book, r2entry
 from flow_signals.startupio import r2score as S
 
 OUT = load.DATA_DIR / "results_r2"
@@ -200,6 +200,113 @@ def mtf_rows(
     return rows
 
 
+def h4_rows(label: str, syms: tuple[str, ...], key: str, ann: float) -> list[dict[str, Any]]:
+    bars_ = {s: bars(s, "1D") for s in syms}
+    rets = pd.DataFrame({s: r2book.open_to_open(b) for s, b in bars_.items()}).sort_index()
+    costs = {s: r2.costs(b, 1) for s, b in bars_.items()}
+    start = max(b.day[start_index(b, key)] for b in bars_.values())
+    ew = r2book.book(r2book.equal_weight(bars_), rets, costs)
+    out = []
+    for name, w in (
+        ("EW buy-and-hold (baseline)", None),
+        ("F1 hold while S", "F1"),
+        ("F2 size by Mountain", "F2"),
+        ("F3 hold while Bravo live", "F3"),
+    ):
+        x = (
+            ew
+            if w is None
+            else r2book.book(
+                r2book.filter_weights(bars_, w, lambda b: r2.state(b, "S")), rets, costs
+            )
+        )
+        x = x[x.index >= start]
+        row: dict[str, Any] = {"name": f"H4 {label} {name}"}
+        for lab, (lo, hi) in periods(key).items():
+            row[lab] = S.stats(x, [], lo, hi, ann)
+            row[f"{lab}_excess_vs_ew_bp"] = round(
+                (S.window(x, lo, hi).mean() - S.window(ew, lo, hi).mean()) * 1e4, 3
+            )
+        out.append(row)
+        print(row["name"], {k: row[k]["sharpe"] for k in periods(key)}, flush=True)
+    return out
+
+
+def h5_rows() -> list[dict[str, Any]]:
+    out = []
+    universe = [bars(s, "1D") for s in (*P1.EQUITIES, *P1.CRYPTO)]
+    for group in r2book.EVENT_GROUPS:
+        for h in (5, 20):
+            df = pd.concat(
+                [
+                    r2book.magnitude(b, r2book.event_mask(b, group), h).iloc[P1.WARMUP_BARS :]
+                    for b in universe
+                ]
+            )
+            row = {
+                "name": f"H5 ETF+crypto {group} h={h}",
+                "move_atr": r2book.clustered_diff(df, "move_atr"),
+                "rv_ratio": r2book.clustered_diff(df, "rv_ratio"),
+            }
+            out.append(row)
+            print(
+                row["name"],
+                row["move_atr"]["event_minus_other"],
+                row["move_atr"]["ci95"],
+                flush=True,
+            )
+    return out
+
+
+def h9_rows() -> list[dict[str, Any]]:
+    daily = {s: bars(s, "1D") for s in P1.EQUITIES}
+    hourly = {s: bars(s, "1H") for s in P1.EQUITIES}
+    out = []
+    for trig in r2entry.TRIGGERS:
+        for w in (1,) if trig == "open" else (1, 3):
+            fills = []
+            for s, b in daily.items():
+                sig = atoms.author_signal(b, ("R1", 3)).copy()
+                sig[
+                    : max(
+                        P1.WARMUP_BARS, int(np.searchsorted(b.day, hourly[s].day[P1.WARMUP_BARS]))
+                    )
+                ] = False
+                fills += r2entry.simulate(b, hourly[s], sig, trig, w, r2.costs(b, 1))
+            got = [f for f in fills if f.filled]
+            row = {
+                "name": f"H9 ETF {trig} window {w}d",
+                "signals": len(fills),
+                "fill_rate": round(len(got) / len(fills), 3) if fills else None,
+                "net_bp_per_trade": round(float(np.mean([f.pnl for f in got])) * 1e4, 2)
+                if got
+                else None,
+                "R_per_trade": round(float(np.mean([f.r for f in got])), 3) if got else None,
+                "stop_dist_pct": round(
+                    float(np.mean([(f.entry - f.stop) / f.entry for f in got])) * 100, 3
+                )
+                if got
+                else None,
+                "_fills": [(f.signal_day, f.filled, f.pnl) for f in fills],
+            }
+            out.append(row)
+    base = {d: pnl for d, ok, pnl in out[0]["_fills"]}
+    for row in out:
+        if row is not out[0]:
+            row["missed_winners_vs_open"] = sum(
+                1 for d, ok, _ in row["_fills"] if not ok and base.get(d, 0) > 0
+            )
+        row.pop("_fills")
+        print(
+            row["name"],
+            row["fill_rate"],
+            row["net_bp_per_trade"],
+            row.get("missed_winners_vs_open"),
+            flush=True,
+        )
+    return out
+
+
 def main() -> int:
     OUT.mkdir(parents=True, exist_ok=True)
     if not (OUT / "H7.json").exists():
@@ -209,6 +316,16 @@ def main() -> int:
         rows += mtf_rows("crypto 60m+1D (exploratory)", P1.CRYPTO, "cr_1H", 365.0, (1,))
         rows += mtf_rows("ETF 1D+weekly-from-daily", P1.EQUITIES, "eq_1D", 252.0, (1,), weekly=True)
         (OUT / "H1e.json").write_text(json.dumps(rows, indent=1, default=str), encoding="utf-8")
+    if not (OUT / "H4_H5_H9_etf_crypto.json").exists():
+        res = {
+            "H4": h4_rows("ETF", P1.EQUITIES, "eq_1D", 252.0)
+            + h4_rows("crypto", P1.CRYPTO, "cr_1D", 365.0),
+            "H5": h5_rows(),
+            "H9": h9_rows(),
+        }
+        (OUT / "H4_H5_H9_etf_crypto.json").write_text(
+            json.dumps(res, indent=1, default=str), encoding="utf-8"
+        )
     return 0
 
 
