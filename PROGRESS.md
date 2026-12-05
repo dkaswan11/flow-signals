@@ -1,6 +1,6 @@
 # PROGRESS - Startup.io confluence study
 
-NEXT: step 4 - signal-structure checks (no returns): polarity, square position, pivot stamping, overlap.
+NEXT: step 5 - write + commit docs/STARTUPIO_PREREGISTER.md and src/flow_signals/preregister_startupio.py (grid + trial count) BEFORE any return.
 
 ## State (2026-12-04 21:25 ET)
 - Worktree C:\Users\kaswa\dev\trading\flow-signals-startupio, branch research/startupio-confluence off d0af26b.

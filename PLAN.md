@@ -10,7 +10,7 @@ Draft PR only, commits as David without trailer, no comments restating code, no 
 - [x] 2 Read sources once in full (rules note 057231b, deep reference, official docs, chart-reading,
       signal-capture, feasibility, indicator-rules); repo conventions (exit sweep, DSR/PBO, costs)
 - [x] 3 Loader by position (28 cols, X Bar 2 Down) + offline tests
-- [ ] 4 Signal-structure checks that use no returns: polarity sanity, square position, pivot-structure
+- [x] 4 Signal-structure checks that use no returns: polarity sanity, square position, pivot-structure
       (retroactive stamping), cross-layer overlap; write findings
 - [ ] 5 docs/STARTUPIO_PREREGISTER.md: "Why these hypotheses", atoms, combos, R1-R5, exits,
       management, stages, WF + holdout dates, costs, DSR/null/PBO, lag test, bars, frozen trial count.
