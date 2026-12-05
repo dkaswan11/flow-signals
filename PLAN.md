@@ -15,7 +15,7 @@ No order endpoints, no approval files, hidden launchers only, no comments restat
       D6, H2 stocks D5, H3 ranking, H4 filter/sizing, H5 magnitude, H6 meta-label, H7 crypto, H9 D7
       entry timing, theme gate D3), frozen configs N2, date RULES for stock WF/holdout, bars.
       COMMIT before scoring anything
-- [ ] 4 H8 proxy fidelity on existing files (enabler, not a trading hypothesis)
+- [x] 4 H8 proxy fidelity on existing files (enabler, not a trading hypothesis)
 - [x] 5 H7 crypto daily (in-sample-informed) + H1 2-TF on ETF/crypto (in-sample-informed)
 - [ ] 6 Stocks: when READY.txt exists - structure check (lengths, stamps, 4H/1W conventions,
       polarity, pivots); freeze exact WF/holdout dates from the rule (addendum commit, no outcomes)

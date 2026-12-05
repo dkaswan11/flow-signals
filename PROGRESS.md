@@ -1,6 +1,6 @@
 # PROGRESS - Startup.io ROUND 2
 
-NEXT: step 4 H8 proxy fidelity (optional enabler), then step 6 when datastartupiostocksREADY.txt exists (still absent at 01:20).
+NEXT: step 6 when datastartupiostocksREADY.txt exists; meanwhile build the stock hypothesis runners (H1a-d, H2, H10, H3, H4, H5, H6, H9) offline-testable.
 
 ## State (2026-12-05 ~00:15 ET)
 - Worktree C:\Users\kaswa\dev\trading\flow-signals-startupio-r2, branch research/startupio-round2 off
@@ -24,3 +24,4 @@ NEXT: step 4 H8 proxy fidelity (optional enabler), then step 6 when datastartupi
   H7 crypto daily: all 5 rules earn less per day than BTC/ETH buy-and-hold over WF (best 11.6 vs 17.0 bp/day) and none beats the random p90 per trade; burned holdout negative for 4/5; R5 X0.25% top-half first pink (round-1 pick) WF +204 bp/trade (CI>0), burned holdout +70 (51 trades), lag1 +195, retail -96 -> only forward-test candidate (fails baselines).
   H1e alignment HURTS: ETF long 60m trigger + 1D gate +2.6 bp/trade vs trigger alone +13.2 (WF); ETF short -9.2 vs -13.4; crypto 60m+1D -66 vs -10.7 (exploratory); ETF 1D + weekly-from-daily -49 vs -3.5.
   E2 implementation note (decided before scoring): if the Dynamic level is on the wrong side, E2 keeps the trade without a stop.
+- 01:35 step 4 H8 proxy fidelity (results_r2\H8_fidelity.json): Flow Value corr 0.92-0.95 PASS on all 10 files; diamond event F1 0.33-0.51 FAIL (bar 0.80); Mountain level agreement 0.37-0.55 FAIL (bar 0.80); Dynamic Support median error 0.15-0.7% (passes on 1H/SPY 1D, fails crypto 1D). Proxy NOT usable as a feed; stopped per preregistration.
