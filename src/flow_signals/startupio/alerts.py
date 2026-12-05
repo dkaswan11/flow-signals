@@ -225,3 +225,20 @@ def last_closed_session(now: datetime) -> date:
     while d.weekday() >= 5 or d in NYSE_HOLIDAYS:
         d -= timedelta(days=1)
     return d
+
+
+def render(
+    indicator: str,
+    row: dict[str, str],
+    ticker: str,
+    exchange: str,
+    bar_time: str,
+    fired: str,
+    tf: str = DAILY,
+) -> str:
+    """The text a template produces for one export row (blank values render as NaN)."""
+
+    keys = {v: k for k, v in FIELDS[indicator].items()}
+    parts = [f"SUFWD1|ind={indicator}|tf={tf}|t={ticker}|x={exchange}|bt={bar_time}|fired={fired}"]
+    parts += [f"{keys[col]}={row.get(col) or 'NaN'}" for col in FIELDS[indicator].values()]
+    return "|".join(parts) + "|end"
