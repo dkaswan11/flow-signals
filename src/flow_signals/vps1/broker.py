@@ -39,6 +39,19 @@ class DryRunViolation(RuntimeError):
     pass
 
 
+class ExtendedHoursRefused(PermissionError):
+    pass
+
+
+def assert_regular_hours(body: dict[str, Any] | None) -> None:
+    """Orders trade the regular session only: any truthy extended_hours is refused."""
+
+    if body and body.get("extended_hours"):
+        raise ExtendedHoursRefused(
+            "refusing an order with extended_hours set (regular session only)"
+        )
+
+
 def assert_paper_url(url: str) -> str:
     """Allow only https to the paper trading host or the market-data host. Fail closed."""
 
@@ -82,6 +95,8 @@ class PaperBroker:
         path = urllib.parse.urlparse(url).path
         if path.startswith(ORDER_PATH) and self.dry_run:
             raise DryRunViolation(f"dry run: refusing {method} {path}")
+        if path.startswith(ORDER_PATH):
+            assert_regular_hours(body)
         self.calls.append((method, url.split("?", 1)[0]))
         headers = {**self._keys.headers(), "Accept": "application/json"}
         data = None
