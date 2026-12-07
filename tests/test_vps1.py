@@ -630,3 +630,24 @@ def test_exit_reason_with_no_mark_only_judges_time() -> None:
     assert rules.exit_reason(0.40, None, datetime(2026, 11, 25, 15, 30, tzinfo=NY), fri) == (
         "time_exit_1530_day_before_expiry"
     )
+
+
+class _Bars:
+    def __init__(self, stamps: list[str]) -> None:
+        self.rows = [{"t": t, "o": 600.0, "h": 601.0, "l": 599.0, "c": 600.5} for t in stamps]
+
+    def daily_bars(self, *a: Any) -> dict[str, Any]:
+        return {"SPY": self.rows}
+
+
+def test_spy_daily_accepts_a_normal_week() -> None:
+    week = [f"2026-12-{d:02d}T05:00:00Z" for d in (7, 8, 9, 10, 11)]
+    frame = vctx.spy_daily(_Bars(week), datetime(2026, 12, 14, 10, 0, tzinfo=NY))  # type: ignore[arg-type]
+    assert frame["date"].tolist() == [f"2026-12-{d:02d}" for d in (7, 8, 9, 10, 11)]
+
+
+@pytest.mark.parametrize("bad", ["2026-12-07T02:00:00Z", "2026-12-25T05:00:00Z"])
+def test_spy_daily_fails_closed_on_a_weekend_or_holiday_bar(bad: str) -> None:
+    stamps = ["2026-12-04T05:00:00Z", bad]
+    with pytest.raises(ValueError, match="non-trading days"):
+        vctx.spy_daily(_Bars(stamps), datetime(2026, 12, 28, 10, 0, tzinfo=NY))  # type: ignore[arg-type]
