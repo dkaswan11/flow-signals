@@ -616,3 +616,23 @@ def test_evening_fill_counts_its_new_york_day_for_the_time_stop(tmp_path: Path) 
     assert fake.orders["o1"]["status"] == "canceled"
     sells = [o["payload"] for o in fake.orders.values() if o.get("payload")]
     assert [s["client_order_id"] for s in sells] == [f"{tid}-T"] and out == [{"loud": tid}]
+
+
+def _bar(t: str, px: float = 100.0) -> dict[str, Any]:
+    return {"t": t, "o": px, "h": px + 1, "l": px - 1, "c": px, "v": 1000}
+
+
+def test_daily_bars_on_a_normal_week_pass() -> None:
+    from flow_signals.tpc1 import data
+
+    rows = [_bar(f"2026-12-{d:02d}T05:00:00Z") for d in (7, 8, 9, 10, 11)]
+    assert data.bars_frame(rows, date(2026, 12, 11))["date"].tolist()[0] == "2026-12-07"
+
+
+@pytest.mark.parametrize("t", ["2026-12-07T02:00:00Z", "2026-12-25T05:00:00Z"])
+def test_daily_bar_on_a_weekend_or_holiday_fails_closed(t: str) -> None:
+    from flow_signals.tpc1 import data
+
+    rows = [_bar("2026-12-04T05:00:00Z"), _bar(t)]
+    with pytest.raises(ValueError, match="non-trading days"):
+        data.bars_frame(rows, date(2026, 12, 31))

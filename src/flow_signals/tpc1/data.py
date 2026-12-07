@@ -9,7 +9,7 @@ from typing import Any
 
 import pandas as pd
 
-from flow_signals.calendar import is_trading_day
+from flow_signals.calendar import is_trading_day, require_trading_days
 from flow_signals.greeks import chain, gex, sqz, vol
 from flow_signals.greeks.bsm import year_fraction
 from flow_signals.greeks.vol import GetText, http_text
@@ -44,6 +44,7 @@ def bars_frame(rows: list[dict[str, Any]], through: date) -> pd.DataFrame:
     if frame.empty:
         return frame
     frame["date"] = pd.to_datetime(frame["t"], utc=True).dt.tz_convert(NY).dt.strftime("%Y-%m-%d")
+    require_trading_days(frame["date"], "tpc1 daily bars")
     frame = frame.rename(
         columns={"o": "open", "h": "high", "l": "low", "c": "close", "v": "volume"}
     )
