@@ -248,3 +248,48 @@ def test_sessions_skip_holidays_and_refuse_outside_the_calendar() -> None:
         alerts.last_closed_session(datetime.fromisoformat("2026-12-07T16:31:00-05:00")).isoformat()
         == "2026-12-07"
     )
+
+
+def _echo(bt: str, tf: str = "1D") -> dict:
+    row = dict(zip(load.COLUMNS, export_row("2026-12-08", 110.0), strict=True))
+    text = alerts.render("ECHO", row, "NVDA", "NASDAQ", bt, "2026-12-08T21:00:05Z", tf)
+    return {"id": f"e-{bt}-{tf}", "date": "2026-12-08T21:01:00Z", "body": text}
+
+
+@pytest.mark.parametrize("bt", ["2026-12-08T14:30:00Z", "2026-07-08T13:30:00Z"])
+def test_daily_alert_at_the_0930_open_is_accepted_in_est_and_edt(bt: str) -> None:
+    m = _echo(bt)
+    recs, rej = alerts.parse(m["body"], m)
+    assert not rej and len(recs) == 1 and recs[0].bar_day == bt[:10]
+
+
+@pytest.mark.parametrize(
+    ("bt", "label"),
+    [
+        ("2026-12-08T02:00:00Z", "21:00"),
+        ("2026-12-08T09:00:00Z", "04:00"),
+        ("2026-12-08T21:00:00Z", "16:00"),
+    ],
+)
+def test_daily_alert_off_the_0930_open_is_rejected_with_a_reason(bt: str, label: str) -> None:
+    m = _echo(bt)
+    recs, rej = alerts.parse(m["body"], m)
+    assert recs == []
+    assert rej[0].reason == f"daily bar time {label} ET is not the 09:30 session open"
+
+
+def test_hourly_alerts_keep_any_bar_time() -> None:
+    m = _echo("2026-12-08T02:00:00Z", tf="60")
+    recs, rej = alerts.parse(m["body"], m)
+    assert not rej and recs[0].timeframe == "60"
+
+
+def test_off_session_daily_alert_makes_the_ingest_loud_and_creates_no_bar(tmp_path: Path) -> None:
+    now = datetime.fromisoformat("2026-12-08T17:00:00-05:00")
+    msgs = [alert("BRAVO", "NVDA", "2026-12-07", 110.0, "b7"), _echo("2026-12-07T02:00:00Z")]
+    assert run(tmp_path, msgs, now) == 3
+    status = json.loads((tmp_path / "out" / "status.json").read_text())
+    assert status["rejects"] == 1
+    rows = list(csv.DictReader((tmp_path / "out" / "bars.csv").open()))
+    nvda = {r["bar_day"]: r["status"] for r in rows if r["ticker"] == "NVDA"}
+    assert nvda["2026-12-07"] == "partial" and "2026-12-06" not in nvda
