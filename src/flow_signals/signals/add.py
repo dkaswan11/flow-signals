@@ -88,9 +88,19 @@ def compute(
     m.run(open_, high, low, close, delta, sess, day, climax, day_cvd(delta, day), bands)
     u1, l1, u2, l2 = bands
     return AddOutput(
-        m.signal, m.band, m.target, m.stop, u1, l1, u2, l2,
-        m.n_primary, m.n_secondary, m.n_sweeps, m.carry_out(),
-    )  # fmt: skip
+        m.signal,
+        m.band,
+        m.target,
+        m.stop,
+        u1,
+        l1,
+        u2,
+        l2,
+        m.n_primary,
+        m.n_secondary,
+        m.n_sweeps,
+        m.carry_out(),
+    )
 
 
 class _Machine:

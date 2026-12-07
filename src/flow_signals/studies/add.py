@@ -56,9 +56,19 @@ def year_trades(
         params = {**ADD, "use_sd1": spec["use_sd1"], "use_sd2": spec["use_sd2"]}
         delta = add.tv_delta(o, c, v) if spec["delta"] == "tv" else add.taker_delta(v, tb)
         res = add.compute(
-            ts, o, h, lo, c, v, delta, tick, params,
-            day=bars.day, session=bars.session, carry=carry.get(name),
-        )  # fmt: skip
+            ts,
+            o,
+            h,
+            lo,
+            c,
+            v,
+            delta,
+            tick,
+            params,
+            day=bars.day,
+            session=bars.session,
+            carry=carry.get(name),
+        )
         carry[name] = res.carry
         books = run_book(bars, res.signal, res.target, res.stop)
         for trades in books.values():

@@ -236,9 +236,16 @@ def _rows_15m(
     ts, o, h, lo, c, v = _arrays(frame)
     agg = eng.aggregate_bars(ts, o, h, lo, c, v, add.tv_delta(o, c, v), 15)
     out = add.compute(
-        agg["ts"], agg["open"], agg["high"], agg["low"], agg["close"], agg["volume"],
-        agg["delta"], tick, ADD,
-    )  # fmt: skip
+        agg["ts"],
+        agg["open"],
+        agg["high"],
+        agg["low"],
+        agg["close"],
+        agg["volume"],
+        agg["delta"],
+        tick,
+        ADD,
+    )
     t15 = np.append(agg["ts"], agg["ts"][-1] + 15 * 60_000)
     px = {k: np.append(agg[k], agg["close"][-1]) for k in ("open", "high", "low", "close")}
     sess = np.append(in_session(agg["ts"]), False)

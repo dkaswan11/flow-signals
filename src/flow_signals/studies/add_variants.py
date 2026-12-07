@@ -114,9 +114,17 @@ def signals_1m(x: dict[str, np.ndarray], tick: float) -> dict[str, np.ndarray]:
         a, b = idx[0], idx[-1] + 1
         s = slice(a, b)
         out = add.compute(
-            ts[s], x["open"][s], x["high"][s], x["low"][s], x["close"][s], x["volume"][s],
-            x["delta"][s], tick, ADD, carry=carry,
-        )  # fmt: skip
+            ts[s],
+            x["open"][s],
+            x["high"][s],
+            x["low"][s],
+            x["close"][s],
+            x["volume"][s],
+            x["delta"][s],
+            tick,
+            ADD,
+            carry=carry,
+        )
         carry = out.carry
         sig[s], band[s], stop[s], target[s] = out.signal, out.band, out.stop, out.target
     return {"signal": sig, "band": band, "stop": stop, "target": target}
@@ -181,9 +189,11 @@ def run_symbol(symbol: str, root: Path = DATA) -> dict[str, dict[str, Trades]]:
     }
     fund = funding(symbol)
     last, med = eng.funding_median_gate(
-        ts_sig + 60_000, fund["calc_time"].to_numpy(), fund["last_funding_rate"].to_numpy(),
+        ts_sig + 60_000,
+        fund["calc_time"].to_numpy(),
+        fund["last_funding_rate"].to_numpy(),
         int(FUNDING["lookback_settlements"]),
-    )  # fmt: skip
+    )
     with np.errstate(invalid="ignore"):
         gates["add_funding"] = (last <= med, last >= med)
     for name, (lok, sok) in gates.items():
@@ -196,13 +206,25 @@ def run_symbol(symbol: str, root: Path = DATA) -> dict[str, dict[str, Trades]]:
             x["ts"], x["open"], x["high"], x["low"], close, x["volume"], x["delta"], minutes
         )
         res = add.compute(
-            agg["ts"], agg["open"], agg["high"], agg["low"], agg["close"], agg["volume"],
-            agg["delta"], tick, ADD,
-        )  # fmt: skip
+            agg["ts"],
+            agg["open"],
+            agg["high"],
+            agg["low"],
+            agg["close"],
+            agg["volume"],
+            agg["delta"],
+            tick,
+            ADD,
+        )
         b = at.Bars(
-            agg["ts"], agg["open"], agg["high"], agg["low"], agg["close"],
-            utc_day(agg["ts"]), in_session(agg["ts"]),
-        )  # fmt: skip
+            agg["ts"],
+            agg["open"],
+            agg["high"],
+            agg["low"],
+            agg["close"],
+            utc_day(agg["ts"]),
+            in_session(agg["ts"]),
+        )
         out[name] = books(b, res.signal, res.target, res.stop)
     return out
 
