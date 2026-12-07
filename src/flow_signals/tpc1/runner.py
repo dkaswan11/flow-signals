@@ -20,6 +20,7 @@ from flow_signals.book import state as bstate
 from flow_signals.calendar import is_trading_day
 from flow_signals.greeks.vol import GetText, http_text
 from flow_signals.tpc1 import data, greektags, ledger
+from flow_signals.tpc1.calendar import ny_date
 from flow_signals.tpc1.outcomes import outcome
 from flow_signals.tpc1.portfolio import BookState, select_trades
 from flow_signals.tpc1.rules import RULES, UNIVERSE, cost_bp
@@ -403,7 +404,7 @@ def manage(
                 continue
             if r["event"] != "open" or not late:
                 continue
-            held = sessions_held(r["entry_ts"][:10], local.date())
+            held = sessions_held(ny_date(r["entry_ts"]), local.date())
             price = broker.latest_price(r["symbol"])
             if held >= RULES["time_stop"]:
                 broker.cancel_order(r["order_id"])

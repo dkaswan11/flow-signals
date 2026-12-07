@@ -477,3 +477,59 @@ def test_combined_report_text_and_daily_row(tmp_path: Path) -> None:
     )
     assert len(bstate.history(tmp_path / "c")) == 1
     assert (tmp_path / "r" / "latest.txt").read_text(encoding="utf-8") == second
+
+
+@pytest.mark.parametrize(
+    ("ts", "day"),
+    [
+        ("2026-12-08T14:30:00Z", "2026-12-08"),
+        ("2026-12-08T15:30:00Z", "2026-12-08"),
+        ("2026-12-09T01:30:00Z", "2026-12-08"),
+        ("2026-12-08T20:30:00-05:00", "2026-12-08"),
+        ("2026-12-08T14:30:00.123456789Z", "2026-12-08"),
+    ],
+)
+def test_fill_dates_are_new_york_dates(ts: str, day: str) -> None:
+    from flow_signals.tpc1.calendar import ny_date
+
+    assert ny_date(ts) == day
+
+
+def test_fill_time_without_a_zone_is_refused() -> None:
+    from flow_signals.tpc1.calendar import ny_date
+
+    with pytest.raises(ValueError, match="time zone"):
+        ny_date("2026-12-08T14:30:00")
+
+
+def test_evening_fill_counts_its_new_york_day_for_the_time_stop(tmp_path: Path) -> None:
+    fake = Fake()
+    fake.orders["o1"] = {"id": "o1", "status": "new"}
+    tid = "TPC1-T-20261208-XLV-1"
+    ledger.log_trade(
+        {
+            "trade_id": tid,
+            "setup_id": "TPC1-S-20261207-XLV",
+            "event": "open",
+            "mode": "paper",
+            "order_id": "o1",
+            "symbol": "XLV",
+            "shares": 9,
+            "entry_ts": "2026-12-09T01:30:00Z",
+            "entry_px": 101.0,
+            "stop": 97.0,
+            "target": 107.0,
+        },
+        tmp_path,
+    )
+    assert runner.sessions_held("2026-12-08", date(2026, 12, 16)) == RULES["time_stop"]
+    assert runner.sessions_held("2026-12-09", date(2026, 12, 16)) == RULES["time_stop"] - 1
+    out = runner.manage(
+        datetime(2026, 12, 16, 15, 56, tzinfo=NY),
+        broker(False, fake),
+        tmp_path,
+        sleep=lambda s: None,
+    )
+    assert fake.orders["o1"]["status"] == "canceled"
+    sells = [o["payload"] for o in fake.orders.values() if o.get("payload")]
+    assert [s["client_order_id"] for s in sells] == [f"{tid}-T"] and out == [{"loud": tid}]
