@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import html
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import UTC, date, datetime, timedelta
 from zoneinfo import ZoneInfo
 
@@ -23,9 +23,12 @@ TEMPLATES = {
         '|ut={{plot("Up Triangle")}}|dt={{plot("Down Triangle")}}|us={{plot("Up Square")}}'
         '|dq={{plot("Down Square")}}|dc={{plot("Down Circle")}}|uc={{plot("Up Circle")}}'
         '|ob={{plot("Overbought Signal")}}|os={{plot("Oversold Signal")}}'
-        '|x1u={{plot("X Bar 1 Up")}}|x1d={{plot("X Bar 1 Down")}}'
-        '|ds={{plot("Dynamic Support")}}|dr={{plot("Dynamic Resistance")}}'
-        '|wbu={{plot("Bullish White Diamond")}}|wbe={{plot("Bearish White Diamond")}}|end'
+        '|x1u={{plot("X Bar 1 Up")}}|x1d=NaN|ds=NaN|dr=NaN|wbu=NaN|wbe=NaN|end'
+    ),
+    "BRAVO2": (
+        "SUFWD1|ind=BRAVO2|tf={{interval}}|t={{ticker}}|x={{exchange}}|bt={{time}}"
+        '|fired={{timenow}}|x1d={{plot("x1d")}}|ds={{plot("ds")}}|dr={{plot("dr")}}'
+        '|wbu={{plot("wbu")}}|wbe={{plot("wbe")}}|end'
     ),
     "ECHO": (
         "SUFWD1|ind=ECHO|tf={{interval}}|t={{ticker}}|x={{exchange}}|bt={{time}}|fired={{timenow}}"
@@ -61,9 +64,18 @@ FIELDS = {
         "wbu": "white_bull",
         "wbe": "white_bear",
     },
+    "BRAVO2": {
+        "x1d": "xbar1_down",
+        "ds": "dyn_support",
+        "dr": "dyn_resistance",
+        "wbu": "white_bull",
+        "wbe": "white_bear",
+    },
     "ECHO": {"fv": "flow_value", "pc": "pos_cross", "nc": "neg_cross"},
     "MOUNTAIN": {"fl": "flow_level"},
 }
+RELAY = "BRAVO2"
+TAIL = frozenset(FIELDS[RELAY].values())
 FLAG_COLUMNS = frozenset(
     {
         "cont_up",
@@ -85,7 +97,7 @@ FLAG_COLUMNS = frozenset(
         "flow_level",
     }
 )
-CARRIED = tuple(c for f in FIELDS.values() for c in f.values())
+CARRIED = tuple(dict.fromkeys(c for f in FIELDS.values() for c in f.values()))
 DAILY = "1D"
 RECORD = re.compile(r"SUFWD1\|(.*?)\|end")
 HEAD = ("ind", "tf", "t", "x", "bt", "fired")
@@ -103,6 +115,7 @@ class AlertRecord:
     bar_day: str
     fired: str
     values: dict[str, str] = field(hash=False, compare=False)
+    missing: frozenset[str] = field(default=frozenset(), hash=False, compare=False)
 
     @property
     def key(self) -> tuple[str, str, str, str]:
@@ -116,11 +129,14 @@ class Reject:
     record: str
 
 
-def plot_titles() -> dict[str, str]:
-    """Template key -> export header title, read from the templates themselves."""
+def plot_titles(indicators: tuple[str, ...] | None = None) -> dict[str, str]:
+    """Template key -> plot title, read from the templates themselves. By default only the
+    indicators whose titles are export header names (the relay's titles are its own plot names)."""
 
     out = {}
-    for tpl in TEMPLATES.values():
+    for ind, tpl in TEMPLATES.items():
+        if (indicators is None and ind == RELAY) or (indicators and ind not in indicators):
+            continue
         for key, title in re.findall(r'\|(\w+)=\{\{plot\("([^"]+)"\)\}\}', tpl):
             out[key] = title
     return out
@@ -166,16 +182,20 @@ def _record(raw: str, mid: str, received: str) -> AlertRecord:
             raise ValueError(f"malformed field {part!r}")
         k, v = part.split("=", 1)
         kv[k] = v
-    missing = [k for k in HEAD if not kv.get(k)]
-    if missing:
-        raise KeyError(f"missing {','.join(missing)}")
+    absent = [k for k in HEAD if not kv.get(k)]
+    if absent:
+        raise KeyError(f"missing {','.join(absent)}")
     ind = kv["ind"].upper()
     if ind not in FIELDS:
         raise ValueError(f"unknown indicator {ind}")
-    values = {}
+    values, missing = {}, set()
     for k, col in FIELDS[ind].items():
         if k not in kv:
             raise KeyError(f"missing {k}")
+        if col in TAIL and ind in ("BRAVO", RELAY) and kv[k].lower() in ("nan", ""):
+            values[col] = ""
+            missing.add(col)
+            continue
         try:
             values[col] = _value(col, kv[k])
         except ValueError:
@@ -193,6 +213,7 @@ def _record(raw: str, mid: str, received: str) -> AlertRecord:
         bar.astimezone(NY).date().isoformat(),
         fired.astimezone(UTC).isoformat().replace("+00:00", "Z"),
         values,
+        frozenset(missing),
     )
 
 
@@ -278,20 +299,68 @@ def dedupe(records: list[AlertRecord]) -> tuple[list[AlertRecord], list[dict[str
     return sorted(best.values(), key=lambda r: r.key), conflicts
 
 
+def _differs(a: str, b: str) -> bool:
+    try:
+        return float(a) != float(b)
+    except ValueError:
+        return a != b
+
+
+def merge_relay(kept: list[AlertRecord]) -> tuple[list[AlertRecord], list[dict[str, str]]]:
+    """Fill each BRAVO record's missing tail columns from the BRAVO2 relay record of the same bar.
+    A value BRAVO already has is never overwritten; if the relay disagrees, BRAVO is kept and a
+    conflict row is logged. Relay records stay in the list (their message ids are reported)."""
+
+    relay = {(r.ticker, r.timeframe, r.bar_time): r for r in kept if r.indicator == RELAY}
+    out, conflicts = [], []
+    for r in kept:
+        b2 = relay.get((r.ticker, r.timeframe, r.bar_time)) if r.indicator == "BRAVO" else None
+        if b2 is None:
+            out.append(r)
+            continue
+        values, missing, diff = dict(r.values), set(r.missing), []
+        for col in sorted(TAIL - b2.missing):
+            if col in missing:
+                values[col] = b2.values[col]
+                missing.discard(col)
+            elif _differs(values[col], b2.values[col]):
+                diff.append(col)
+        if diff:
+            conflicts.append(
+                {
+                    "ticker": r.ticker,
+                    "timeframe": r.timeframe,
+                    "indicator": RELAY,
+                    "bar_time": r.bar_time,
+                    "kept_message": r.message_id,
+                    "kept_fired": r.fired,
+                    "dropped_message": b2.message_id,
+                    "dropped_fired": b2.fired,
+                    "columns": ";".join(diff),
+                }
+            )
+        out.append(replace(r, values=values, missing=frozenset(missing)))
+    return out, conflicts
+
+
 def alert_row(day: str, parts: dict[str, AlertRecord], columns: tuple[str, ...]) -> list[str]:
-    """One 28-column daily row from the BRAVO/ECHO(/MOUNTAIN) records of a bar."""
+    """One 28-column daily row from the BRAVO/ECHO(/MOUNTAIN) records of a bar (the relay's values
+    are already merged into BRAVO)."""
 
     vals: dict[str, str] = {"time": day}
-    for rec in parts.values():
-        vals.update(rec.values)
+    for ind, rec in parts.items():
+        if ind != RELAY:
+            vals.update(rec.values)
     return [vals.get(c, "") for c in columns]
 
 
 def daily_bars(
     kept: list[AlertRecord], tickers: tuple[str, ...], base_last: dict[str, str], through: str
 ) -> list[dict[str, object]]:
-    """Status per (ticker, bar day): ok (BRAVO and ECHO), partial (one of them) or missing (an
-    expected session after the base export's last bar, up to `through`, with neither)."""
+    """Status per (ticker, bar day): ok (BRAVO and ECHO, and BRAVO's five relay-tail columns all
+    present after the merge), partial (anything less, e.g. Dynamic Resistance still missing or the
+    relay alone) or missing (an expected session after the base export's last bar, up to
+    `through`, with no alert at all)."""
 
     by: dict[tuple[str, str], dict[str, AlertRecord]] = {}
     for r in kept:
@@ -304,8 +373,9 @@ def daily_bars(
             by.setdefault((t, d.isoformat()), {})
     out = []
     for (t, d), parts in sorted(by.items()):
-        has = {"BRAVO", "ECHO"} & parts.keys()
-        status = "ok" if len(has) == 2 else ("partial" if has else "missing")
+        bravo = parts.get("BRAVO")
+        complete = bravo is not None and "ECHO" in parts and not bravo.missing
+        status = "ok" if complete else ("partial" if parts else "missing")
         out.append({"ticker": t, "bar_day": d, "status": status, "parts": parts})
     return out
 

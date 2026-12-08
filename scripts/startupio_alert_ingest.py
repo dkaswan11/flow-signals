@@ -32,6 +32,7 @@ BAR_COLS = (
     "bar_day",
     "status",
     "bravo_message",
+    "bravo2_message",
     "echo_message",
     "mountain_message",
     *alerts.CARRIED,
@@ -134,12 +135,14 @@ def bar_row(b: dict[str, Any]) -> dict[str, Any]:
     row = {k: b[k] for k in ("ticker", "bar_day", "status")}
     for ind, col in (
         ("BRAVO", "bravo_message"),
+        (alerts.RELAY, "bravo2_message"),
         ("ECHO", "echo_message"),
         ("MOUNTAIN", "mountain_message"),
     ):
         row[col] = parts[ind].message_id if ind in parts else ""
-    for rec in parts.values():
-        row.update(rec.values)
+    for ind, rec in parts.items():
+        if ind != alerts.RELAY:
+            row.update(rec.values)
     return row
 
 
@@ -159,6 +162,8 @@ def run(
     ]
     records = [r for r in records if r not in daily_other]
     kept, conflicts = alerts.dedupe(records)
+    kept, relay_conflicts = alerts.merge_relay(kept)
+    conflicts += relay_conflicts
     through = alerts.last_closed_session(now).isoformat()
     bases = {t: b for t in tickers if (b := base_export(t, drop, stocks)) is not None}
     base_last = {t: b[1] for t, b in bases.items()}
