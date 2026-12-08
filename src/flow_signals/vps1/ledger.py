@@ -222,6 +222,18 @@ def next_trade_id(day: date, root: Path = ROOT) -> str:
     return f"{stem}{n + 1}"
 
 
+def opened_on(day: date, root: Path = ROOT) -> str | None:
+    """The first spread opened on `day` (trade ids VPS1-YYYYMMDD-n), even if it has closed since."""
+
+    stem = f"VPS1-{day:%Y%m%d}-"
+    ids = [
+        r["trade_id"]
+        for r in trades(root)
+        if r["event"] == "open" and r["trade_id"].startswith(stem)
+    ]
+    return ids[0] if ids else None
+
+
 def log_decision(row: dict[str, Any], root: Path = ROOT) -> None:
     append_rows(root / "decisions_v11.csv", DECISION_V11_COLS, [row])
 

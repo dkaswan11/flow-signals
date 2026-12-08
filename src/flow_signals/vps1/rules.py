@@ -23,7 +23,7 @@ from datetime import date, datetime, time, timedelta
 from typing import Any
 from zoneinfo import ZoneInfo
 
-from flow_signals.calendar import is_trading_day
+from flow_signals.calendar import is_half_day, is_trading_day
 
 NY = ZoneInfo("America/New_York")
 RULES: dict[str, Any] = {
@@ -239,6 +239,17 @@ def exit_reason(credit: float, close_cost: float | None, now: datetime, expiry: 
     return None
 
 
+ENTRY_OPEN = time(9, 35)
+ENTRY_LAST = time(15, 30)
+ENTRY_LAST_HALF_DAY = time(12, 30)
+
+
+def entry_window(day: date) -> tuple[time, time]:
+    """New spreads only from 09:35 to before 15:30 ET (12:30 on a 13:00 early close)."""
+
+    return ENTRY_OPEN, ENTRY_LAST_HALF_DAY if is_half_day(day.isoformat()) else ENTRY_LAST
+
+
 def entry_blockers(
     now: datetime, open_spreads: int, pilot_pnl: float, stop_file: bool, any_day: bool = False
 ) -> str | None:
@@ -255,6 +266,12 @@ def entry_blockers(
         return f"not an entry day ({local:%A}); entries are Mondays 10:00 ET"
     if not is_trading_day(local.date().isoformat()):
         return "market closed today"
+    start, end = entry_window(local.date())
+    if not start <= local.time() < end:
+        return (
+            f"outside the entry window ({start:%H:%M}-{end:%H:%M} ET): {local:%H:%M} ET; "
+            "skipped, nothing sent"
+        )
     return None
 
 

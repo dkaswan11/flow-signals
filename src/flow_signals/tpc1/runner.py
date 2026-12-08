@@ -10,6 +10,7 @@ from __future__ import annotations
 import time
 from collections.abc import Callable
 from datetime import date, datetime
+from datetime import time as time_of_day
 from pathlib import Path
 from typing import Any
 
@@ -34,6 +35,7 @@ FetchChain = Callable[[str, float, bool], greektags.ChainData | None]
 FILL_READS = 5
 FILL_WAIT_S = 3.0
 LATE_MANAGE = (15, 50)
+OPG_WINDOW = (time_of_day(4, 0), time_of_day(9, 28))
 
 
 def _stamp(now: datetime) -> str:
@@ -269,6 +271,15 @@ def exit_oco(symbol: str, shares: int, stop: float, target: float, client_id: st
     }
 
 
+def opg_window_open(now: datetime) -> bool:
+    """Market-on-open orders are accepted 04:00 to before 09:28 ET on a trading day. Outside that,
+    Alpaca rejects them or (after 19:00) queues them for the NEXT open, a stale entry."""
+
+    local = now.astimezone(NY)
+    start, end = OPG_WINDOW
+    return is_trading_day(local.date().isoformat()) and start <= local.time() < end
+
+
 def enter(
     now: datetime,
     broker: PaperBroker,
@@ -282,6 +293,17 @@ def enter(
     local = now.astimezone(NY)
     today = local.date()
     stamp, mode = _stamp(now), _mode(broker)
+    if not opg_window_open(now):
+        row = {
+            "ts": stamp,
+            "mode": mode,
+            "command": "enter",
+            "action": "skip",
+            "reason": "outside the opg order window (04:00-09:28 ET on a trading day): "
+            f"{local:%a %Y-%m-%d %H:%M} ET; skipped, nothing sent",
+        }
+        ledger.log_decision(row, root)
+        return [row]
     out: list[dict[str, Any]] = []
     for r in [p for p in ledger.open_positions(root) if p["event"] == "exit_pending"]:
         order = entry_order(r["symbol"], int(float(r["shares"])), f"{r['trade_id']}-S", "sell")
