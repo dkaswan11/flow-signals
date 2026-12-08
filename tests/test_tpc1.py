@@ -477,3 +477,86 @@ def test_combined_report_text_and_daily_row(tmp_path: Path) -> None:
     )
     assert len(bstate.history(tmp_path / "c")) == 1
     assert (tmp_path / "r" / "latest.txt").read_text(encoding="utf-8") == second
+
+
+def _orders(fake: Fake) -> list[dict[str, Any]]:
+    return [p for m, u, p in fake.calls if m == "POST" and u.endswith("/v2/orders")]
+
+
+@pytest.mark.parametrize(
+    ("hh", "mm", "ss", "open_"),
+    [(3, 59, 0, False), (4, 0, 0, True), (9, 25, 0, True), (9, 27, 59, True), (9, 28, 0, False)],
+)
+def test_opg_window_edges(hh: int, mm: int, ss: int, open_: bool) -> None:
+    assert runner.opg_window_open(datetime(2026, 12, 4, hh, mm, ss, tzinfo=NY)) is open_
+
+
+@pytest.mark.parametrize(
+    "now",
+    [
+        datetime(2026, 12, 4, 9, 25, tzinfo=NY),
+        datetime(2026, 7, 8, 9, 25, tzinfo=NY),
+        datetime.fromisoformat("2026-12-04T14:25:00+00:00"),
+        datetime.fromisoformat("2026-07-08T13:25:00+00:00"),
+    ],
+)
+def test_opg_window_is_new_york_time_in_winter_and_summer(now: datetime) -> None:
+    assert runner.opg_window_open(now)
+
+
+@pytest.mark.parametrize(
+    "now",
+    [
+        datetime(2026, 12, 4, 9, 29, tzinfo=NY),
+        datetime(2026, 12, 4, 11, 0, tzinfo=NY),
+        datetime(2026, 12, 4, 15, 0, tzinfo=NY),
+        datetime(2026, 12, 4, 19, 5, tzinfo=NY),
+        datetime(2026, 12, 5, 9, 25, tzinfo=NY),
+        datetime(2026, 12, 25, 9, 25, tzinfo=NY),
+    ],
+)
+def test_late_or_off_day_enter_skips_and_sends_nothing(tmp_path: Path, now: datetime) -> None:
+    _taken_setup(tmp_path)
+    fake = Fake()
+    out = runner.enter(now, broker(False, fake), tmp_path)
+    assert len(out) == 1 and out[0]["action"] == "skip" and "opg order window" in out[0]["reason"]
+    assert fake.calls == [] and not (tmp_path / "trades.csv").exists()
+    assert ledger.read_csv(tmp_path / "decisions.csv")[-1]["action"] == "skip"
+
+
+def test_on_time_enter_sends_one_order_and_a_skipped_run_does_not_block_it(tmp_path: Path) -> None:
+    _taken_setup(tmp_path)
+    fake = Fake()
+    b = broker(False, fake)
+    assert runner.enter(datetime(2026, 12, 4, 19, 5, tzinfo=NY), b, tmp_path)[0]["action"] == "skip"
+    out = runner.enter(datetime(2026, 12, 7, 9, 25, tzinfo=NY), b, tmp_path)
+    assert [o["client_order_id"] for o in _orders(fake)] == ["TPC1-T-20261207-XLV-1"]
+    assert out[0]["action"] == "entry"
+
+
+def test_pending_sma5_exit_waits_for_the_next_window(tmp_path: Path) -> None:
+    fake = Fake()
+    fake.orders["o1"] = {"id": "o1", "status": "new"}
+    tid = "TPC1-T-20261203-XLV-1"
+    ledger.log_trade(
+        {
+            "trade_id": tid,
+            "setup_id": "TPC1-S-20261202-XLV",
+            "event": "exit_pending",
+            "mode": "paper",
+            "order_id": "o1",
+            "symbol": "XLV",
+            "shares": 9,
+            "entry_ts": "2026-12-03T14:30:00Z",
+            "entry_px": 101.0,
+            "stop": 97.0,
+            "target": 107.0,
+        },
+        tmp_path,
+    )
+    b = broker(False, fake)
+    late = runner.enter(datetime(2026, 12, 4, 19, 5, tzinfo=NY), b, tmp_path)
+    assert late[0]["action"] == "skip" and fake.calls == []
+    assert [p["event"] for p in ledger.open_positions(tmp_path)] == ["exit_pending"]
+    runner.enter(datetime(2026, 12, 7, 9, 25, tzinfo=NY), b, tmp_path)
+    assert [o["client_order_id"] for o in _orders(fake)] == [f"{tid}-S"]
