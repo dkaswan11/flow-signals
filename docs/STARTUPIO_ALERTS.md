@@ -25,9 +25,13 @@ broker, no orders, no credentials: this code never touches the network or Gmail.
 Exit codes: 0 complete, 3 something missing, partial or rejected (LOUD), 2 python not found.
 
 ## Alert templates (paste verbatim as the alert message)
-BRAVO, daily (one per ticker), and D7b 60m (optional, same text):
+BRAVO, daily (one per ticker; its last five fields are the literal text `NaN`, see the 20-plot limit below), and D7b 60m (optional, same text):
 
-    SUFWD1|ind=BRAVO|tf={{interval}}|t={{ticker}}|x={{exchange}}|bt={{time}}|fired={{timenow}}|o={{open}}|h={{high}}|l={{low}}|c={{close}}|v={{volume}}|cu={{plot("Continuation Up Signal")}}|cd={{plot("Continuation Down Signal")}}|ut={{plot("Up Triangle")}}|dt={{plot("Down Triangle")}}|us={{plot("Up Square")}}|dq={{plot("Down Square")}}|dc={{plot("Down Circle")}}|uc={{plot("Up Circle")}}|ob={{plot("Overbought Signal")}}|os={{plot("Oversold Signal")}}|x1u={{plot("X Bar 1 Up")}}|x1d={{plot("X Bar 1 Down")}}|ds={{plot("Dynamic Support")}}|dr={{plot("Dynamic Resistance")}}|wbu={{plot("Bullish White Diamond")}}|wbe={{plot("Bearish White Diamond")}}|end
+    SUFWD1|ind=BRAVO|tf={{interval}}|t={{ticker}}|x={{exchange}}|bt={{time}}|fired={{timenow}}|o={{open}}|h={{high}}|l={{low}}|c={{close}}|v={{volume}}|cu={{plot("Continuation Up Signal")}}|cd={{plot("Continuation Down Signal")}}|ut={{plot("Up Triangle")}}|dt={{plot("Down Triangle")}}|us={{plot("Up Square")}}|dq={{plot("Down Square")}}|dc={{plot("Down Circle")}}|uc={{plot("Up Circle")}}|ob={{plot("Overbought Signal")}}|os={{plot("Oversold Signal")}}|x1u={{plot("X Bar 1 Up")}}|x1d=NaN|ds=NaN|dr=NaN|wbu=NaN|wbe=NaN|end
+
+BRAVO2, daily (one per ticker; the relay's alert, see "Relay indicator"):
+
+    SUFWD1|ind=BRAVO2|tf={{interval}}|t={{ticker}}|x={{exchange}}|bt={{time}}|fired={{timenow}}|x1d={{plot("x1d")}}|ds={{plot("ds")}}|dr={{plot("dr")}}|wbu={{plot("wbu")}}|wbe={{plot("wbe")}}|end
 
 ECHO, daily (one per ticker):
 
@@ -38,16 +42,41 @@ columns share one title and are not carried (blank). Flow Level (Mountain) is no
 not use it. Alert values may be rounded to the indicator's display precision; the repaint check
 measures that against later exports.
 
+## The 20-plot limit and the BRAVO2 relay
+TradingView lets an alert message use only an indicator's first 20 plots
+(<https://www.tradingview.com/support/solutions/43000531021-how-to-use-a-variable-value-in-alert/>:
+"The highest plot ID is 19 (you can access only 20 first output series)"). In Startup Bravo, X Bar 1
+Down, Dynamic Support, Dynamic Resistance and the two White Diamonds are plots 20, 22, 23, 24, 25, so
+`{{plot("Dynamic Resistance")}}` arrived unfilled (`{{plot_23}}`) in the first live email (Dec 7) and
+the record was rejected. R5 needs Dynamic Resistance, so those five values come from a relay:
+
+- Relay indicator (private Pine script in David's TradingView, `SUFWD Bravo Relay`): five
+  `input.source` inputs (X Bar 1 Down, Dynamic Support, Dynamic Resistance, Bullish and Bearish White
+  Diamond), each pointed at the matching Startup Bravo plot by hand (Bravo has two plots titled
+  "X Bar 2 Up", so names alone are ambiguous), re-plotted as plots titled `x1d`, `ds`, `dr`, `wbu`,
+  `wbe`, plus `dr_ok` = `dr > 0 ? 1 : 0`. Add it to the chart next to Bravo and Echo. For personal
+  paper use only; it reads Bravo's outputs and copies no logic.
+- Alert: condition `SUFWD Bravo Relay` / `dr_ok` / Greater Than / 0, Once per bar close, name
+  `SUFWD BRAVO2 1D <TICKER>`, message = the BRAVO2 template, Send email.
+- Ingest: BRAVO's `NaN` tail fields mean "missing"; the BRAVO2 record for the same ticker, timeframe
+  and bar fills them. A value BRAVO already has is never overwritten (a differing BRAVO2 value is
+  logged in `conflicts.csv` and BRAVO's is kept). A bar is `ok` only with BRAVO, ECHO and all five
+  tail values; BRAVO2 alone, BRAVO without BRAVO2, or Dynamic Resistance still missing is `partial`
+  (LOUD, exit 3), so a gap cannot silently switch R5 off. A leftover `{{...}}` or `plot(` still
+  rejects the record.
+- Alert budget on Plus (100): 24 tickers x 3 (BRAVO, BRAVO2, ECHO) = 72; 96 with the 24 D7b alerts.
+
 ## TradingView settings (per ticker)
 - Chart: the ticker on 1D with Bravo and Echo added.
 - BRAVO alert: condition Bravo / Dynamic Resistance / Greater Than / value 0; trigger Once per bar
   close; name `SUFWD BRAVO 1D <TICKER>`; message = BRAVO template; notification Send email.
+- BRAVO2 alert: see the relay section above (one per ticker).
 - ECHO alert: condition Echo / Flow Value / Greater Than / value -1000000; trigger Once per bar
   close; name `SUFWD ECHO 1D <TICKER>`; message = ECHO template; Send email.
 - D7b (optional): on the 60m chart, condition Bravo / Continuation Up Signal / Greater Than / 0;
   Once per bar close; name `SUFWD BRAVO 60 <TICKER>`; BRAVO template; Send email.
 - Budget on Plus (ends about 2027-01-04): 100 technical alerts, 2-month expiry, no watchlist
-  alerts. 24 tickers x 2 = 48 daily alerts; with D7b 72.
+  alerts. 24 tickers x 3 = 72 daily alerts; with D7b 96.
 
 ## Repaint check
 `python scripts/startupio_alert_repaint.py` compares the alert-time values in bars.csv with a later
