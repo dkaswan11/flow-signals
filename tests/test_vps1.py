@@ -630,3 +630,68 @@ def test_exit_reason_with_no_mark_only_judges_time() -> None:
     assert rules.exit_reason(0.40, None, datetime(2026, 11, 25, 15, 30, tzinfo=NY), fri) == (
         "time_exit_1530_day_before_expiry"
     )
+
+
+def _at(hh: int, mm: int, ss: int = 0, day: date = date(2026, 11, 16)) -> datetime:
+    return datetime(day.year, day.month, day.day, hh, mm, ss, tzinfo=NY)
+
+
+def _order_calls(fake: FakeAlpaca) -> list[tuple[str, str]]:
+    return [(m, u) for m, u in fake.calls if "/v2/orders" in u]
+
+
+@pytest.mark.parametrize(("hh", "mm", "placed"), [(9, 34, False), (9, 35, True), (15, 30, False)])
+def test_paper_entry_window_edges(tmp_path: Path, hh: int, mm: int, placed: bool) -> None:
+    fake = FakeAlpaca(chain(EXP, GOOD))
+    b = br.PaperBroker(KEYS, dry_run=False, transport=fake)
+    row = runner.entry(_at(hh, mm), b, tmp_path, build_context=ctx(fake), sleep=lambda s: None)
+    if placed:
+        assert row["action"] == "placed"
+    else:
+        assert (
+            row["action"] == "skip" and "outside the entry window (09:35-15:30 ET)" in row["reason"]
+        )
+        assert _order_calls(fake) == [] and ledger.trades(tmp_path) == []
+
+
+@pytest.mark.parametrize(("hh", "mm"), [(16, 30), (19, 0)])
+def test_late_monday_entry_skips_with_no_order_calls(tmp_path: Path, hh: int, mm: int) -> None:
+    fake = FakeAlpaca(chain(EXP, GOOD))
+    b = br.PaperBroker(KEYS, dry_run=False, transport=fake)
+    row = runner.entry(_at(hh, mm), b, tmp_path, build_context=ctx(fake), sleep=lambda s: None)
+    assert row["action"] == "skip" and "outside the entry window" in row["reason"]
+    assert _order_calls(fake) == [] and ledger.decisions(tmp_path)[-1]["action"] == "skip"
+
+
+def test_second_monday_run_after_an_entry_skips(tmp_path: Path) -> None:
+    fake = FakeAlpaca(chain(EXP, GOOD))
+    b = br.PaperBroker(KEYS, dry_run=False, transport=fake)
+    first = runner.entry(_at(10, 0), b, tmp_path, build_context=ctx(fake), sleep=lambda s: None)
+    assert first["action"] == "placed"
+    before = len(_order_calls(fake))
+    again = runner.entry(_at(12, 0), b, tmp_path, build_context=ctx(fake), sleep=lambda s: None)
+    assert again["action"] == "skip"
+    assert "already opened this Monday (VPS1-20261116-1)" in again["reason"]
+    assert len(_order_calls(fake)) == before and len(ledger.trades(tmp_path)) == 1
+
+
+def test_early_close_monday_window_ends_at_1230(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(rules, "is_half_day", lambda s: s == "2026-11-16")
+    fake = FakeAlpaca(chain(EXP, GOOD))
+    b = br.PaperBroker(KEYS, dry_run=False, transport=fake)
+    row = runner.entry(_at(12, 45), b, tmp_path, build_context=ctx(fake), sleep=lambda s: None)
+    assert row["action"] == "skip" and "(09:35-12:30 ET)" in row["reason"]
+    assert _order_calls(fake) == []
+
+
+def test_any_day_diagnostic_does_not_bypass_the_window() -> None:
+    late_tuesday = _at(19, 0, day=date(2026, 11, 17))
+    assert "outside the entry window" in rules.entry_blockers(
+        late_tuesday, 0, 0.0, False, any_day=True
+    )
+    assert (
+        rules.entry_blockers(_at(10, 0, day=date(2026, 11, 17)), 0, 0.0, False, any_day=True)
+        is None
+    )

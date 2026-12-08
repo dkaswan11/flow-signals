@@ -151,6 +151,9 @@ def entry(
     blocker = entry_blockers(now, len(marks), pilot, (root / "STOP").exists(), any_day)
     if blocker:
         reasons.append(blocker)
+    opened = ledger.opened_on(today, root)
+    if opened:
+        reasons.append(f"a spread was already opened this Monday ({opened}); one entry per week")
     ctx = build_context(now, broker)
     m = ctx.market
     spot = m.spot or 0.0
