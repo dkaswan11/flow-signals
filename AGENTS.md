@@ -34,6 +34,6 @@ Do not edit scheduled tasks or the ops checkouts (`flow-signals-vps1-ops`, `flow
 
 Keep diffs small. One concern per PR. Test behavior, not implementation.
 
-Keep a progress note (`PROGRESS.md` on the branch, not committed to `main`) after each verifiable step, so an interrupted run can resume.
+Keep a progress note in `PROGRESS.md` after each verifiable step so an interrupted run can resume. Delete it before marking the PR ready; it never lands on main.
 
 Ask instead of guessing on anything that touches orders or money.
