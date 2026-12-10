@@ -9,6 +9,8 @@ from __future__ import annotations
 import hashlib
 from datetime import date, timedelta
 
+import pandas as pd
+
 from flow_signals.calendar import is_trading_day
 from flow_signals.vps1.events import CPI_DAYS, FOMC_DAYS
 
@@ -70,3 +72,13 @@ def calendar_clear(day: date) -> bool | None:
 def calendar_hash() -> str:
     payload = repr(sorted((k, tuple(map(str, v))) for k, v in EVENTS.items()))
     return hashlib.sha256(payload.encode()).hexdigest()
+
+
+def ny_date(ts: str) -> str:
+    """America/New_York calendar date of a timestamp with a zone (e.g. Alpaca's filled_at
+    "2026-12-09T01:30:00Z" is Dec 8 in New York). A timestamp without a zone is refused."""
+
+    t = pd.Timestamp(ts)
+    if t.tzinfo is None:
+        raise ValueError(f"timestamp without a time zone: {ts!r}")
+    return t.tz_convert("America/New_York").strftime("%Y-%m-%d")

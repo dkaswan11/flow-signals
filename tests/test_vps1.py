@@ -695,3 +695,72 @@ def test_any_day_diagnostic_does_not_bypass_the_window() -> None:
         rules.entry_blockers(_at(10, 0, day=date(2026, 11, 17)), 0, 0.0, False, any_day=True)
         is None
     )
+
+
+class _Bars:
+    def __init__(self, stamps: list[str]) -> None:
+        self.rows = [{"t": t, "o": 600.0, "h": 601.0, "l": 599.0, "c": 600.5} for t in stamps]
+
+    def daily_bars(self, *a: Any) -> dict[str, Any]:
+        return {"SPY": self.rows}
+
+
+def test_spy_daily_accepts_a_normal_week() -> None:
+    week = [f"2026-12-{d:02d}T05:00:00Z" for d in (7, 8, 9, 10, 11)]
+    frame = vctx.spy_daily(_Bars(week), datetime(2026, 12, 14, 10, 0, tzinfo=NY))  # type: ignore[arg-type]
+    assert frame["date"].tolist() == [f"2026-12-{d:02d}" for d in (7, 8, 9, 10, 11)]
+
+
+@pytest.mark.parametrize("bad", ["2026-12-07T02:00:00Z", "2026-12-25T05:00:00Z"])
+def test_spy_daily_fails_closed_on_a_weekend_or_holiday_bar(bad: str) -> None:
+    stamps = ["2026-12-04T05:00:00Z", bad]
+    with pytest.raises(ValueError, match="non-trading days"):
+        vctx.spy_daily(_Bars(stamps), datetime(2026, 12, 28, 10, 0, tzinfo=NY))  # type: ignore[arg-type]
+
+
+class _Record:
+    def __init__(self) -> None:
+        self.sent: list[tuple[str, str, Any]] = []
+
+    def __call__(self, method: str, url: str, headers: dict[str, str], body: bytes | None) -> Any:
+        self.sent.append((method, url, json.loads(body) if body else None))
+        return {"id": "o1", "status": "new"}
+
+
+def _order_payloads() -> list[dict[str, Any]]:
+    from flow_signals.tpc1 import runner as truner
+
+    exp = date(2026, 12, 18)
+    short = Put(occ(exp, 655.0), exp, 655.0, 1.00, 1.05, -0.15)
+    long_ = Put(occ(exp, 653.0), exp, 653.0, 0.70, 0.75, -0.11)
+    spread = rules.Spread(short, long_, 0.30, (0.30, 0.25))
+    sell = truner.entry_order("XLV", 9, "TPC1-T-20261208-XLV-1-T", "sell")
+    sell["time_in_force"] = "day"
+    return [
+        rules.open_order(spread, 0.30),
+        rules.close_order(short.symbol, long_.symbol, 0.15, 1),
+        truner.entry_order("XLV", 9, "TPC1-T-20261208-XLV-1"),
+        truner.exit_oco("XLV", 9, 97.0, 107.0, "TPC1-T-20261208-XLV-1-X"),
+        sell,
+    ]
+
+
+def test_no_order_builder_sets_extended_hours() -> None:
+    for p in _order_payloads():
+        assert not p.get("extended_hours")
+    rec = _Record()
+    b = br.PaperBroker(KEYS, dry_run=False, transport=rec)
+    for p in _order_payloads():
+        b.submit_order(p)
+    b.replace_order("o1", "-0.25")
+    assert len(rec.sent) == 6
+    assert all(not (body or {}).get("extended_hours") for _, _, body in rec.sent)
+
+
+@pytest.mark.parametrize("flag", [True, "true", 1])
+def test_submit_with_extended_hours_raises_and_sends_nothing(flag: Any) -> None:
+    rec = _Record()
+    b = br.PaperBroker(KEYS, dry_run=False, transport=rec)
+    with pytest.raises(br.ExtendedHoursRefused):
+        b.submit_order({**_order_payloads()[2], "extended_hours": flag})
+    assert rec.sent == [] and b.calls == []
