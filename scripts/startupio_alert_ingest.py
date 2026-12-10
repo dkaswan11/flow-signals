@@ -7,7 +7,9 @@ Reads every gmail_*.jsonl in the inbox (written by an outside agent; no network 
 here), dedupes, and rebuilds all outputs from scratch, so the same input gives byte-identical files:
   out/bars.csv, out/conflicts.csv, out/rejects.csv, out/d7b_events.csv, out/status.json
   drop/zz-alerts_<T>, 1D.csv  (newest base export + contiguous ok alert bars; picked by the ledger)
-Exit 0 when every expected session is complete, 3 when anything is missing, partial or rejected.
+Exit 0 when every expected session of a CONFIGURED ticker is complete and nothing was rejected,
+else 3. The other tickers' sessions are still written (bars.csv, status.json "not_configured_*")
+but do not trip exit 3.
 """
 
 from __future__ import annotations
@@ -27,6 +29,9 @@ from flow_signals.startupio import alerts, load
 
 DATA = load.DATA_DIR
 PREFIX = "zz-alerts_"
+# Tickers whose TradingView alerts (BRAVO, BRAVO2, ECHO; docs/STARTUPIO_ALERTS.md) are set up.
+# Add a ticker here when its alerts go live; only these make missing or partial sessions LOUD.
+CONFIGURED = ("NVDA",)
 BAR_COLS = (
     "ticker",
     "bar_day",
@@ -147,8 +152,16 @@ def bar_row(b: dict[str, Any]) -> dict[str, Any]:
 
 
 def run(
-    inbox: Path, out: Path, drop: Path, stocks: Path, now: datetime, tickers: tuple[str, ...]
+    inbox: Path,
+    out: Path,
+    drop: Path,
+    stocks: Path,
+    now: datetime,
+    tickers: tuple[str, ...],
+    configured: tuple[str, ...] | None = None,
 ) -> int:
+    """`configured=None` treats every ticker as configured."""
+
     msgs = read_inbox(inbox)
     records, rejects = [], []
     for m in msgs:
@@ -198,12 +211,24 @@ def run(
     write_if_changed(out / "conflicts.csv", csv_text(CONFLICT_COLS, conflicts))
     write_if_changed(out / "rejects.csv", csv_text(REJECT_COLS, rej))
     write_if_changed(out / "d7b_events.csv", csv_text(D7B_COLS, d7b))
+    watched = set(tickers if configured is None else configured)
+
+    def listed(state: str, is_watched: bool) -> list[str]:
+        return [
+            f"{b['ticker']} {b['bar_day']}"
+            for b in bars
+            if b["status"] == state and (b["ticker"] in watched) == is_watched
+        ]
+
     status = {
         "messages": len(msgs),
         "records": len(records),
+        "configured": sorted(watched & set(tickers)),
         "ok": sum(b["status"] == "ok" for b in bars),
-        "partial": [f"{b['ticker']} {b['bar_day']}" for b in bars if b["status"] == "partial"],
-        "missing": [f"{b['ticker']} {b['bar_day']}" for b in bars if b["status"] == "missing"],
+        "partial": listed("partial", True),
+        "missing": listed("missing", True),
+        "not_configured_partial": listed("partial", False),
+        "not_configured_missing": listed("missing", False),
         "conflicts": len(conflicts),
         "rejects": len(rej),
         "d7b_events": len(d7b),
@@ -216,7 +241,9 @@ def run(
         f"alerts: {status['messages']} messages, {status['records']} records, "
         f"{status['ok']} ok bars, {len(status['partial'])} partial, "
         f"{len(status['missing'])} missing, {status['conflicts']} conflicts, "
-        f"{status['rejects']} rejects, {status['d7b_events']} D7b events; last closed {through}"
+        f"{status['rejects']} rejects, {status['d7b_events']} D7b events; last closed {through}; "
+        f"not configured (not loud): {len(status['not_configured_partial'])} partial, "
+        f"{len(status['not_configured_missing'])} missing"
         + (" | LOUD: " + "; ".join(status["partial"] + status["missing"])[:500] if loud else "")
     )
     return 3 if loud else 0
@@ -233,7 +260,7 @@ def main(argv: list[str] | None = None) -> int:
     now = datetime.fromisoformat(a.now) if a.now else datetime.now(UTC)
     if now.tzinfo is None:
         now = now.replace(tzinfo=alerts.NY)
-    return run(Path(a.inbox), Path(a.out), Path(a.drop), Path(a.stocks), now, R.STOCKS)
+    return run(Path(a.inbox), Path(a.out), Path(a.drop), Path(a.stocks), now, R.STOCKS, CONFIGURED)
 
 
 if __name__ == "__main__":

@@ -23,6 +23,10 @@ broker, no orders, no credentials: this code never touches the network or Gmail.
      ledger's "last file wins" glob pick it; human exports are never overwritten.
 4. The existing ledger task reads fwd_drop unchanged.
 Exit codes: 0 complete, 3 something missing, partial or rejected (LOUD), 2 python not found.
+Only tickers in `CONFIGURED` (scripts/startupio_alert_ingest.py; now NVDA) make a missing or
+partial session LOUD; add a ticker there in the same change that records its alerts going live.
+The other tickers' sessions still get rows in bars.csv and are listed in status.json under
+`not_configured_missing` / `not_configured_partial`, without exit 3. Rejects are always LOUD.
 
 ## Alert templates (paste verbatim as the alert message)
 BRAVO, daily (one per ticker; its last five fields are the literal text `NaN`, see the 20-plot limit below), and D7b 60m (optional, same text):
