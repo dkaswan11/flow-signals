@@ -1,32 +1,18 @@
-# PROGRESS - Startup.io confluence study
+# PROGRESS - Startup.io alert-email ingest (feat/startupio-alert-ingest)
 
-NEXT: study complete (PR #26, verdict DROP). Remaining only on request: repaint check when David exports again (scripts/startupio_repaint_check.py old.csv new.csv).
+NEXT: none. Waiting on David: create the TradingView alerts (docs/STARTUPIO_ALERTS.md) and the merge decision. Engineering Lead finished steps 6-9 at 4:10 PM ET after Claude hit its 5-hour limit at 3:56 PM.
 
-## State (2026-12-04 21:25 ET)
-- Worktree C:\Users\kaswa\dev\trading\flow-signals-startupio, branch research/startupio-confluence off d0af26b.
-- Commits: 2fe21c2 docs/STARTUPIO_CONTEXT.md.
-- No returns computed yet. Preregistration not written.
-- Python: ..\flow-signals\.venv\Scripts\python.exe, PYTHONPATH=src.
+- Dec 5, 3:55 PM ET: worktree created off research/startupio-round2 @ cd4904f by Engineering Lead.
+  No TradingView alert emails exist in David's Gmail yet (only receipts, login notices, promos from
+  noreply@/hello@tradingview.com to kaswan.david@gmail.com), so fixtures are rendered from real
+  export rows through the templates in PLAN.md.
+- step 1 done: src/flow_signals/startupio/alerts.py (AlertRecord, Reject, parse, TEMPLATES, FIELDS, sessions, last_closed_session). Commit bc2c914.
+- step 2 done: tests/fixtures/startupio_alerts/{build_fixtures.py, gmail_20261204T2200.jsonl (17 msgs: NVDA/PLTR/QUBT Dec 2-4 BRAVO+ECHO, PLTR Dec 4 ECHO missing), gmail_20261204T2300.jsonl (wrapped+entities QUBT dup, NVDA conflict close 139.99 later fired, QUBT NaN later dup, unresolved placeholder, NVDA 60m, m001 repeated)}.
+- step 3 done: scripts/startupio_alert_ingest.py (+ dedupe\/daily_bars\/contiguous_tail\/alert_row in alerts.py). Fixture run (--now 2026-12-05T10:00-05:00, temp dirs): 22 messages, 21 records, 8 ok, 1 partial (PLTR 12-04), 2 conflicts, 1 reject, 1 D7b, exit 3.
+- step 4 done: scripts/startupio_alert_repaint.py; on fixtures vs real exports: 0 differences on all carried columns (flow_level not carried without MOUNTAIN), exit 0.
+- step 5 done: tests/test_startupio_alerts.py, 9 tests (2 use real exports, skipped in CI; both ran here). Full suite passes.
 
-## Log
-- 21:25 STEP 0 done; PLAN/PROGRESS written.
-- 21:40 steps 2-3: sources read; loader by position + 4 tests (src/flow_signals/startupio/load.py).
-- 21:50 step 4 structure checks (scripts/startupio_structure.py -> data\startupio\results\structure.json; no returns):
-  polarity matches the author map on all 10 files (FV rising at 98-99.6% of neg_cross, <=1.4% of pos_cross);
-  Up Square at 0.77-0.91 of the 20-bar range, Down Square 0.17-0.25. Continuation diamonds are NOT stamped
-  on the pivot bar (centered-window pivot share 0-0.8% vs 6-7% base; the swing extreme sits 2-5 bars BEFORE
-  the signal in ~70%): printed on a confirming bar, so next-open entry is honest w.r.t. pivots (repaint is
-  still unverified). Triangles are past-only highs/lows. Dynamic Support changes only on cont_up bars,
-  median 0.7% (SPY 1D) below that bar's low. Flow Level is NOT a binning of Flow Value (level 0 spans FV
-  -20..+24; the rules note was wrong). Overlap SPY 1D: bravo_live~fv_pos 0.68, bravo~echo 0.54,
-  mountain>=3~echo 0.08 (Mountain is the most independent layer).
-- 22:05 step 5 PRE-REGISTRATION committed 669e171 (docs/STARTUPIO_PREREGISTER.md + src/flow_signals/preregister_startupio.py): 52,206 trials this round, cumulative 52,786. No returns computed before this commit.
-- 22:25 step 6 engine + atoms committed (src/flow_signals/startupio/{atoms,engine}.py; 10 engine tests). ~20 ms per config.
-- 22:40 step 7 Stage A done (21 s, cache A_*.npz). Stage B + author launched (cache B_*, R_*, RB_*). Re-run the same command to resume; finished chunks are skipped.
-- 22:55 evaluate.py + grid.py + scripts/startupio_evaluate.py committed (holdout guarded: refuses a second run).
-- 23:00 step 13 repaint check script + tests (3) committed early while Stage B runs.
-- 23:35 step 8 done: Stage B 95,508 configs (union of fold top-20: 63/55/33/50/43 entries), author 8,920 -> evaluated this round 109,474; cumulative N for DSR 110,054 (> frozen 52,786). Smoke test eq_1D_long: full pick filter(oversold, mtn_gt0) bracket 1.5ATR/2R IS +162 bp/trade (78 trades, Sharpe 0.66) but WF OOS Sharpe 0.03, -9.5 bp/trade.
-- 00:05 first evaluation pass crashed at cr_1H (no WF blocks) after the 5 scopes + 26 author rows; fixed (2180482) and rerun with per-row checkpoints. Partial results seen: best-of-N null p eq_1D_long 0.12, eq_1D_short 0.99, cr_1D_long 0.005, eq_1H_long 0.16, eq_1H_short 0.09. cr_1D_long pick = pair(white_bull, dr_break, w3) + 1 ATR/5R. Author rows: ETF R-rules near zero/negative IS; crypto R1/R2/R4/R5 strongly positive IS and WF (crypto drift: check baseline bar).
-- 00:40 evaluation.json complete (38 rows: 5 scope picks + 33 named author rows). PRE-HOLDOUT DECISION (written before scoring the holdout): every row fails >= 1 frozen bar; DSR at N=110,054 fails for all (max 0.54, cr_1D_long pick). Closest: cr_1D R-family pick fails only DSR (0.008); cr_1D_long scope pick fails wf CI, DSR, baseline. So the round verdict is DROP for every finalist regardless of the holdout; the holdout is scored once next for reporting.
-- 00:55 holdout scored once (data\startupio\results\holdout.json); docs/STARTUPIO_CONFLUENCE.md + reports/startupio_tables.md + reports/startupio_finalists.csv. Verdict DROP (0/38). Full suite 217 passed, ruff clean.
-- 01:00 draft PR #26 opened; trading logs + vault updated.
+- step 6 done (Engineering Lead): scripts/run_startupio_alert_ingest.ps1 + _hidden.vbs (root = the checkout the .vbs lives in). Launcher test on temp data (STARTUPIO_DATA=%TEMP%\sualerts-launcher): wscript exit 3, log + status json written, 3 zz-alerts files.
+- step 7 done: docs/STARTUPIO_ALERTS.md; docs/STARTUPIO_FWD.md feed (c) now implemented.
+- step 8 done: temp dry run (bases truncated at 2026-12-01, fixtures for Dec 2-4): 22 messages, 21 records, 8 ok, 1 partial (PLTR 12-04), 2 conflicts, 1 reject, 1 D7b, exit 3; rerun with a duplicated inbox file byte-identical. Ledger on the merged feed: 'newest bar in feed 2026-12-04', no events (no R5 signal on Dec 4). With START moved to 2026-11-01 the merged-feed ledger rows equal the real-export rows (PLTR SUFWD-20261124-2 open @154.22; QUBT SUFWD-20261109-5 closed -17.1%), source = zz-alerts files. R5 signal and pink arrays equal on all history for NVDA/QUBT/PLTR. Repaint script on fixture bars vs real exports: 0 differences (plumbing check only).
+- step 9 done: draft PR #29 (base research/startupio-round2), branch feat/startupio-alert-ingest.

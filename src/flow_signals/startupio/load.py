@@ -104,16 +104,51 @@ def read_positional(path: Path) -> pd.DataFrame:
 
 
 def parse_time(raw: pd.Series, timeframe: str) -> pd.Series:
-    if timeframe == "1D":
+    if raw.str.len().max() == 10:
         return pd.to_datetime(raw, format="%Y-%m-%d")
     return pd.to_datetime(raw, utc=True).dt.tz_convert("America/New_York")
 
 
-def load(symbol: str, timeframe: str, data_dir: Path = DATA_DIR) -> Export:
-    frame = read_positional(data_dir / FILES[(symbol, timeframe)])
+STOCKS_DIR = DATA_DIR / "stocks"
+TF_ALIASES = {
+    "1W": ("1W", "W"),
+    "1D": ("1D", "D"),
+    "4H": ("4H", "240"),
+    "1H": ("1H", "60", "60m"),
+}
+
+
+def stocks_ready(folder: Path = STOCKS_DIR) -> bool:
+    return (folder / "READY.txt").exists()
+
+
+def find_stock_file(ticker: str, timeframe: str, folder: Path = STOCKS_DIR) -> Path | None:
+    """The export for ticker/timeframe, matched on '_<TICKER>' then a ', <tf>' or '_<tf>' tag."""
+
+    if not stocks_ready(folder):
+        raise FileNotFoundError(f"{folder / 'READY.txt'} missing: stock exports not ready")
+    for p in sorted(folder.glob("*.csv")):
+        stem = p.stem.upper().replace(", ", "_").replace(" ", "_")
+        parts = stem.split("_")
+        if ticker.upper() in parts and any(a.upper() in parts for a in TF_ALIASES[timeframe]):
+            return p
+    return None
+
+
+def load_path(path: Path, symbol: str, timeframe: str) -> Export:
+    frame = read_positional(path)
     frame["time"] = parse_time(frame["time"], timeframe)
     frame = frame.sort_values("time").reset_index(drop=True)
     if frame["time"].duplicated().any():
         raise ValueError(f"{symbol} {timeframe}: duplicate timestamps")
     frame["session"] = frame["time"].dt.strftime("%Y-%m-%d")
     return Export(symbol, timeframe, frame)
+
+
+def load(symbol: str, timeframe: str, data_dir: Path = DATA_DIR) -> Export:
+    if (symbol, timeframe) in FILES:
+        return load_path(data_dir / FILES[(symbol, timeframe)], symbol, timeframe)
+    path = find_stock_file(symbol, timeframe, data_dir / "stocks")
+    if path is None:
+        raise FileNotFoundError(f"no export for {symbol} {timeframe}")
+    return load_path(path, symbol, timeframe)
