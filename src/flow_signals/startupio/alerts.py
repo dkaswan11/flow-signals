@@ -104,6 +104,7 @@ FLAG_COLUMNS = frozenset(
 )
 CARRIED = tuple(dict.fromkeys(c for f in FIELDS.values() for c in f.values()))
 DAILY = "1D"
+DAILY_OPEN = (9, 30, 0)
 RECORD = re.compile(r"SUFWD1\|(.*?)\|end")
 HEAD = ("ind", "tf", "t", "x", "bt", "fired")
 
@@ -223,6 +224,10 @@ def _record(raw: str, mid: str, received: str) -> AlertRecord:
             raise ValueError(f"not a number: {k}={kv[k]}") from None
     bar = utc_instant(kv["bt"])
     fired = utc_instant(kv["fired"])
+    if timeframe(kv["tf"]) == DAILY:
+        local = bar.astimezone(NY)
+        if (local.hour, local.minute, local.second) != DAILY_OPEN:
+            raise ValueError(f"daily bar time {local:%H:%M} ET is not the 09:30 session open")
     return AlertRecord(
         mid,
         received,
