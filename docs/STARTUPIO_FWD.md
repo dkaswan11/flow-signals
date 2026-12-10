@@ -14,8 +14,9 @@ the round-2 survivor gets a real out-of-sample period from 2026-12-05. No real m
 - Feed (a), implemented: drop fresh TradingView daily exports (same 28-column format) into
   `C:\Users\kaswa\dev\trading\data\startupio\fwd_drop\` (any file name containing `_<TICKER>, 1D`).
   Without a fresh file a ticker uses its round-2 export, so nothing new happens until exports arrive.
-  TradingView Plus ends around 2027-01-04. Feeds (b) the OHLCV proxy (failed its fidelity bar) and
-  (c) parsed TradingView alert emails (needs Maven's setup and David's OK) are documented, not built.
+  TradingView Plus ends around 2027-01-04. Feed (b), the OHLCV proxy, failed its fidelity bar.
+  Feed (c), TradingView alert emails, is implemented: docs/STARTUPIO_ALERTS.md (it writes
+  `zz-alerts_<T>, 1D.csv` into fwd_drop; the ledger code is unchanged).
 - Outputs (not committed): `ledgers\startupio_fwd\trades.csv` (append-only event rows, IDs
   SUFWD-YYYYMMDD-n) and `reports\startupio_fwd\YYYY-MM-DD.txt`, inside the pinned checkout.
 
