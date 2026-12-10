@@ -76,6 +76,11 @@ FIELDS = {
 }
 RELAY = "BRAVO2"
 TAIL = frozenset(FIELDS[RELAY].values())
+# First bar day with a BRAVO2 relay alert (NVDA, bt 2026-12-08T14:30:00Z, Gmail 1a257768dde4707c).
+# BRAVO emails for earlier bars carry Bravo's five late plots as unrendered {{plot_N}} (20-plot
+# limit): those tail fields count as missing, and such a session is complete without its tail.
+RELAY_CUTOVER = date(2026, 12, 8)
+PLACEHOLDER = re.compile(r"\{\{[^{}]*\}\}")
 FLAG_COLUMNS = frozenset(
     {
         "cont_up",
@@ -173,15 +178,31 @@ def parse(body: str, envelope: dict[str, str]) -> tuple[list[AlertRecord], list[
     return records, rejects
 
 
+def _pre_relay_tail(kv: dict[str, str]) -> set[str]:
+    """Tail keys of a BRAVO record for a bar before RELAY_CUTOVER whose whole value is one
+    {{...}} placeholder."""
+
+    if kv.get("ind", "").upper() != "BRAVO":
+        return set()
+    try:
+        day = utc_instant(kv.get("bt", "")).astimezone(NY).date()
+    except ValueError:
+        return set()
+    if day >= RELAY_CUTOVER:
+        return set()
+    return {k for k in FIELDS[RELAY] if PLACEHOLDER.fullmatch(kv.get(k, ""))}
+
+
 def _record(raw: str, mid: str, received: str) -> AlertRecord:
-    if "{{" in raw or "plot(" in raw:
+    parts = raw.split("|")
+    kv = dict(p.split("=", 1) for p in parts if "=" in p)
+    blank = _pre_relay_tail(kv)
+    if any("{{" in p or "plot(" in p for p in parts if p.split("=", 1)[0] not in blank):
         raise ValueError("unresolved placeholder")
-    kv = {}
-    for part in raw.split("|"):
+    for part in parts:
         if "=" not in part:
             raise ValueError(f"malformed field {part!r}")
-        k, v = part.split("=", 1)
-        kv[k] = v
+    kv.update(dict.fromkeys(blank, "NaN"))
     absent = [k for k in HEAD if not kv.get(k)]
     if absent:
         raise KeyError(f"missing {','.join(absent)}")
@@ -358,9 +379,9 @@ def daily_bars(
     kept: list[AlertRecord], tickers: tuple[str, ...], base_last: dict[str, str], through: str
 ) -> list[dict[str, object]]:
     """Status per (ticker, bar day): ok (BRAVO and ECHO, and BRAVO's five relay-tail columns all
-    present after the merge), partial (anything less, e.g. Dynamic Resistance still missing or the
-    relay alone) or missing (an expected session after the base export's last bar, up to
-    `through`, with no alert at all)."""
+    present after the merge; before RELAY_CUTOVER the tail may stay blank), partial (anything
+    less, e.g. Dynamic Resistance still missing or the relay alone) or missing (an expected
+    session after the base export's last bar, up to `through`, with no alert at all)."""
 
     by: dict[tuple[str, str], dict[str, AlertRecord]] = {}
     for r in kept:
@@ -374,7 +395,8 @@ def daily_bars(
     out = []
     for (t, d), parts in sorted(by.items()):
         bravo = parts.get("BRAVO")
-        complete = bravo is not None and "ECHO" in parts and not bravo.missing
+        tail_ok = bravo is not None and (not bravo.missing or date.fromisoformat(d) < RELAY_CUTOVER)
+        complete = tail_ok and "ECHO" in parts
         status = "ok" if complete else ("partial" if parts else "missing")
         out.append({"ticker": t, "bar_day": d, "status": status, "parts": parts})
     return out

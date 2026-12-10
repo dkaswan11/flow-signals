@@ -64,6 +64,11 @@ the record was rejected. R5 needs Dynamic Resistance, so those five values come 
   tail values; BRAVO2 alone, BRAVO without BRAVO2, or Dynamic Resistance still missing is `partial`
   (LOUD, exit 3), so a gap cannot silently switch R5 off. A leftover `{{...}}` or `plot(` still
   rejects the record.
+- Cutover (`alerts.RELAY_CUTOVER` = 2026-12-08, the first bar with a BRAVO2 alert): for a BRAVO
+  record whose bar (`bt`, New York date) is before it, a tail field whose whole value is one
+  `{{...}}` placeholder (e.g. `{{plot_20}}`) counts as missing, and that session is `ok` with BRAVO
+  and ECHO alone; its x1d/ds/dr/wbu/wbe stay blank in the merged file (R5 cannot fire on that bar).
+  Any other placeholder, and BRAVO tail placeholders on or after the cutover, are still rejected.
 - Alert budget on Plus (100): 24 tickers x 3 (BRAVO, BRAVO2, ECHO) = 72; 96 with the 24 D7b alerts.
 
 ## TradingView settings (per ticker)
