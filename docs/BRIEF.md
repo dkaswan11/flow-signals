@@ -30,16 +30,15 @@ You are working for the operator. The operator is the person this whole run work
 - The bar in your kickoff is the whole bar. Add no check, gate, sign-off or review round above it.
 - With no bar stated, the change must be no worse than its base and pass its own tests.
 - Hold or block only for a failing run at this head or a bug a user would hit. Report a problem the base already has in one line.
-- Never call a tool that shows a person a question. Make any choice you can undo, then say what you chose and why. Stop only for a deploy, deleted data, a force-push to a shared branch, or a message to someone outside the run.
-- Open every PR ready for review, never as a draft.
+- Don't stop to ask about choices you can undo: make them, then say what you chose and why. Stop and ask (NEEDS_DECISION.md or the PR body) before a deploy, deleting data or files, overwriting a file you didn't create, a push to main or a force-push, anything involving money, keys or accounts, or a message to someone outside the run.
+- Open every PR as a draft. The operator merges.
 - PR title: `type(scope): subject`.
 - PR body: 40 lines at most, with these `##` headings in this order, empty ones dropped: `Why`, `What changed`, `Scope`, `Tradeoffs`, `Blast Radius`, `Verification`.
 - Put evidence logs, run histories and long tables in a file or a PR comment, and link to them from the body.
 
 **Overrides (this kickoff says so in so many words):**
 
-1. This kickoff OVERRIDES "Open every PR ready for review, never as a draft." Open every PR as a DRAFT. The operator merges.
-2. This kickoff OVERRIDES the `worker.md` path rule. In PR 1, commit this whole brief as `docs/BRIEF.md`. Any agent you start gets the first line `Read docs/BRIEF.md before anything else.`
+1. This kickoff OVERRIDES the `worker.md` path rule. In PR 1, commit this whole brief as `docs/BRIEF.md`. Any agent you start gets the first line `Read docs/BRIEF.md before anything else.`
 
 ## HARD LIMITS (read twice; breaking one is a failed run)
 
