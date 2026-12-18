@@ -1,5 +1,5 @@
 # Enforce the "type(scope): subject" PR title from the standing brief (Appendix B).
-Uses only the default GITHUB_TOKEN; no secrets.
+# Uses only the default GITHUB_TOKEN; no secrets.
 name: pr-title
 on:
   pull_request:
