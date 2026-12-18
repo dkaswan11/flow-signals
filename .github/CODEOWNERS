@@ -1,0 +1,15 @@
+# Files that decide what passes, plus the risky paths.
+# Files that decide what passes, plus the risky paths. Only blocks a merge once branch rules
+# require code-owner review (needs GitHub Pro for the private repos; flow-signals is public).
+/.github/              @dkaswan11
+/.claude/              @dkaswan11
+/scripts/check.sh      @dkaswan11
+/tests/                @dkaswan11
+/pyproject.toml        @dkaswan11
+/uv.lock               @dkaswan11
+/Makefile              @dkaswan11
+/.gitleaks.toml        @dkaswan11
+/REVIEW.md             @dkaswan11
+/AGENTS.md             @dkaswan11
+/CLAUDE.md             @dkaswan11
+/docs/PREREGISTER.md   @dkaswan11

@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "deny": [
+      "Edit(/.claude/hooks/**)", "Edit(/.claude/settings*.json)", "Edit(/scripts/check.sh)", "Edit(/.github/workflows/**)", "Edit(/.gitleaks.toml)"
+    ]
+  },
+  "hooks": {"Stop": [{"hooks": [{"type": "command", "command": "node", "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/on-stop.js"], "timeout": 900}]}]}
+}

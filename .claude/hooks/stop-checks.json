@@ -1,0 +1,1 @@
+{"perCommandTimeoutSec": 300, "commands": [["{py}","-m","ruff","check","src","tests","scripts"],["{py}","-m","pytest","-q"]]}
