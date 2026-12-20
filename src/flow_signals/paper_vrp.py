@@ -9,12 +9,14 @@ from __future__ import annotations
 
 import json
 import math
+from collections.abc import Callable
 from datetime import UTC, datetime
 from typing import Any
 
 import numpy as np
 import pandas as pd
 
+from flow_signals.calendar import is_trading_day
 from flow_signals.preregister import VRP_FLY, VRP_PAPER
 from flow_signals.signals.gex import trailing_percentile
 from flow_signals.studies.vrp import Fly, Leg, build_fly, settle_price
@@ -125,8 +127,65 @@ def settle(ledger: pd.DataFrame, closes: pd.Series) -> pd.DataFrame:
     return out
 
 
+def first_session_of_week(day: str) -> bool:
+    """True if `day` is an NYSE session and no earlier day of its ISO week was one."""
+    ts = pd.Timestamp(day)
+    monday = ts - pd.Timedelta(days=ts.day_of_week)
+    earlier = pd.date_range(monday, ts - pd.Timedelta(days=1), freq="D").strftime("%Y-%m-%d")
+    return is_trading_day(day) and not any(is_trading_day(d) for d in earlier)
+
+
+AFTER_CLOSE_MINUTES = 16 * 60 + 15
+
+
+def due_reason(now: datetime, ledger: pd.DataFrame, spy_last_date: str) -> str | None:
+    """None if an entry should be logged now; otherwise why not (for the log)."""
+    today = now.strftime("%Y-%m-%d")
+    if not first_session_of_week(today):
+        return "not the first NYSE session of the week"
+    if now.hour * 60 + now.minute < AFTER_CLOSE_MINUTES:
+        return "before 16:15 ET"
+    if today in set(ledger["entry"].astype(str)):
+        return "already logged"
+    if spy_last_date != today:
+        return f"DUE BUT SKIPPED: SPY's last daily bar is {spy_last_date}, not {today}"
+    return None
+
+
+def run_once(
+    now: datetime,
+    ledger: pd.DataFrame,
+    spy: pd.Series,
+    get_vix: Callable[[], pd.Series],
+    get_chain: Callable[[], pd.DataFrame],
+) -> tuple[pd.DataFrame, list[str]]:
+    """One scheduled run: maybe log this week's entry, then settle. Returns a new ledger."""
+    today = now.strftime("%Y-%m-%d")
+    notes: list[str] = []
+    reason = due_reason(now, ledger, str(spy.index[-1]))
+    out = ledger
+    if reason is None:
+        row = entry_row(today, float(spy.iloc[-1]), get_chain(), get_vix())
+        if row is None:
+            notes.append(
+                f"DUE BUT SKIPPED: no valid fly for {today} (quotes missing or no expiry in range)"
+            )
+        else:
+            notes.append(json.dumps({"logged": today, **row}, default=str))
+            out = pd.concat([ledger, pd.DataFrame([row])], ignore_index=True)
+    else:
+        notes.append(f"no entry: {reason}")
+    return settle(out, spy), notes
+
+
 def verdict(ledger: pd.DataFrame) -> dict[str, Any]:
-    """Frozen forward verdict on settled gated trades (one-sided 95% t lower bound)."""
+    """Frozen forward verdict on settled gated trades (one-sided 95% t lower bound).
+
+    Caveat (code review, 2026-11-28): weekly entries with 14-day holds overlap, so trades
+    are serially correlated and this iid t bound is optimistic, i.e. easier to pass than
+    the backtest's block-bootstrap bar. The rule stays as frozen; read a KEEP with that
+    in mind.
+    """
     done = ledger[ledger["gate_vix"].astype(bool) & ledger["pnl_1x"].notna()]
     pnl = done["pnl_1x"].astype(float).to_numpy()
     n = len(pnl)

@@ -50,3 +50,12 @@ step is a forward test of the unchanged rule. No broker and no orders: a local l
 - Verdict after 26 settled gated trades (about a year at the backtest's gate-on rate):
   KEEP only if the mean 1× P&L per trade is > 0 and its one-sided 95% t lower bound > 0.
 - Runs as the Windows task "flow-signals VRP paper ledger" (weekdays 16:20 via `scripts/run_paper_vrp.ps1`; no-op except on entry days), approved by David 2026-11-27.
+- Operations (code review, 2026-11-28): each fetch retries 3 times with backoff; a due
+  week that cannot be logged prints `DUE BUT SKIPPED: <reason>` in `logs/paper_vrp.log`;
+  the ledger is written to a temp file and swapped in, so a crash cannot truncate it. A
+  second trigger at 19:00 is a same-day backstop (the dedupe makes it a no-op once the
+  16:20 run has logged). The task runs only while David is logged on (a locked screen is
+  fine); a week missed while logged off is lost, not back-filled, so the entry rule stays
+  the frozen one.
+- The frozen KEEP test treats weekly trades as independent, but 14-day holds overlap, so
+  it is optimistic compared with the backtest's block bootstrap. Read a KEEP with that in mind.
