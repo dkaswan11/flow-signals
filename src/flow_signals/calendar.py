@@ -6,6 +6,8 @@ these days are post-market prints and are dropped before any intraday feature is
 
 from __future__ import annotations
 
+from collections.abc import Iterable
+
 import pandas as pd
 
 EARLY_CLOSES = frozenset(
@@ -63,6 +65,15 @@ def is_half_day(session: str) -> bool:
 def is_trading_day(session: str) -> bool:
     """True for NYSE sessions (weekdays not in HOLIDAYS). Covers 2026-11 through 2027."""
     return pd.Timestamp(session).day_of_week < 5 and session not in HOLIDAYS
+
+
+def require_trading_days(days: Iterable[str], source: str) -> None:
+    """Fail closed when a daily bar is dated on a weekend or holiday, e.g. a bar labelled with the
+    prior evening (21:00 ET Sunday) by a 23-hour session feed."""
+
+    bad = sorted({d for d in days if not is_trading_day(d)})
+    if bad:
+        raise ValueError(f"{source}: daily bars dated on non-trading days {bad[:5]}; refusing them")
 
 
 def trim_early_closes(bars: pd.DataFrame) -> pd.DataFrame:

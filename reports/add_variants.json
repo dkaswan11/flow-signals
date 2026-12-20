@@ -1,0 +1,785 @@
+{
+ "study": "add_variants",
+ "prereg": "flow_signals.preregister_add_variants",
+ "n_trials": 104,
+ "variants": {
+  "plain": {
+   "pre_holdout": {
+    "net_sharpe": -12.172,
+    "gross_sharpe": -0.017,
+    "mean_ci95_bp": [
+     -62.427,
+     -54.536
+    ],
+    "total_ret": -12.4388
+   },
+   "holdout": {
+    "net_sharpe": -14.208,
+    "total_ret": -1.9928,
+    "total_ret_2x": -2.2566
+   },
+   "symbols": {
+    "BTCUSDT": {
+     "pre_holdout": {
+      "trades": 9230,
+      "win_rate": 0.2901,
+      "avg_gross_bp": -0.43,
+      "avg_net_bp": -14.11,
+      "median_risk_bp": 17.6,
+      "profit_factor": 0.439,
+      "exits": {
+       "stop": 5949,
+       "target": 2953,
+       "time": 328
+      }
+     },
+     "holdout": {
+      "trades": 1755,
+      "win_rate": 0.2752,
+      "avg_gross_bp": 0.4,
+      "avg_net_bp": -13.26,
+      "median_risk_bp": 12.9,
+      "profit_factor": 0.355,
+      "exits": {
+       "stop": 1125,
+       "target": 589,
+       "time": 41
+      }
+     }
+    },
+    "ETHUSDT": {
+     "pre_holdout": {
+      "trades": 8933,
+      "win_rate": 0.3186,
+      "avg_gross_bp": 0.41,
+      "avg_net_bp": -13.27,
+      "median_risk_bp": 23.7,
+      "profit_factor": 0.553,
+      "exits": {
+       "stop": 5758,
+       "target": 2862,
+       "time": 313
+      }
+     },
+     "holdout": {
+      "trades": 1426,
+      "win_rate": 0.3233,
+      "avg_gross_bp": 2.02,
+      "avg_net_bp": -11.63,
+      "median_risk_bp": 19.7,
+      "profit_factor": 0.539,
+      "exits": {
+       "stop": 881,
+       "target": 495,
+       "time": 50
+      }
+     }
+    }
+   }
+  },
+  "add_5m": {
+   "pre_holdout": {
+    "net_sharpe": -3.277,
+    "gross_sharpe": 0.265,
+    "mean_ci95_bp": [
+     -16.316,
+     -9.63
+    ],
+    "total_ret": -2.7808
+   },
+   "holdout": {
+    "net_sharpe": -4.691,
+    "total_ret": -0.506,
+    "total_ret_2x": -0.5716
+   },
+   "symbols": {
+    "BTCUSDT": {
+     "pre_holdout": {
+      "trades": 2274,
+      "win_rate": 0.3465,
+      "avg_gross_bp": 1.58,
+      "avg_net_bp": -12.15,
+      "median_risk_bp": 41.2,
+      "profit_factor": 0.686,
+      "exits": {
+       "stop": 1354,
+       "target": 622,
+       "time": 298
+      }
+     },
+     "holdout": {
+      "trades": 420,
+      "win_rate": 0.3238,
+      "avg_gross_bp": -0.68,
+      "avg_net_bp": -14.4,
+      "median_risk_bp": 32.1,
+      "profit_factor": 0.552,
+      "exits": {
+       "stop": 260,
+       "target": 117,
+       "time": 43
+      }
+     }
+    },
+    "ETHUSDT": {
+     "pre_holdout": {
+      "trades": 2097,
+      "win_rate": 0.3457,
+      "avg_gross_bp": 0.39,
+      "avg_net_bp": -13.35,
+      "median_risk_bp": 52.8,
+      "profit_factor": 0.721,
+      "exits": {
+       "stop": 1247,
+       "target": 550,
+       "time": 300
+      }
+     },
+     "holdout": {
+      "trades": 341,
+      "win_rate": 0.349,
+      "avg_gross_bp": 1.79,
+      "avg_net_bp": -11.94,
+      "median_risk_bp": 47.5,
+      "profit_factor": 0.702,
+      "exits": {
+       "stop": 199,
+       "target": 93,
+       "time": 49
+      }
+     }
+    }
+   },
+   "dsr_pre_holdout": 0.0
+  },
+  "add_15m": {
+   "pre_holdout": {
+    "net_sharpe": -1.443,
+    "gross_sharpe": 0.223,
+    "mean_ci95_bp": [
+     -8.907,
+     -2.98
+    ],
+    "total_ret": -1.272
+   },
+   "holdout": {
+    "net_sharpe": -2.593,
+    "total_ret": -0.2191,
+    "total_ret_2x": -0.2498
+   },
+   "symbols": {
+    "BTCUSDT": {
+     "pre_holdout": {
+      "trades": 1072,
+      "win_rate": 0.3526,
+      "avg_gross_bp": 0.34,
+      "avg_net_bp": -13.45,
+      "median_risk_bp": 69.2,
+      "profit_factor": 0.733,
+      "exits": {
+       "stop": 559,
+       "time": 293,
+       "target": 220
+      }
+     },
+     "holdout": {
+      "trades": 174,
+      "win_rate": 0.3276,
+      "avg_gross_bp": -1.28,
+      "avg_net_bp": -15.09,
+      "median_risk_bp": 47.1,
+      "profit_factor": 0.621,
+      "exits": {
+       "stop": 98,
+       "time": 43,
+       "target": 33
+      }
+     }
+    },
+    "ETHUSDT": {
+     "pre_holdout": {
+      "trades": 1055,
+      "win_rate": 0.3536,
+      "avg_gross_bp": 3.34,
+      "avg_net_bp": -10.44,
+      "median_risk_bp": 87.7,
+      "profit_factor": 0.835,
+      "exits": {
+       "stop": 544,
+       "time": 282,
+       "target": 229
+      }
+     },
+     "holdout": {
+      "trades": 166,
+      "win_rate": 0.3916,
+      "avg_gross_bp": 3.21,
+      "avg_net_bp": -10.59,
+      "median_risk_bp": 68.3,
+      "profit_factor": 0.771,
+      "exits": {
+       "stop": 83,
+       "time": 50,
+       "target": 33
+      }
+     }
+    }
+   },
+   "dsr_pre_holdout": 0.0
+  },
+  "add_minstop": {
+   "pre_holdout": {
+    "net_sharpe": -7.657,
+    "gross_sharpe": -1.02,
+    "mean_ci95_bp": [
+     -55.47,
+     -45.071
+    ],
+    "total_ret": -10.6952
+   },
+   "holdout": {
+    "net_sharpe": -5.346,
+    "total_ret": -1.2371,
+    "total_ret_2x": -1.4227
+   },
+   "symbols": {
+    "BTCUSDT": {
+     "pre_holdout": {
+      "trades": 6445,
+      "win_rate": 0.3431,
+      "avg_gross_bp": -1.81,
+      "avg_net_bp": -15.56,
+      "median_risk_bp": 56.0,
+      "profit_factor": 0.656,
+      "exits": {
+       "stop": 3849,
+       "target": 1601,
+       "time": 995
+      }
+     },
+     "holdout": {
+      "trades": 1049,
+      "win_rate": 0.3622,
+      "avg_gross_bp": 1.79,
+      "avg_net_bp": -11.96,
+      "median_risk_bp": 56.0,
+      "profit_factor": 0.707,
+      "exits": {
+       "stop": 580,
+       "target": 263,
+       "time": 206
+      }
+     }
+    },
+    "ETHUSDT": {
+     "pre_holdout": {
+      "trades": 7183,
+      "win_rate": 0.3281,
+      "avg_gross_bp": -2.08,
+      "avg_net_bp": -15.82,
+      "median_risk_bp": 56.0,
+      "profit_factor": 0.672,
+      "exits": {
+       "stop": 4502,
+       "target": 1911,
+       "time": 770
+      }
+     },
+     "holdout": {
+      "trades": 1089,
+      "win_rate": 0.3719,
+      "avg_gross_bp": 2.52,
+      "avg_net_bp": -11.2,
+      "median_risk_bp": 56.0,
+      "profit_factor": 0.741,
+      "exits": {
+       "stop": 627,
+       "target": 300,
+       "time": 162
+      }
+     }
+    }
+   },
+   "dsr_pre_holdout": 0.0
+  },
+  "add_maker": {
+   "pre_holdout": {
+    "net_sharpe": -7.268,
+    "gross_sharpe": -0.656,
+    "mean_ci95_bp": [
+     -37.237,
+     -29.855
+    ],
+    "total_ret": -7.1529
+   },
+   "holdout": {
+    "net_sharpe": -7.96,
+    "total_ret": -1.0488,
+    "total_ret_2x": -1.1519
+   },
+   "symbols": {
+    "BTCUSDT": {
+     "pre_holdout": {
+      "trades": 8925,
+      "win_rate": 0.322,
+      "avg_gross_bp": -0.97,
+      "avg_net_bp": -8.44,
+      "median_risk_bp": 17.8,
+      "profit_factor": 0.618,
+      "exits": {
+       "stop": 5886,
+       "target": 2730,
+       "time": 309
+      }
+     },
+     "holdout": {
+      "trades": 1669,
+      "win_rate": 0.3223,
+      "avg_gross_bp": -0.15,
+      "avg_net_bp": -7.57,
+      "median_risk_bp": 13.1,
+      "profit_factor": 0.569,
+      "exits": {
+       "stop": 1106,
+       "target": 526,
+       "time": 37
+      }
+     }
+    },
+    "ETHUSDT": {
+     "pre_holdout": {
+      "trades": 8620,
+      "win_rate": 0.3254,
+      "avg_gross_bp": -0.39,
+      "avg_net_bp": -7.86,
+      "median_risk_bp": 24.0,
+      "profit_factor": 0.709,
+      "exits": {
+       "stop": 5693,
+       "target": 2640,
+       "time": 287
+      }
+     },
+     "holdout": {
+      "trades": 1376,
+      "win_rate": 0.3474,
+      "avg_gross_bp": 1.28,
+      "avg_net_bp": -6.06,
+      "median_risk_bp": 19.8,
+      "profit_factor": 0.729,
+      "exits": {
+       "stop": 876,
+       "target": 456,
+       "time": 44
+      }
+     }
+    }
+   },
+   "dsr_pre_holdout": 0.0
+  },
+  "add_trend_breakout": {
+   "pre_holdout": {
+    "net_sharpe": -2.956,
+    "gross_sharpe": 0.269,
+    "mean_ci95_bp": [
+     -7.722,
+     -4.497
+    ],
+    "total_ret": -1.2971
+   },
+   "holdout": {
+    "net_sharpe": -4.237,
+    "total_ret": -0.2178,
+    "total_ret_2x": -0.2485
+   },
+   "symbols": {
+    "BTCUSDT": {
+     "pre_holdout": {
+      "trades": 1030,
+      "win_rate": 0.3165,
+      "avg_gross_bp": 0.16,
+      "avg_net_bp": -13.5,
+      "median_risk_bp": 19.2,
+      "profit_factor": 0.492,
+      "exits": {
+       "stop": 653,
+       "target": 347,
+       "time": 30
+      }
+     },
+     "holdout": {
+      "trades": 219,
+      "win_rate": 0.2694,
+      "avg_gross_bp": -0.42,
+      "avg_net_bp": -14.09,
+      "median_risk_bp": 12.6,
+      "profit_factor": 0.344,
+      "exits": {
+       "stop": 142,
+       "target": 71,
+       "time": 6
+      }
+     }
+    },
+    "ETHUSDT": {
+     "pre_holdout": {
+      "trades": 1017,
+      "win_rate": 0.3324,
+      "avg_gross_bp": 1.85,
+      "avg_net_bp": -11.83,
+      "median_risk_bp": 26.6,
+      "profit_factor": 0.631,
+      "exits": {
+       "stop": 649,
+       "target": 323,
+       "time": 45
+      }
+     },
+     "holdout": {
+      "trades": 154,
+      "win_rate": 0.3701,
+      "avg_gross_bp": 5.36,
+      "avg_net_bp": -8.25,
+      "median_risk_bp": 17.8,
+      "profit_factor": 0.632,
+      "exits": {
+       "stop": 84,
+       "target": 61,
+       "time": 9
+      }
+     }
+    }
+   },
+   "dsr_pre_holdout": 0.0
+  },
+  "add_sweep_pd": {
+   "pre_holdout": {
+    "net_sharpe": -0.955,
+    "gross_sharpe": 0.414,
+    "mean_ci95_bp": [
+     -2.398,
+     -0.255
+    ],
+    "total_ret": -0.2867
+   },
+   "holdout": {
+    "net_sharpe": -3.271,
+    "total_ret": -0.0889,
+    "total_ret_2x": -0.0981
+   },
+   "symbols": {
+    "BTCUSDT": {
+     "pre_holdout": {
+      "trades": 329,
+      "win_rate": 0.304,
+      "avg_gross_bp": -3.55,
+      "avg_net_bp": -17.28,
+      "median_risk_bp": 27.6,
+      "profit_factor": 0.523,
+      "exits": {
+       "stop": 209,
+       "target": 90,
+       "time": 30
+      }
+     },
+     "holdout": {
+      "trades": 52,
+      "win_rate": 0.3654,
+      "avg_gross_bp": 3.14,
+      "avg_net_bp": -10.54,
+      "median_risk_bp": 20.9,
+      "profit_factor": 0.548,
+      "exits": {
+       "stop": 33,
+       "target": 17,
+       "time": 2
+      }
+     }
+    },
+    "ETHUSDT": {
+     "pre_holdout": {
+      "trades": 270,
+      "win_rate": 0.3778,
+      "avg_gross_bp": 13.49,
+      "avg_net_bp": -0.19,
+      "median_risk_bp": 41.9,
+      "profit_factor": 0.995,
+      "exits": {
+       "stop": 161,
+       "target": 87,
+       "time": 22
+      }
+     },
+     "holdout": {
+      "trades": 56,
+      "win_rate": 0.3036,
+      "avg_gross_bp": -8.24,
+      "avg_net_bp": -21.97,
+      "median_risk_bp": 34.3,
+      "profit_factor": 0.439,
+      "exits": {
+       "stop": 37,
+       "target": 15,
+       "time": 4
+      }
+     }
+    }
+   },
+   "dsr_pre_holdout": 0.0
+  },
+  "add_balance": {
+   "pre_holdout": {
+    "net_sharpe": -12.169,
+    "gross_sharpe": -0.018,
+    "mean_ci95_bp": [
+     -62.427,
+     -54.527
+    ],
+    "total_ret": -12.437
+   },
+   "holdout": {
+    "net_sharpe": -14.208,
+    "total_ret": -1.9928,
+    "total_ret_2x": -2.2566
+   },
+   "symbols": {
+    "BTCUSDT": {
+     "pre_holdout": {
+      "trades": 9228,
+      "win_rate": 0.29,
+      "avg_gross_bp": -0.44,
+      "avg_net_bp": -14.12,
+      "median_risk_bp": 17.6,
+      "profit_factor": 0.439,
+      "exits": {
+       "stop": 5949,
+       "target": 2952,
+       "time": 327
+      }
+     },
+     "holdout": {
+      "trades": 1755,
+      "win_rate": 0.2752,
+      "avg_gross_bp": 0.4,
+      "avg_net_bp": -13.26,
+      "median_risk_bp": 12.9,
+      "profit_factor": 0.355,
+      "exits": {
+       "stop": 1125,
+       "target": 589,
+       "time": 41
+      }
+     }
+    },
+    "ETHUSDT": {
+     "pre_holdout": {
+      "trades": 8931,
+      "win_rate": 0.3187,
+      "avg_gross_bp": 0.42,
+      "avg_net_bp": -13.26,
+      "median_risk_bp": 23.7,
+      "profit_factor": 0.554,
+      "exits": {
+       "stop": 5756,
+       "target": 2862,
+       "time": 313
+      }
+     },
+     "holdout": {
+      "trades": 1426,
+      "win_rate": 0.3233,
+      "avg_gross_bp": 2.02,
+      "avg_net_bp": -11.63,
+      "median_risk_bp": 19.7,
+      "profit_factor": 0.539,
+      "exits": {
+       "stop": 881,
+       "target": 495,
+       "time": 50
+      }
+     }
+    }
+   },
+   "dsr_pre_holdout": 0.0
+  },
+  "add_funding": {
+   "pre_holdout": {
+    "net_sharpe": -8.946,
+    "gross_sharpe": 0.065,
+    "mean_ci95_bp": [
+     -37.29,
+     -30.536
+    ],
+    "total_ret": -7.2044
+   },
+   "holdout": {
+    "net_sharpe": -9.001,
+    "total_ret": -0.9997,
+    "total_ret_2x": -1.1354
+   },
+   "symbols": {
+    "BTCUSDT": {
+     "pre_holdout": {
+      "trades": 5227,
+      "win_rate": 0.2908,
+      "avg_gross_bp": -0.21,
+      "avg_net_bp": -13.89,
+      "median_risk_bp": 17.2,
+      "profit_factor": 0.44,
+      "exits": {
+       "stop": 3370,
+       "target": 1675,
+       "time": 182
+      }
+     },
+     "holdout": {
+      "trades": 878,
+      "win_rate": 0.2859,
+      "avg_gross_bp": 0.51,
+      "avg_net_bp": -13.15,
+      "median_risk_bp": 12.8,
+      "profit_factor": 0.354,
+      "exits": {
+       "stop": 559,
+       "target": 299,
+       "time": 20
+      }
+     }
+    },
+    "ETHUSDT": {
+     "pre_holdout": {
+      "trades": 5373,
+      "win_rate": 0.3188,
+      "avg_gross_bp": 0.37,
+      "avg_net_bp": -13.31,
+      "median_risk_bp": 23.2,
+      "profit_factor": 0.544,
+      "exits": {
+       "stop": 3445,
+       "target": 1731,
+       "time": 197
+      }
+     },
+     "holdout": {
+      "trades": 763,
+      "win_rate": 0.3408,
+      "avg_gross_bp": 2.58,
+      "avg_net_bp": -11.07,
+      "median_risk_bp": 20.0,
+      "profit_factor": 0.562,
+      "exits": {
+       "stop": 468,
+       "target": 269,
+       "time": 26
+      }
+     }
+    }
+   },
+   "dsr_pre_holdout": 0.0
+  }
+ },
+ "family_per_day_sharpes": [
+  -0.1715024099950409,
+  -0.07554943701799674,
+  -0.4007725977625872,
+  -0.38043882323953726,
+  -0.15473657980817332,
+  -0.05001145975458266,
+  -0.6369716561505617,
+  -0.46823886594613073
+ ],
+ "walk_forward": {
+  "picks": [
+   {
+    "block": [
+     "2022-01-01",
+     "2022-06-30"
+    ],
+    "pick": null,
+    "train_sharpe": -0.756
+   },
+   {
+    "block": [
+     "2022-07-01",
+     "2022-12-31"
+    ],
+    "pick": null,
+    "train_sharpe": -0.936
+   },
+   {
+    "block": [
+     "2023-01-01",
+     "2023-06-30"
+    ],
+    "pick": null,
+    "train_sharpe": -0.713
+   },
+   {
+    "block": [
+     "2023-07-01",
+     "2023-12-31"
+    ],
+    "pick": null,
+    "train_sharpe": -0.757
+   },
+   {
+    "block": [
+     "2024-01-01",
+     "2024-06-30"
+    ],
+    "pick": null,
+    "train_sharpe": -0.926
+   },
+   {
+    "block": [
+     "2024-07-01",
+     "2024-12-31"
+    ],
+    "pick": null,
+    "train_sharpe": -0.818
+   },
+   {
+    "block": [
+     "2025-01-01",
+     "2025-06-30"
+    ],
+    "pick": null,
+    "train_sharpe": -0.762
+   },
+   {
+    "block": [
+     "2025-07-01",
+     "2025-10-31"
+    ],
+    "pick": null,
+    "train_sharpe": -0.88
+   }
+  ],
+  "net_sharpe": 0.0,
+  "mean_ci95_bp": [
+   0.0,
+   0.0
+  ],
+  "trades": 0,
+  "dsr": null,
+  "total_ret": 0.0
+ },
+ "holdout_pick": {
+  "variant": null,
+  "pre_holdout_sharpe": -0.955,
+  "net_sharpe": 0.0,
+  "total_ret": 0.0,
+  "total_ret_2x": 0.0
+ },
+ "checks": {
+  "wf_sharpe": false,
+  "wf_dsr": false,
+  "wf_trades": false,
+  "holdout": false
+ },
+ "verdict": "DROP",
+ "forward_test": [
+  "add_sweep_pd",
+  "add_15m"
+ ]
+}

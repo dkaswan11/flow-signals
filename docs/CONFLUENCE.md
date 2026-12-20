@@ -41,3 +41,33 @@ One untouched holdout, 2025-12-01 → 2026-11-26, run once.
 Guards: deflated Sharpe, PBO (CSCV), drop-one ablation, placebo gate shuffle (500×), a k ± 1 / ORB 15-30-60 neighborhood check, and by-year PnL.
 Baselines: buy-and-hold, ORB-only, VWAP-fade-only, no-gate, VIX gate, random entries.
 GO bars are in the spec §4.7. The forward paper test must be ≥ 60 sessions. Real money is David's decision only.
+
+## Candidate item tested: ADR V7 (2026-11-30, DROP)
+`adr_long`: an ADR V7 2SD long (Oncha1nd's script, author defaults, candle-signed delta) confirmed on SPY 1-minute bars inside the 5-minute decision bar. It is added as a 7th equal-weight PB-MR item, ungated, with k in {4, 5} picked by the same walk-forward. Code: `studies/adr_confluence.py`; frozen in `preregister_adr.CONFLUENCE_ADR`.
+
+Result:
+- Fires on 1,593 of 213,075 decision bars.
+- Walk-forward Sharpe −7.01 vs −6.92 without the item.
+- Holdout Sharpe −7.08 vs −7.30. It is still negative, so it fails the bar.
+
+It is not added to the framework. Details: docs/ADR.md.
+
+## Candidate item tested: ADD v4.0 (2026-12-01, DROP)
+`add_long`: an Axum ADD v4.0 long (sweep and reclaim of the secondary-delta low; author defaults; candle-signed delta) confirmed on SPY 1-minute bars inside the 5-minute decision bar. It is added as a 7th equal-weight PB-MR item, ungated, with k in {4, 5}. Code: `studies/add_confluence.py`; frozen in `preregister_add.CONFLUENCE_ADD`.
+
+Result:
+- Fires on 3,229 of 213,075 decision bars.
+- Walk-forward Sharpe −7.08 vs −6.92 without the item.
+- Holdout Sharpe −7.53 vs −7.30. It fails the bar.
+
+It is not added to the framework. Details: docs/ADR.md.
+
+## Candidate add-ons tested: weekly trend filter and close-confirmed S/R (2026-12-01, DROP)
+These are generic rules (`htf_trend`, `sr_close_confirm`), frozen in `preregister_srhtf` and implemented in `features/srhtf.py`. Ungated, k ∈ {4, 5}, picked by the same walk-forward.
+
+Holdout net Sharpe, with the add-on vs without:
+- PB-MR + weekly trend up: −6.31 vs −7.30.
+- PB-TR + weekly trend up: −0.15 vs −0.77.
+- PB-MR with item 2 replaced by the close-confirmed S/R test: −8.51 vs −7.30.
+
+All three fail the bar (holdout above 0, DSR ≥ 0.95). The filter cuts trades without improving gross profit per trade. Nothing is added to the framework. Details: docs/STARTUPIO_RULES.md.

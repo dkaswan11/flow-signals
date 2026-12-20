@@ -15,3 +15,6 @@ data/processed/*_1m.parquet
 !data/processed/crypto_1m.parquet
 data/processed/intraday_context.parquet
 logs/
+
+# VPS-1 local ledgers, reports and runner logs (records stay on this machine)
+ledgers/
